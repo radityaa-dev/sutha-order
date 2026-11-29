@@ -14,18 +14,27 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       order_status,
       payment_status,
       payment_mode,
-      open_bill_status,
       serving_method,
       accepted_at,
       ready_at,
       created_at,
       order_items (id, menu_name, price, qty, notes, modifiers),
-      tables (name)
+      tables (name, token)
     `)
     .eq('access_token', accessToken)
     .single()
 
   if (!initialOrder) notFound()
 
-  return <OrderStatusClient accessToken={accessToken} initialOrder={initialOrder as any} />
+  // Token meja diteruskan terpisah agar tombol "Kembali ke menu" bisa membuka
+  // /m/[table_token]. Nilai ini hanya untuk navigasi, bukan untuk akses data.
+  const tableToken = (initialOrder as any).tables?.token ?? null
+
+  return (
+    <OrderStatusClient
+      accessToken={accessToken}
+      tableToken={tableToken}
+      initialOrder={initialOrder as any}
+    />
+  )
 }

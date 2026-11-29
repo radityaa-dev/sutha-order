@@ -30,12 +30,11 @@ const STATUS_LABEL: Record<string, string> = {
  */
 export function ActiveOrderBanner({ order }: { order: ActiveOrder }) {
   const isReady = order.status === 'ready'
-  const needsApproval =
-    order.paymentMode === 'open_bill' && order.openBillStatus === 'pending_approval'
+  const awaitingCashier = order.paymentMode === 'tunai_kasir' && order.paymentStatus !== 'paid'
   const unpaid = order.paymentStatus !== 'paid'
 
-  const label = needsApproval
-    ? 'Menunggu konfirmasi kasir'
+  const label = awaitingCashier
+    ? 'Bayar di kasir'
     : STATUS_LABEL[order.status] ?? order.status
 
   return (

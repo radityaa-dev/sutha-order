@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '../ui/button'
 import { toast } from 'sonner'
 
-export function PayButton({ orderCode }: { orderCode: string }) {
+export function PayButton({ accessToken }: { accessToken: string }) {
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(false)
 
@@ -17,24 +17,24 @@ export function PayButton({ orderCode }: { orderCode: string }) {
       }
       count++
       try {
-        const res = await fetch(`/api/orders/${orderCode}/check`, { method: 'POST' })
-        if (!res.ok && res.status >= 400 && res.status < 500) {
-          count++
-        }
-        const data = await res.json()
-        if (data.status === 'paid' || data.status === 'settled') {
-          window.location.reload()
+        const res = await fetch(`/api/orders/${accessToken}/check`, { method: 'POST' })
+        if (res.ok) {
+          const data = await res.json()
+          if (data.status === 'paid' || data.status === 'settled' || data.status === 'PAID' || data.status === 'SETTLED') {
+            window.location.reload()
+            clearInterval(interval)
+          }
         }
       } catch {}
     }, 5000)
     return () => clearInterval(interval)
-  }, [orderCode])
+  }, [accessToken])
 
   async function handlePay(e: React.MouseEvent) {
     e.preventDefault()
     setLoading(true)
     try {
-      const res = await fetch(`/api/orders/${orderCode}/pay`, { method: 'POST' })
+      const res = await fetch(`/api/orders/${accessToken}/pay`, { method: 'POST' })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Gagal')
       window.location.href = data.invoiceUrl
@@ -49,7 +49,7 @@ export function PayButton({ orderCode }: { orderCode: string }) {
     e.preventDefault()
     setChecking(true)
     try {
-      const res = await fetch(`/api/orders/${orderCode}/check`, { method: 'POST' })
+      const res = await fetch(`/api/orders/${accessToken}/check`, { method: 'POST' })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Gagal')
       if (data.status === 'PAID' || data.status === 'SETTLED' || data.status === 'paid') {

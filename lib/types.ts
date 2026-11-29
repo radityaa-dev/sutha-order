@@ -39,9 +39,18 @@ export interface Order {
   short_number?: number
   customer_name: string
   total: number
-  order_status: 'pending' | 'paid' | 'preparing' | 'ready' | 'completed' | 'cancelled' | 'expired'
+  order_status:
+    | 'pending'
+    | 'menunggu_bayar_tunai'
+    | 'paid'
+    | 'accepted'
+    | 'preparing'
+    | 'ready'
+    | 'completed'
+    | 'cancelled'
+    | 'expired'
   payment_status: 'pending' | 'paid' | 'failed' | 'expired'
-  payment_mode?: 'bayar_sekarang' | 'open_bill'
+  payment_mode?: 'bayar_sekarang' | 'open_bill' | 'tunai_kasir'
   open_bill_status?: 'none' | 'pending_approval' | 'approved'
   serving_method?: 'ambil_sendiri' | 'antar_meja' | 'antar_gedung'
   accepted_at?: string | null
