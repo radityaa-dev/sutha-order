@@ -28,6 +28,36 @@ test('treats missing or empty hours as open', () => {
   assert.equal(isWithinHours(new Date('2026-11-30T01:00:00.000Z'), null), true)
 })
 
+test('close of 24:00 runs to midnight but not past it', () => {
+  const hours = {
+    senin: { open: '08:00', close: '24:00' },
+    selasa: { open: '08:00', close: '21:00' },
+  }
+  assert.equal(isWithinHours(new Date('2026-11-30T16:59:00.000Z'), hours), true)
+  assert.equal(isWithinHours(new Date('2026-11-30T17:00:00.000Z'), hours), false)
+})
+
+test('handles overnight windows that wrap past midnight', () => {
+  const hours = {
+    senin: { open: '18:00', close: '02:00' },
+    selasa: { open: '08:00', close: '21:00' },
+  }
+  assert.equal(isWithinHours(new Date('2026-11-30T13:00:00.000Z'), hours), true)
+  assert.equal(isWithinHours(new Date('2026-11-30T18:00:00.000Z'), hours), false)
+})
+
+test('applies each weekday row to its own Jakarta day', () => {
+  const seninOnly = { senin: { open: '18:00', close: '02:00' } }
+  assert.equal(isWithinHours(new Date('2026-11-30T13:00:00.000Z'), seninOnly), true)
+  assert.equal(isWithinHours(new Date('2026-11-30T18:00:00.000Z'), seninOnly), false)
+
+  const withSelasaRow = {
+    senin: { open: '18:00', close: '02:00' },
+    selasa: { open: '00:00', close: '02:00' },
+  }
+  assert.equal(isWithinHours(new Date('2026-11-30T18:00:00.000Z'), withSelasaRow), true)
+})
+
 test('slot is at least 20 minutes away and aligned to 15 minutes', () => {
   assert.equal(
     isSlotIso('2026-11-30T01:30:00.000Z', new Date('2026-11-30T01:05:00.000Z'), {}),
@@ -35,6 +65,17 @@ test('slot is at least 20 minutes away and aligned to 15 minutes', () => {
   )
   assert.equal(
     isSlotIso('2026-11-30T01:15:00.000Z', new Date('2026-11-30T01:05:00.000Z'), {}),
+    false,
+  )
+})
+
+test('accepts a slot exactly at the 20 minute lead boundary', () => {
+  assert.equal(
+    isSlotIso('2026-11-30T01:30:00.000Z', new Date('2026-11-30T01:10:00.000Z'), {}),
+    true,
+  )
+  assert.equal(
+    isSlotIso('2026-11-30T01:30:00.000Z', new Date('2026-11-30T01:11:00.000Z'), {}),
     false,
   )
 })

@@ -49,18 +49,23 @@ export function isWithinHours(date: Date, hoursJson: unknown): boolean {
   if (weekdayIndex === undefined) return true
 
   const dayHours = hours[WEEKDAYS[weekdayIndex]]
-  if (!dayHours || typeof dayHours !== 'object' || Array.isArray(dayHours)) return true
+  if (!dayHours || typeof dayHours !== 'object' || Array.isArray(dayHours)) return false
   const range = dayHours as Record<string, unknown>
-  if (typeof range.open !== 'string' || typeof range.close !== 'string') return true
+  if (typeof range.open !== 'string' || typeof range.close !== 'string') return false
 
   const open = parseHourMinute(range.open)
   const close = range.close === '24:00' ? { hour: 24, minute: 0 } : parseHourMinute(range.close)
-  if (!open || !close) return true
+  if (!open || !close) return false
 
   const hour = Number(parts.find((part) => part.type === 'hour')?.value)
   const minute = Number(parts.find((part) => part.type === 'minute')?.value)
   const localMinute = (hour === 24 ? 0 : hour) * 60 + minute
-  return localMinute >= open.hour * 60 + open.minute && localMinute < close.hour * 60 + close.minute
+  const openMinute = open.hour * 60 + open.minute
+  const closeMinute = close.hour * 60 + close.minute
+  if (openMinute > closeMinute) {
+    return localMinute >= openMinute || localMinute < closeMinute
+  }
+  return localMinute >= openMinute && localMinute < closeMinute
 }
 
 export function nextSlotIso(now: Date, minutes: number): string {
