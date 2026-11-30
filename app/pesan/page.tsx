@@ -1,14 +1,17 @@
 import { headers } from 'next/headers'
-import { getRemoteMenuState } from './actions'
+import { getRemoteMenuState } from '../../lib/remote/menu-data'
 import { RemoteMenuBrowser } from '../../components/customer/remote-menu-browser'
 import { RemoteCartButton } from '../../components/customer/remote-cart-button'
 import { RemoteCartSheet } from '../../components/customer/remote-cart-sheet'
 import { CustomerTabBar } from '../../components/customer/customer-tabbar'
 import { checkRateLimit } from '../../lib/rate-limit-db'
+import { clientIp } from '../../lib/remote/ip'
 
 export const dynamic = 'force-dynamic'
 
 const HOURS_ORDER = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu']
+const PAGE_LIMIT = 30
+const GLOBAL_LIMIT = 600
 
 function hoursRows(hours: unknown): { day: string; range: string }[] {
   if (!hours || typeof hours !== 'object' || Array.isArray(hours)) return []
@@ -22,10 +25,17 @@ function hoursRows(hours: unknown): { day: string; range: string }[] {
 }
 
 export default async function PesanPage() {
-  const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0].trim() || 'anonymous'
-  const limit = await checkRateLimit({ key: `pesan:${ip}`, limit: 30, windowMs: 60_000 })
+  const requestHeaders = await headers()
+  const ip = clientIp(requestHeaders)
 
-  if (!limit.allowed) {
+  // Dua kunci: per-klien dan global. Kunci global tetap membatasi walau
+  // penyerang memutar nilai header, karena header apa pun bisa dipalsukan.
+  const [perClient, global] = await Promise.all([
+    checkRateLimit({ key: `pesan:${ip}`, limit: PAGE_LIMIT, windowMs: 60_000 }),
+    checkRateLimit({ key: 'pesan:all', limit: GLOBAL_LIMIT, windowMs: 60_000 }),
+  ])
+
+  if (!perClient.allowed || !global.allowed) {
     return (
       <div className="mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-6 text-center">
         <p className="text-[15px] text-ink-muted">Terlalu banyak permintaan. Coba lagi sebentar.</p>
@@ -92,18 +102,15 @@ export default async function PesanPage() {
       </div>
 
       {state.open && (
-        <>
-          <RemoteCartSheet
-            minutes={state.minutes}
-            activeOrders={state.activeOrders}
-            holdMinutes={state.holdMinutes}
-            turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-          />
-          <CustomerTabBar active="menu" menuHref="/pesan" />
-        </>
+        <RemoteCartSheet
+          minutes={state.minutes}
+          activeOrders={state.activeOrders}
+          holdMinutes={state.holdMinutes}
+          turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+        />
       )}
 
-      {!state.open && <CustomerTabBar active="menu" menuHref="/pesan" />}
+      <CustomerTabBar active="menu" menuHref="/pesan" />
     </div>
   )
 }
