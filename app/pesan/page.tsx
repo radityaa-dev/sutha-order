@@ -104,16 +104,6 @@ export default async function PesanPage() {
         <section className="mx-4 mt-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
           <p className="text-[15px] font-semibold text-ink">Kami sedang tutup</p>
           <p className="mt-0.5 text-[13px] text-ink-muted">Lihat jam buka di bawah.</p>
-          {rows.length > 0 && (
-            <dl className="mt-3 space-y-1 text-[13px]">
-              {rows.map((row) => (
-                <div key={row.day} className="flex justify-between gap-3">
-                  <dt className="capitalize text-ink-muted">{row.day}</dt>
-                  <dd className="type-money text-ink">{row.range}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </section>
       )}
 
