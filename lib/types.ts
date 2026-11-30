@@ -43,16 +43,22 @@ export interface Order {
     | 'pending'
     | 'menunggu_bayar_tunai'
     | 'paid'
+    | 'scheduled'
     | 'accepted'
     | 'preparing'
     | 'ready'
     | 'completed'
     | 'cancelled'
     | 'expired'
+    | 'tidak_diambil'
   payment_status: 'pending' | 'paid' | 'failed' | 'expired'
   payment_mode?: 'bayar_sekarang' | 'open_bill' | 'tunai_kasir'
   open_bill_status?: 'none' | 'pending_approval' | 'approved'
   serving_method?: 'ambil_sendiri' | 'antar_meja' | 'antar_gedung'
+  channel?: 'table_qr' | 'remote' | 'pos'
+  scheduled_for?: string | null
+  release_at?: string | null
+  pickup_code?: string | null
   accepted_at?: string | null
   ready_at?: string | null
   created_at: string

@@ -9,6 +9,7 @@ export async function POST(
   const { token: accessToken } = await params
 
   // 1. Fetch Order & Table status
+  // `channel` ikut terbaca lewat `*` dan menentukan apakah guard meja berlaku.
   const { data: order, error: orderErr } = await adminClient
     .from('orders')
     .select('*, order_items(*), tables(is_active)')
@@ -19,8 +20,9 @@ export async function POST(
     return NextResponse.json({ error: 'Order tidak ditemukan' }, { status: 404 })
   }
 
-  // Meja harus aktif
-  if (!order.tables?.is_active) {
+  // Meja harus aktif — kecuali pesanan online (channel remote, table_id NULL).
+  const isRemote = order.channel === 'remote'
+  if (!isRemote && !order.tables?.is_active) {
     return NextResponse.json({ error: 'Meja tidak aktif. Hubungi kasir.' }, { status: 400 })
   }
 

@@ -15,6 +15,10 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       payment_status,
       payment_mode,
       serving_method,
+      channel,
+      scheduled_for,
+      release_at,
+      pickup_code,
       accepted_at,
       ready_at,
       created_at,
@@ -29,11 +33,14 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   // Token meja diteruskan terpisah agar tombol "Kembali ke menu" bisa membuka
   // /m/[table_token]. Nilai ini hanya untuk navigasi, bukan untuk akses data.
   const tableToken = (initialOrder as any).tables?.token ?? null
+  // Pesanan online tidak punya meja: "Kembali ke menu" menuju /pesan.
+  const remoteHref = (initialOrder as any).tables ? null : '/pesan'
 
   return (
     <OrderStatusClient
       accessToken={accessToken}
       tableToken={tableToken}
+      remoteHref={remoteHref}
       initialOrder={initialOrder as any}
     />
   )

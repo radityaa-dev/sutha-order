@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatRupiah } from '../../lib/format'
 import { PayButton } from './pay-button'
 import { Order } from '../../lib/types'
 import { Button } from '../ui/button'
-import { Home, RefreshCw, Check, ChevronRight } from 'lucide-react'
+import { Home, RefreshCw, Check, ChevronRight, Ban } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '../../lib/utils'
 import { CustomerTabBar } from './customer-tabbar'
@@ -17,6 +17,48 @@ const STEPS = [
   { key: 'ready', label: 'Siap' },
   { key: 'completed', label: 'Selesai' },
 ] as const
+
+// Pesanan online menunggu jadwal sebelum masuk antrean dapur.
+const REMOTE_STEPS = [
+  { key: 'scheduled', label: 'Menunggu jadwal' },
+  ...STEPS,
+] as const
+
+const TABLE_STEP_INDEX: Record<string, number> = {
+  pending: -1,
+  menunggu_bayar_tunai: -1,
+  accepted: 0,
+  preparing: 1,
+  ready: 2,
+  completed: 3,
+}
+
+const REMOTE_STEP_INDEX: Record<string, number> = {
+  pending: -1,
+  menunggu_bayar_tunai: -1,
+  scheduled: 0,
+  accepted: 1,
+  preparing: 2,
+  ready: 3,
+  completed: 4,
+}
+
+const SCHEDULED_FORMAT = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+function formatScheduled(value: string | null | undefined): string | null {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return `${SCHEDULED_FORMAT.format(date)} WIB`
+}
 
 const PAYMENT_LABEL: Record<string, string> = {
   pending: 'Belum dibayar',
@@ -34,14 +76,17 @@ const SERVING_LABEL: Record<string, string> = {
 export default function OrderStatusClient({
   accessToken,
   tableToken,
+  remoteHref,
   initialOrder,
 }: {
   accessToken: string
   tableToken?: string | null
+  remoteHref?: string | null
   initialOrder: Order
 }) {
   const [order, setOrder] = useState<Order>(initialOrder)
   const [loading, setLoading] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
 
   const prevStatus = useRef(order.order_status)
 
@@ -88,16 +133,14 @@ export default function OrderStatusClient({
   const isExpired = order.payment_status === 'expired'
   const isReady = order.order_status === 'ready'
   const isCashierPay = order.payment_mode === 'tunai_kasir'
+  const isRemote = order.channel === 'remote'
 
-  const statusToStep: Record<string, number> = {
-    pending: -1,
-    menunggu_bayar_tunai: -1,
-    accepted: 0,
-    preparing: 1,
-    ready: 2,
-    completed: 3,
-  }
+  const statusToStep = isRemote ? REMOTE_STEP_INDEX : TABLE_STEP_INDEX
   const currentStep = statusToStep[order.order_status] ?? -1
+  const scheduledLabel = useMemo(() => formatScheduled(order.scheduled_for), [order.scheduled_for])
+  const canCancel =
+    isRemote &&
+    ['pending', 'scheduled', 'accepted'].includes(order.order_status)
 
   async function handleRetryPayment() {
     setLoading(true)
@@ -113,7 +156,43 @@ export default function OrderStatusClient({
     }
   }
 
+  async function handleCancel() {
+    if (cancelling) return
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm('Batalkan pesanan ini? Pesanan yang sudah diproses dapur tidak bisa dibatalkan.')
+    ) {
+      return
+    }
+
+    setCancelling(true)
+    try {
+      const res = await fetch(`/api/orders/${accessToken}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: 'Dibatalkan pelanggan' }),
+      })
+      let data: any = null
+      try {
+        data = await res.json()
+      } catch {
+        data = null
+      }
+      if (!res.ok) throw new Error(data?.error || 'Gagal membatalkan pesanan')
+      toast.success('Pesanan dibatalkan')
+      window.location.reload()
+    } catch (err: any) {
+      toast.error(err?.message || 'Gagal membatalkan pesanan')
+    } finally {
+      setCancelling(false)
+    }
+  }
+
   function handleBackToMenu() {
+    if (remoteHref) {
+      window.location.assign(remoteHref)
+      return
+    }
     if (tableToken) {
       window.location.assign(`/m/${tableToken}`)
       return
@@ -132,10 +211,37 @@ export default function OrderStatusClient({
     order.serving_method ? SERVING_LABEL[order.serving_method] ?? null : null,
   ].filter(Boolean)
 
+  const steps = isRemote ? REMOTE_STEPS : STEPS
+  const stepLabel = currentStep >= 0 ? steps[currentStep]?.label : null
+  // `cancelled`/`tidak_diambil` bukan bagian urutan langkah: tampilkan catatan
+  // khusus, bukan langkah aktif yang menyesatkan.
+  const cancelled = order.order_status === 'cancelled'
+  const notPickedUp = order.order_status === 'tidak_diambil'
+  const closedNote = cancelled
+    ? {
+        title: 'Pesanan dibatalkan',
+        body: 'Pesanan ini sudah dibatalkan. Hubungi kasir bila ada pertanyaan.',
+        tone: 'danger' as const,
+      }
+    : notPickedUp
+      ? {
+          title: 'Tidak diambil',
+          body: 'Pesanan melewati batas waktu penahanan. Hubungi kasir bila ada pertanyaan.',
+          tone: 'neutral' as const,
+        }
+      : null
+
   return (
     <div className="mx-auto min-h-screen max-w-[480px] bg-background px-4 pb-24 pt-5">
       <header className="border-b border-[var(--line)] pb-4">
-        <p className="text-[13px] text-ink-muted">Pesanan Anda</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[13px] text-ink-muted">Pesanan Anda</p>
+          {isRemote && (
+            <span className="rounded-[var(--radius-sm)] bg-[var(--brand-700)] px-2 py-1 text-[11px] font-bold tracking-wide text-white">
+              PICKUP
+            </span>
+          )}
+        </div>
         {order.short_number ? (
           <p className="type-hero type-money mt-1 text-[56px] leading-none text-ink">
             #{String(order.short_number).padStart(3, '0')}
@@ -144,7 +250,49 @@ export default function OrderStatusClient({
           <p className="type-display mt-1 text-[24px] text-ink">{order.order_code}</p>
         )}
         {headerDetail.length > 0 && <p className="mt-2 text-[13px] text-ink-muted">{headerDetail.join(' · ')}</p>}
+
+        {isRemote && order.pickup_code && (
+          <div className="mt-3 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+            <p className="text-[12px] uppercase tracking-wide text-ink-muted">Kode ambil</p>
+            <p className="type-hero type-money text-[40px] leading-tight tracking-[0.15em] text-ink">
+              {order.pickup_code}
+            </p>
+            <p className="text-[12px] text-ink-muted">Tunjukkan kode ini di counter.</p>
+          </div>
+        )}
+
+        {isRemote && scheduledLabel && (
+          <p className="mt-2 text-[13px] text-ink-muted">Jadwal ambil: <b className="text-ink">{scheduledLabel}</b></p>
+        )}
       </header>
+
+      {isRemote && closedNote && (
+        <div
+          className={cn(
+            'mt-4 rounded-[var(--radius-lg)] border px-4 py-3',
+            closedNote.tone === 'danger'
+              ? 'border-[var(--danger)]/30 bg-[var(--danger-soft)]'
+              : 'border-[var(--line)] bg-[var(--surface)]'
+          )}
+        >
+          <p
+            className={cn(
+              'text-[15px] font-semibold',
+              closedNote.tone === 'danger' ? 'text-[var(--danger)]' : 'text-ink'
+            )}
+          >
+            {closedNote.title}
+          </p>
+          <p
+            className={cn(
+              'mt-0.5 text-[13px]',
+              closedNote.tone === 'danger' ? 'text-[var(--danger)]/85' : 'text-ink-muted'
+            )}
+          >
+            {closedNote.body}
+          </p>
+        </div>
+      )}
 
       {/* Siap diambil */}
       {isReady && (
@@ -211,12 +359,12 @@ export default function OrderStatusClient({
               ? isCashierPay
                 ? 'Menunggu pembayaran di kasir'
                 : 'Menunggu pembayaran'
-              : STEPS[currentStep]?.label}
+              : stepLabel}
           </span>
         </div>
 
         <ol className="mt-3 space-y-2.5">
-          {STEPS.map((step, i) => {
+          {steps.map((step, i) => {
             const done = i < currentStep
             const active = i === currentStep
             return (
@@ -290,7 +438,7 @@ export default function OrderStatusClient({
       </section>
 
       {/* Aksi utama tunggal */}
-      <div className="mt-5">
+      <div className="mt-5 space-y-2">
         <Button
           variant="outline"
           className="h-11 w-full rounded-[var(--radius-sm)] text-[14px] font-medium"
@@ -299,9 +447,26 @@ export default function OrderStatusClient({
           <Home className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
           Kembali ke menu
         </Button>
+
+        {canCancel && (
+          <Button
+            variant="outline"
+            className="h-11 w-full rounded-[var(--radius-sm)] border-[var(--danger)]/40 text-[14px] font-medium text-[var(--danger)]"
+            onClick={handleCancel}
+            disabled={cancelling}
+          >
+            <Ban className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
+            {cancelling ? 'Membatalkan...' : 'Batalkan pesanan'}
+          </Button>
+        )}
       </div>
 
-      <CustomerTabBar active="history" tableToken={tableToken} accessToken={accessToken} />
+      <CustomerTabBar
+        active="history"
+        tableToken={tableToken}
+        accessToken={accessToken}
+        menuHref={remoteHref ?? undefined}
+      />
     </div>
   )
 }
