@@ -35,10 +35,30 @@ export default async function PesanPage() {
     checkRateLimit({ key: 'pesan:all', limit: GLOBAL_LIMIT, windowMs: 60_000 }),
   ])
 
-  if (!perClient.allowed || !global.allowed) {
+  if (!perClient.allowed) {
     return (
       <div className="mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-6 text-center">
         <p className="text-[15px] text-ink-muted">Terlalu banyak permintaan. Coba lagi sebentar.</p>
+      </div>
+    )
+  }
+
+  // Counter global hanya membatasi kerja database, bukan akses pelanggan.
+  // Jika jatah habis, tampilkan shell statis tanpa menu — satu penyerang
+  // tidak boleh mengunci semua pelanggan dari halaman ini.
+  if (!global.allowed) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-background">
+        <header className="border-b border-[var(--line)] px-4 pb-2.5 pt-3">
+          <h1 className="type-title text-[19px] text-ink">Pesan Online</h1>
+          <p className="text-[12px] text-ink-muted">Ambil di Sutha Corner</p>
+        </header>
+        <main className="flex-1 px-4 pt-6">
+          <p className="text-[15px] text-ink-muted">
+            Menu sedang sibuk. Muat ulang halaman sebentar lagi.
+          </p>
+        </main>
+        <CustomerTabBar active="menu" menuHref="/pesan" />
       </div>
     )
   }

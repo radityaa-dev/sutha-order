@@ -31,3 +31,22 @@ test('prefers the platform header when present', () => {
 test('falls back to anonymous when no header is present', () => {
   assert.equal(clientIp(fakeHeaders({})), 'anonymous')
 })
+
+test('rejects values that are not IP addresses', () => {
+  assert.equal(clientIp(fakeHeaders({ 'x-real-ip': 'not-an-ip' })), 'anonymous')
+  assert.equal(clientIp(fakeHeaders({ 'x-forwarded-for': 'evil, also-evil' })), 'anonymous')
+})
+
+test('skips a spoofed hop and uses the nearest valid proxy hop', () => {
+  const headers = fakeHeaders({ 'x-forwarded-for': 'not-an-ip, 198.51.100.7' })
+  assert.equal(clientIp(headers), '198.51.100.7')
+})
+
+test('rejects over-long header values', () => {
+  const long = '1'.repeat(60)
+  assert.equal(clientIp(fakeHeaders({ 'x-real-ip': long })), 'anonymous')
+})
+
+test('accepts IPv6 addresses', () => {
+  assert.equal(clientIp(fakeHeaders({ 'x-real-ip': '2001:db8::1' })), '2001:db8::1')
+})
