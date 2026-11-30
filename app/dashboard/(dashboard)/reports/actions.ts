@@ -53,6 +53,10 @@ export async function getSalesReport(
 
   if (ordersError?.code === '42703') {
     // Migration 021 belum diterapkan: kolom channel belum ada.
+    // Jangan pernah menyajikan data lintas-channel seolah-olah terfilter.
+    if (channel) {
+      throw new Error('Filter channel belum tersedia sampai migration 021 diterapkan.')
+    }
     let legacy = adminClient
       .from('orders')
       .select(`
@@ -80,21 +84,27 @@ export async function getSalesReport(
   const paidOrders = orders ?? []
 
   // Hitungan per channel mengabaikan filter channel (untuk chip breakdown).
+  // Tiga hitungan terpisah, bukan menarik semua baris.
   if (!channelCounts) {
-    const { data: channelRows, error: channelError } = await adminClient
-      .from('orders')
-      .select('channel')
-      .eq('payment_status', 'paid')
-      .neq('order_status', 'cancelled')
-      .gte('created_at', start)
-      .lte('created_at', end)
-
-    if (!channelError && channelRows) {
-      channelCounts = { table_qr: 0, remote: 0, pos: 0 }
-      for (const row of channelRows as { channel?: string | null }[]) {
-        const key = row.channel ?? 'table_qr'
-        channelCounts[key] = (channelCounts[key] ?? 0) + 1
-      }
+    const counts: Record<string, number> = { table_qr: 0, remote: 0, pos: 0 }
+    const channels = ['table_qr', 'remote', 'pos'] as const
+    const results = await Promise.all(
+      channels.map((value) =>
+        adminClient
+          .from('orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('payment_status', 'paid')
+          .neq('order_status', 'cancelled')
+          .eq('channel', value)
+          .gte('created_at', start)
+          .lte('created_at', end)
+      )
+    )
+    if (results.every((result) => !result.error)) {
+      channels.forEach((value, index) => {
+        counts[value] = results[index].count ?? 0
+      })
+      channelCounts = counts
     }
   }
 

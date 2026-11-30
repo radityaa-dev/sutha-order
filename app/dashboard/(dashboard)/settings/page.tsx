@@ -110,9 +110,23 @@ export default function SettingsPage() {
               <Input
                 type="time"
                 value={hours[day].close === '24:00' ? '23:59' : hours[day].close}
+                disabled={hours[day].close === '24:00'}
                 onChange={(e) => setHours((h) => ({ ...h, [day]: { ...h[day], close: e.target.value } }))}
                 className="h-11 w-32"
               />
+              <label className="flex items-center gap-1.5 text-[12px] text-ink-muted">
+                <input
+                  type="checkbox"
+                  checked={hours[day].close === '24:00'}
+                  onChange={(e) =>
+                    setHours((h) => ({
+                      ...h,
+                      [day]: { ...h[day], close: e.target.checked ? '24:00' : '23:59' },
+                    }))
+                  }
+                />
+                tutup 24:00
+              </label>
             </div>
           ))}
         </div>
