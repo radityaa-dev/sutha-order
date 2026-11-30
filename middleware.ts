@@ -27,6 +27,7 @@ const ROUTE_ACCESS: Record<string, (Role | '*')[]> = {
     '/dashboard/kitchen': ['admin', 'kasir', 'dapur', 'stakeholder'],
     '/dashboard/logs': ['admin', 'stakeholder'],
     '/dashboard/users': ['admin'],
+    '/dashboard/settings': ['admin'],
     '/m': ['*'],
     '/order': ['*'],
     '/queue': ['*'],

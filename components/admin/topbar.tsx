@@ -28,6 +28,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/reports': 'Laporan',
   '/dashboard/users': 'Staf',
   '/dashboard/logs': 'Log Audit',
+  '/dashboard/settings': 'Pengaturan Pesan Online',
 }
 
 /** Cocokkan prefix terpanjang agar /dashboard/shifts/history tidak jatuh ke /dashboard/shifts. */

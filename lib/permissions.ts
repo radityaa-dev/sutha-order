@@ -115,6 +115,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { feature: 'finance', name: 'Pengeluaran', href: '/dashboard/expenses', level: 'view' },
       { feature: 'finance', name: 'Laporan', href: '/dashboard/reports', level: 'view' },
       { feature: 'catalog', name: 'Staf', href: '/dashboard/users', level: 'full' },
+      { feature: 'catalog', name: 'Pengaturan Pesan Online', href: '/dashboard/settings', level: 'full' },
       { feature: 'finance', name: 'Log Audit', href: '/dashboard/logs', level: 'view' },
     ],
   },

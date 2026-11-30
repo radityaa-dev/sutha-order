@@ -12,7 +12,7 @@ import type { Role } from '../../lib/auth'
 import {
   LayoutDashboard, MonitorIcon, ClockIcon, ShoppingBagIcon, TableIcon,
   CalendarIcon, CookingPot, UtensilsIcon, FolderIcon, MenuIcon, Package,
-  DollarSign, BarChart2, UsersIcon, FileText, LogOut, MenuIcon as MenuOpen,
+  DollarSign, BarChart2, UsersIcon, FileText, LogOut, MenuIcon as MenuOpen, SettingsIcon,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -35,6 +35,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/dashboard/reports': BarChart2,
   '/dashboard/users': UsersIcon,
   '/dashboard/logs': FileText,
+  '/dashboard/settings': SettingsIcon,
 }
 
 export function AdminSidebar() {
