@@ -377,7 +377,10 @@ BEGIN
     v_price := (v_calc ->> 'price')::int;
     INSERT INTO order_items (order_id, menu_id, menu_name, base_price, price, qty, notes, modifiers)
     VALUES (
-      v_order_id, v_calc ->> 'menu_id', v_calc ->> 'name', (v_calc ->> 'base_price')::int,
+      v_order_id,
+      NULLIF(v_calc ->> 'menu_id', '')::uuid,
+      v_calc ->> 'name',
+      (v_calc ->> 'base_price')::int,
       v_price, v_item.qty, v_item.notes, v_calc -> 'modifiers'
     );
     v_subtotal := v_subtotal + v_price * v_item.qty;

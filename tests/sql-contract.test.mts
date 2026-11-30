@@ -84,6 +84,15 @@ test('create_remote_order signature and authoritative checks', () => {
   assert.match(sql, /'estimated_minutes'/)
 })
 
+test('jsonb text is cast before flowing into typed columns', () => {
+  const sql = readSql()
+  // order_items.menu_id is uuid; compute_item_price returns jsonb, so ->> yields text.
+  assert.match(sql, /NULLIF\(v_calc ->> 'menu_id', ''\)::uuid/)
+  assert.match(sql, /\(v_calc ->> 'base_price'\)::int/)
+  assert.match(sql, /\(v_calc ->> 'price'\)::int/)
+  assert.doesNotMatch(sql, /VALUES\s*\(\s*v_order_id,\s*v_calc ->>/)
+})
+
 test('opening hours mirror the TypeScript helper', () => {
   const sql = readSql()
   assert.match(sql, /jsonb_typeof\(v_hours\) <> 'object'/)
