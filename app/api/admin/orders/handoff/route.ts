@@ -5,6 +5,8 @@ import { withAuthErrors } from '@/lib/api-auth'
 import { checkRateLimit } from '@/lib/rate-limit-db'
 import { clientIp } from '@/lib/remote/ip'
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function POST(req: NextRequest) {
   return withAuthErrors(async () => {
     const user = await requireFeature('pos', 'full')
@@ -19,11 +21,17 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => null)
-    const orderId = typeof body?.orderId === 'string' ? body.orderId : ''
+    const rawOrderId = typeof body?.orderId === 'string' ? body.orderId : ''
     const code = typeof body?.pickupCode === 'string' ? body.pickupCode.trim() : ''
     if (!/^\d{4}$/.test(code)) {
       return NextResponse.json({ error: 'Kode ambil harus 4 digit' }, { status: 400 })
     }
+    // Validasi bentuk UUID sebelum dipakai sebagai kunci: tanpa ini penyerang
+    // bisa memutar nilai sembarang dan mendapat jatah percobaan baru terus.
+    if (!UUID_RE.test(rawOrderId)) {
+      return NextResponse.json({ error: 'Order tidak valid' }, { status: 400 })
+    }
+    const orderId = rawOrderId.toLowerCase()
 
     // Kode 4 digit bisa ditebak: setiap percobaan (berhasil atau salah)
     // memakai satu jatah per order. consume_rate_limit menaikkan hitungan di
@@ -36,9 +44,6 @@ export async function POST(req: NextRequest) {
     })
     if (!guesses.allowed) {
       return NextResponse.json({ error: 'Terlalu banyak percobaan kode ambil' }, { status: 429 })
-    }
-    if (!/^[0-9a-f-]{36}$/i.test(orderId)) {
-      return NextResponse.json({ error: 'Order tidak valid' }, { status: 400 })
     }
 
     const { data, error } = await adminClient.rpc('handoff_remote_order', {
