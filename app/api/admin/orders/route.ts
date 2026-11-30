@@ -8,9 +8,9 @@ import { maskPhone } from '@/lib/remote/phone'
 const CHANNELS = ['table_qr', 'remote', 'pos'] as const
 
 /**
- * Urutan maju dapur. Kalau transisi kita sudah terlampaui transisi lain
- * (mis. kita set `ready`, lalu kasir set `completed` sebelum kita membaca
- * ulang), hasilnya tetap dihitung berhasil — bukan 409 palsu.
+ * Urutan maju dapur. Dipakai hanya saat hasil mutasi kosong: kalau status
+ * sudah mencapai target atau lebih jauh, transisi kita memang berhasil
+ * (mungkin didahului aktor lain), bukan konflik.
  */
 const KITCHEN_PROGRESS = ['paid', 'accepted', 'preparing', 'ready', 'completed']
 
@@ -189,23 +189,26 @@ export async function POST(req: NextRequest) {
       .eq('id', orderId)
       .eq('order_status', order.order_status)
     if (nextStatus === 'preparing') update = update.eq('payment_status', 'paid')
-    const { error } = await update
+    const { data: changed, error } = await update.select('id')
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-    // Konfirmasi lewat pembacaan ulang: representasi hasil mutasi tidak selalu
-    // tersedia, jadi jumlah baris tidak bisa diandalkan dari UPDATE saja.
-    const { data: after, error: readError } = await adminClient
-      .from('orders')
-      .select('id, order_status')
-      .eq('id', orderId)
-      .single()
+    // Baris yang kembali = transisi ini yang menang. Kalau kosong, bisa jadi
+    // representasi mutasi tidak tersedia (bukan berarti gagal), jadi baca ulang
+    // dan anggap berhasil bila status sudah mencapai target atau lebih jauh.
+    if (!changed || changed.length === 0) {
+      const { data: after, error: readError } = await adminClient
+        .from('orders')
+        .select('id, order_status')
+        .eq('id', orderId)
+        .single()
 
-    if (readError) {
-      return NextResponse.json({ error: 'Gagal memverifikasi status' }, { status: 500 })
-    }
-    if (!after || !reachedStatus(after.order_status, nextStatus)) {
-      return NextResponse.json({ error: 'Status berubah oleh pengguna lain' }, { status: 409 })
+      if (readError) {
+        return NextResponse.json({ error: 'Gagal memverifikasi status' }, { status: 500 })
+      }
+      if (!after || !reachedStatus(after.order_status, nextStatus)) {
+        return NextResponse.json({ error: 'Status berubah oleh pengguna lain' }, { status: 409 })
+      }
     }
 
     return NextResponse.json({ success: true })
