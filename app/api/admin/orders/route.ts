@@ -179,9 +179,8 @@ export async function POST(req: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-    // Baris yang kembali = transisi ini yang menang. Kalau kosong, bisa jadi
-    // representasi mutasi tidak tersedia (bukan berarti gagal), jadi baca ulang
-    // dan anggap berhasil bila status sudah mencapai target atau lebih jauh.
+    // Baris yang kembali = transisi ini yang menang. Kalau kosong, hasilnya
+    // tidak bisa dikonfirmasi, jadi jangan klaim berhasil.
     if (!changed || changed.length === 0) {
       // Tanpa representasi mutasi kita tidak bisa membedakan "update menang"
       // dari "update kalah balapan". Jangan klaim berhasil; minta klien
