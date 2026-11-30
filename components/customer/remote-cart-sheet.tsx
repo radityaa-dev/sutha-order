@@ -20,6 +20,8 @@ interface RemoteCartSheetProps {
   activeOrders: number
   holdMinutes: number
   turnstileSiteKey?: string
+  /** Opening hours from store_settings; undefined/null means unrestricted. */
+  hours?: unknown
 }
 
 declare global {
@@ -82,6 +84,7 @@ export function RemoteCartSheet({
   activeOrders,
   holdMinutes,
   turnstileSiteKey,
+  hours,
 }: RemoteCartSheetProps) {
   const { items, updateQty, removeItem, clearCart } = useRemoteCartStore()
   const { open, setOpen } = useRemoteCartUi()
@@ -100,10 +103,13 @@ export function RemoteCartSheet({
   const turnstileIdRef = useRef<string | null>(null)
 
   // Slot dihitung di klien saja agar hasil render server dan klien tidak berbeda.
+  // `hours` berasal dari props (objek JSON Supabase); dipakai bentuk string-nya
+  // sebagai dependensi agar referensi objek baru tidak memicu efek berulang.
+  const hoursKey = useMemo(() => JSON.stringify(hours ?? null), [hours])
   useEffect(() => {
     if (!open) return
-    setSlots(buildSlots(new Date(), null, 7))
-  }, [open])
+    setSlots(buildSlots(new Date(), JSON.parse(hoursKey), 7))
+  }, [open, hoursKey])
 
   // Pasang widget Turnstile saat sheet dibuka.
   useEffect(() => {

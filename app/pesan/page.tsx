@@ -117,9 +117,33 @@ export default async function PesanPage() {
         </section>
       )}
 
-      <div className="flex-1 px-4 pb-2 pt-3">
-        <RemoteMenuBrowser menus={state.menus as any[]} />
-      </div>
+      {/* Tutup atau nonaktif: jangan tampilkan AddButton yang tetap bisa
+          menambah keranjang walau sheet pembayaran disembunyikan. */}
+      {state.open ? (
+        <div className="flex-1 px-4 pb-2 pt-3">
+          <RemoteMenuBrowser menus={state.menus as any[]} />
+        </div>
+      ) : (
+        <div className="flex-1 px-4 pb-2 pt-3">
+          <section className="rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4">
+            <h2 className="type-title text-[15px] text-ink">Jam buka</h2>
+            {rows.length > 0 ? (
+              <dl className="mt-3 space-y-1 text-[13px]">
+                {rows.map((row) => (
+                  <div key={row.day} className="flex justify-between gap-3">
+                    <dt className="capitalize text-ink-muted">{row.day}</dt>
+                    <dd className="type-money text-ink">{row.range}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="mt-2 text-[13px] text-ink-muted">
+                Jam buka belum diatur. Silakan kembali nanti.
+              </p>
+            )}
+          </section>
+        </div>
+      )}
 
       {state.open && (
         <RemoteCartSheet
@@ -127,6 +151,7 @@ export default async function PesanPage() {
           activeOrders={state.activeOrders}
           holdMinutes={state.holdMinutes}
           turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          hours={state.hours}
         />
       )}
 
