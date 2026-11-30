@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { Button } from '../../../components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../components/ui/tabs'
 import { cn } from '../../../lib/utils'
+import { formatJakartaTime } from '../../../lib/remote/schedule'
+import { sortByTargetTime } from '../../../lib/admin/order-time'
 import { Clock, AlertTriangle, ChefHat, CheckCheck, PackageCheck, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -16,9 +18,11 @@ type Order = {
   short_number: number
   customer_name: string
   total: number
-  order_status: 'pending' | 'paid' | 'preparing' | 'ready' | 'completed' | 'cancelled' | 'expired'
+  order_status: 'pending' | 'paid' | 'accepted' | 'preparing' | 'ready' | 'completed' | 'cancelled' | 'expired'
   payment_status: 'pending' | 'paid' | 'failed' | 'expired'
   serving_method: 'ambil_sendiri' | 'antar_meja' | 'antar_gedung'
+  channel?: string | null
+  scheduled_for?: string | null
   accepted_at: string | null
   ready_at: string | null
   created_at: string
@@ -50,12 +54,13 @@ export default function KitchenPage() {
           order_items (id, menu_name, price, qty, notes, modifiers)
         `)
         .eq('payment_status', 'paid')
-        .in('order_status', ['paid', 'preparing', 'ready'])
+        .in('order_status', ['paid', 'accepted', 'preparing', 'ready'])
         .order('created_at', { ascending: true })
 
       if (error) throw error
 
       let filtered = (data || []) as Order[]
+      filtered = sortByTargetTime(filtered)
 
       // Filter stasiun: cek kategori menu per item
       if (station !== 'all') {
@@ -189,19 +194,36 @@ export default function KitchenPage() {
                             {order.serving_method === 'ambil_sendiri' ? 'Ambil sendiri'
                               : order.serving_method === 'antar_meja' ? 'Antar meja' : 'Antar gedung'}
                           </p>
+                          <p className="mt-1 text-[13px] text-ink-muted">
+                            Target {(() => {
+                              const iso = order.channel === 'remote' && order.scheduled_for
+                                ? order.scheduled_for
+                                : order.accepted_at
+                                  ? new Date(new Date(order.accepted_at).getTime() + 30 * 60_000).toISOString()
+                                  : null
+                              return iso ? formatJakartaTime(iso) : '—'
+                            })()}
+                          </p>
                         </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                        {order.channel === 'remote' && (
+                          <Badge variant="outline" className="rounded-sm border-[var(--brand-700)] px-2 py-1 text-[13px] font-semibold text-[var(--brand-700)]">
+                            PICKUP
+                          </Badge>
+                        )}
                         <Badge
                           variant="outline"
                           className={cn(
                             'shrink-0 rounded-sm px-2 py-1 text-[13px] font-semibold',
-                            order.order_status === 'paid' && 'border-[var(--warning)] text-[var(--warning)]',
+                            (order.order_status === 'paid' || order.order_status === 'accepted') && 'border-[var(--warning)] text-[var(--warning)]',
                             order.order_status === 'preparing' && 'border-[var(--brand-700)] text-[var(--brand-700)]',
                             order.order_status === 'ready' && 'border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]'
                           )}
                         >
-                          {order.order_status === 'paid' ? 'Menunggu' :
+                          {order.order_status === 'paid' || order.order_status === 'accepted' ? 'Menunggu' :
                            order.order_status === 'preparing' ? 'Diproses' : 'Siap'}
                         </Badge>
+                        </div>
                       </div>
                     </CardHeader>
                     <CardContent className="flex flex-1 flex-col gap-3 pt-0">
@@ -237,7 +259,7 @@ export default function KitchenPage() {
                       )}
 
                       <div className="mt-auto flex gap-2 pt-1">
-                        {order.order_status === 'paid' && (
+                        {(order.order_status === 'paid' || order.order_status === 'accepted') && (
                           <Button className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'preparing')}>
                             <ChefHat className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Mulai masak
                           </Button>

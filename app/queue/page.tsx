@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { formatRupiah } from '@/lib/format'
 
 type ReadyOrder = {
   short_number: number
-  customer_name: string
   order_code: string
+  channel?: string | null
 }
 
 export default function QueuePage() {
@@ -18,16 +17,29 @@ export default function QueuePage() {
     const supabase = createClient()
 
     const fetchReady = async () => {
-      const { data, error } = await supabase
+      const query = supabase
         .from('orders')
-        .select('short_number, customer_name, order_code')
+        .select('short_number, order_code, channel')
         .eq('order_status', 'ready')
         .eq('serving_method', 'ambil_sendiri')
-        .neq('payment_status', 'paid')
         .order('ready_at', { ascending: true })
         .limit(20)
 
-      if (!error && data) setOrders(data)
+      let { data, error } = await query
+      if (error?.code === '42703') {
+        // Migration 021 belum diterapkan: kolom channel belum ada.
+        const legacy = await supabase
+          .from('orders')
+          .select('short_number, order_code')
+          .eq('order_status', 'ready')
+          .eq('serving_method', 'ambil_sendiri')
+          .order('ready_at', { ascending: true })
+          .limit(20)
+        data = legacy.data as typeof data
+        error = legacy.error
+      }
+
+      if (!error && data) setOrders(data as ReadyOrder[])
       setLoading(false)
     }
 
@@ -49,13 +61,6 @@ export default function QueuePage() {
 
     return () => { supabase.removeChannel(channel) }
   }, [])
-
-  function initials(name: string): string {
-    return name
-      .split(' ')
-      .map(w => w[0].toUpperCase())
-      .join('.')
-  }
 
   if (loading) {
     return (
@@ -93,9 +98,11 @@ export default function QueuePage() {
                 <p className="type-hero type-money text-[clamp(72px,10vw,128px)] leading-none text-ink">
                   {String(o.short_number).padStart(3, '0')}
                 </p>
-                <p className="mt-3 text-[20px] font-semibold tracking-wide text-ink-muted">
-                  {o.customer_name ? initials(o.customer_name) : '—'}
-                </p>
+                {o.channel === 'remote' && (
+                  <p className="mt-3 rounded-[var(--radius-sm)] bg-[var(--brand-100)] px-3 py-1 text-[15px] font-semibold text-[var(--brand-900)]">
+                    PICKUP
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -105,7 +112,7 @@ export default function QueuePage() {
       <style jsx>{`
         @keyframes fadeIn {
           from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
+          to { opacity: 1; }
         }
       `}</style>
     </div>

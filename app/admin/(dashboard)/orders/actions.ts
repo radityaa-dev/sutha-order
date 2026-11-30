@@ -10,6 +10,7 @@ export async function updateOrderStatus(orderId: string, currentStatus: string, 
   // 1. Validasi Transisi
   const validTransitions: Record<string, string[]> = {
     paid: ['preparing', 'cancelled'],
+    accepted: ['preparing', 'cancelled'],
     preparing: ['ready'],
     ready: ['completed'],
     completed: [],
@@ -23,7 +24,10 @@ export async function updateOrderStatus(orderId: string, currentStatus: string, 
   // 2. Update Atomik
   const { data, error, count } = await adminClient
     .from('orders')
-    .update({ order_status: nextStatus })
+    .update({
+      order_status: nextStatus,
+      ...(nextStatus === 'ready' ? { ready_at: new Date().toISOString() } : {}),
+    })
     .eq('id', orderId)
     .eq('order_status', currentStatus)
     .select()
