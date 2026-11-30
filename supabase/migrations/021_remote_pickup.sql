@@ -14,10 +14,19 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS scheduled_for timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS release_at timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS pickup_code char(4);
 
-ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_channel_check;
-ALTER TABLE orders ADD CONSTRAINT orders_channel_check
-  CHECK (channel IN ('table_qr', 'remote', 'pos'));
+-- Aditif: belum pernah ada constraint channel sebelumnya, jadi cukup dijaga.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'orders_channel_check' AND conrelid = 'public.orders'::regclass
+  ) THEN
+    ALTER TABLE public.orders ADD CONSTRAINT orders_channel_check
+      CHECK (channel IN ('table_qr', 'remote', 'pos'));
+  END IF;
+END $$;
 
+-- Pengganti: definisi lama (010/020) harus dibuang dulu.
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_order_source_check;
 ALTER TABLE orders ADD CONSTRAINT orders_order_source_check
   CHECK (order_source IN ('qr_table', 'pos_cashier', 'remote'));
@@ -51,15 +60,38 @@ ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS max_active_online_orders int
 ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS pickup_hold_minutes int NOT NULL DEFAULT 30;
 ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS prep_estimate_minutes int NOT NULL DEFAULT 15;
 
-ALTER TABLE store_settings DROP CONSTRAINT IF EXISTS store_settings_max_active_check;
-ALTER TABLE store_settings ADD CONSTRAINT store_settings_max_active_check
-  CHECK (max_active_online_orders BETWEEN 1 AND 200);
-ALTER TABLE store_settings DROP CONSTRAINT IF EXISTS store_settings_pickup_hold_check;
-ALTER TABLE store_settings ADD CONSTRAINT store_settings_pickup_hold_check
-  CHECK (pickup_hold_minutes BETWEEN 1 AND 240);
-ALTER TABLE store_settings DROP CONSTRAINT IF EXISTS store_settings_prep_estimate_check;
-ALTER TABLE store_settings ADD CONSTRAINT store_settings_prep_estimate_check
-  CHECK (prep_estimate_minutes BETWEEN 1 AND 240);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'store_settings_max_active_check' AND conrelid = 'public.store_settings'::regclass
+  ) THEN
+    ALTER TABLE public.store_settings ADD CONSTRAINT store_settings_max_active_check
+      CHECK (max_active_online_orders BETWEEN 1 AND 200);
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'store_settings_pickup_hold_check' AND conrelid = 'public.store_settings'::regclass
+  ) THEN
+    ALTER TABLE public.store_settings ADD CONSTRAINT store_settings_pickup_hold_check
+      CHECK (pickup_hold_minutes BETWEEN 1 AND 240);
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'store_settings_prep_estimate_check' AND conrelid = 'public.store_settings'::regclass
+  ) THEN
+    ALTER TABLE public.store_settings ADD CONSTRAINT store_settings_prep_estimate_check
+      CHECK (prep_estimate_minutes BETWEEN 1 AND 240);
+  END IF;
+END $$;
 
 -- ---- channel sync trigger
 CREATE OR REPLACE FUNCTION orders_sync_channel() RETURNS trigger AS $$
