@@ -7,20 +7,6 @@ import { maskPhone } from '@/lib/remote/phone'
 
 const CHANNELS = ['table_qr', 'remote', 'pos'] as const
 
-/**
- * Urutan maju dapur. Dipakai hanya saat hasil mutasi kosong: kalau status
- * sudah mencapai target atau lebih jauh, transisi kita memang berhasil
- * (mungkin didahului aktor lain), bukan konflik.
- */
-const KITCHEN_PROGRESS = ['paid', 'accepted', 'preparing', 'ready', 'completed']
-
-function reachedStatus(actual: string, expected: string): boolean {
-  const a = KITCHEN_PROGRESS.indexOf(actual)
-  const e = KITCHEN_PROGRESS.indexOf(expected)
-  if (a === -1 || e === -1) return actual === expected
-  return a >= e
-}
-
 // Supabase inference needs concrete select literals; the string constants below
 // are composed into the same literal shape at each call site.
 /** Proyeksi eksplisit: jangan pernah serialisasi select('*') ke staff. */
@@ -197,18 +183,13 @@ export async function POST(req: NextRequest) {
     // representasi mutasi tidak tersedia (bukan berarti gagal), jadi baca ulang
     // dan anggap berhasil bila status sudah mencapai target atau lebih jauh.
     if (!changed || changed.length === 0) {
-      const { data: after, error: readError } = await adminClient
-        .from('orders')
-        .select('id, order_status')
-        .eq('id', orderId)
-        .single()
-
-      if (readError) {
-        return NextResponse.json({ error: 'Gagal memverifikasi status' }, { status: 500 })
-      }
-      if (!after || !reachedStatus(after.order_status, nextStatus)) {
-        return NextResponse.json({ error: 'Status berubah oleh pengguna lain' }, { status: 409 })
-      }
+      // Tanpa representasi mutasi kita tidak bisa membedakan "update menang"
+      // dari "update kalah balapan". Jangan klaim berhasil; minta klien
+      // memuat ulang dan melihat status sebenarnya.
+      return NextResponse.json(
+        { error: 'Status tidak dapat dikonfirmasi. Muat ulang daftar pesanan.' },
+        { status: 409 }
+      )
     }
 
     return NextResponse.json({ success: true })
