@@ -28,6 +28,22 @@ Ajukan open bill berarti pesanan dicatat dulu dan pelanggan membayar di kasir sa
 
 Halaman status pesanan menampilkan nomor pesanan yang besar, tahapan pesanan, dan rincian item. Selama pelanggan membuka halaman itu, status diperbarui otomatis. Saat pesanan siap, halaman berbunyi dan bergetar. Pelanggan yang memilih open bill dan sudah disetujui dapat menambah pesanan dari halaman yang sama, dan tambahan itu langsung masuk ke dapur.
 
+## Pesan online (ambil di counter)
+
+Selain pesanan dari QR meja, pelanggan dapat memesan lewat `/pesan` tanpa berada di meja. Pesanan online dibayar penuh di muka, tidak ada open bill dan tidak ada pembayaran tunai. Setelah pelanggan memilih menu, ia mengisi nama dan nomor WhatsApp, memilih ambil secepatnya atau menjadwalkan jam pengambilan, lalu membayar lewat Xendit.
+
+Pesanan yang dibayar langsung masuk ke dapur dengan penanda PICKUP. Pesanan terjadwal menunggu sampai 20 menit sebelum jam ambil, lalu otomatis dirilis ke dapur. Setelah siap, pesanan muncul di layar antrean publik dengan nomor pendek, dan kasir menyerahkannya dengan memasukkan kode ambil 4 digit yang ditunjukkan pelanggan. Pesanan yang tidak diambil dalam batas waktu ditandai `tidak_diambil`.
+
+Nomor WhatsApp pelanggan tidak pernah ditampilkan di halaman publik, layar antrean, atau tanggapan API publik. Staf non-admin hanya melihat versi tersamarkan.
+
+### Langkah pasang
+
+1. Terapkan migrasi `supabase/migrations/021_remote_pickup.sql` secara manual. Migrasi ini menambah kolom kanal pengiriman, kode ambil, jadwal, tabel rate limit, RPC pesanan online, dan dua cron job (`release-scheduled-orders` tiap menit, `expire-unclaimed-pickups` tiap 5 menit).
+2. Isi variabel lingkungan di `.env.example`. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY` bersifat opsional di pengembangan: bila `TURNSTILE_SECRET_KEY` kosong, verifikasi Turnstile dilewati. Di produksi, isi keduanya agar checkout dilindungi CAPTCHA.
+3. Atur jam buka, kapasitas antrean, estimasi memasak, dan batas tahan pesanan di `/dashboard/settings` (khusus admin).
+
+Sebelum migrasi diterapkan, `/pesan` tetap dapat dibuka memakai nilai bawaan, tetapi penyimpanan pengaturan dan filter kanal di laporan dinonaktifkan sampai migrasi dijalankan.
+
 ## Alur kasir
 
 Layar POS menampilkan daftar menu di sisi kiri dan keranjang di sisi kanan. Kasir memilih menu, memilih varian atau add-on bila ada, lalu mengisi nama pelanggan dan meja bila pelanggan duduk di meja.
