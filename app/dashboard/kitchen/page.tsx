@@ -49,7 +49,9 @@ export default function KitchenPage() {
       const { data, error } = await supabase
         .from('orders')
         .select(`
-          *,
+          id, order_code, short_number, customer_name, total,
+          order_status, payment_status, serving_method,
+          accepted_at, ready_at, created_at, scheduled_for,
           tables (name),
           order_items (id, menu_name, price, qty, notes, modifiers)
         `)
@@ -57,9 +59,27 @@ export default function KitchenPage() {
         .in('order_status', ['paid', 'accepted', 'preparing', 'ready'])
         .order('created_at', { ascending: true })
 
+      if (error?.code === '42703') {
+        // Migration 021 belum diterapkan: scheduled_for belum ada.
+        const legacy = await supabase
+          .from('orders')
+          .select(`
+            id, order_code, short_number, customer_name, total,
+            order_status, payment_status, serving_method,
+            accepted_at, ready_at, created_at,
+            tables (name),
+            order_items (id, menu_name, price, qty, notes, modifiers)
+          `)
+          .eq('payment_status', 'paid')
+          .in('order_status', ['paid', 'accepted', 'preparing', 'ready'])
+          .order('created_at', { ascending: true })
+        if (legacy.error) throw legacy.error
+        setOrders(sortByTargetTime((legacy.data || []) as unknown as Order[]))
+        return
+      }
       if (error) throw error
 
-      let filtered = (data || []) as Order[]
+      let filtered = (data || []) as unknown as Order[]
       filtered = sortByTargetTime(filtered)
 
       // Filter stasiun: cek kategori menu per item

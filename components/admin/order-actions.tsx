@@ -136,8 +136,8 @@ export function OrderActions({
             className="h-11 text-center text-[18px] tracking-widest"
           />
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setShowHandoff(false)}>Batal</Button>
-            <Button onClick={handleHandoff} disabled={loading || pickupCode.length !== 4}>
+            <Button variant="outline" className="h-11" onClick={() => setShowHandoff(false)}>Batal</Button>
+            <Button className="h-11" onClick={handleHandoff} disabled={loading || pickupCode.length !== 4}>
               {loading ? 'Memproses...' : 'Serahkan'}
             </Button>
           </div>
