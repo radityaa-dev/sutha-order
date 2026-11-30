@@ -25,10 +25,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Kode ambil harus 4 digit' }, { status: 400 })
     }
 
-    // Kode 4 digit bisa ditebak: batasi percobaan gagal per order,
-    // memakai penyimpanan bersama yang sama dengan rate limit publik.
+    // Kode 4 digit bisa ditebak: setiap percobaan (berhasil atau salah)
+    // memakai satu jatah per order. consume_rate_limit menaikkan hitungan di
+    // dalam satu transaksi dengan advisory lock, jadi percobaan paralel tetap
+    // terhitung dan tidak bisa melewati batas.
     const guesses = await checkRateLimit({
-      key: `handoff-fail:${orderId}`,
+      key: `handoff-attempt:${orderId}`,
       limit: 5,
       windowMs: 60_000,
     })
@@ -47,9 +49,6 @@ export async function POST(req: NextRequest) {
 
     if (error) {
       const message = error.message || ''
-      if (message.includes('Kode ambil salah')) {
-        await checkRateLimit({ key: `handoff-fail:${orderId}`, limit: 5, windowMs: 60_000 })
-      }
       if (message.includes('tidak ditemukan')) {
         return NextResponse.json({ error: 'Order tidak ditemukan' }, { status: 404 })
       }

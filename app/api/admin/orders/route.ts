@@ -168,12 +168,26 @@ export async function POST(req: NextRequest) {
     if (nextStatus === 'ready') updates.ready_at = new Date().toISOString()
     if (nextStatus === 'completed') updates.completed_at = new Date().toISOString()
 
-    let update = adminClient.from('orders').update(updates).eq('id', orderId)
+    // Predikat optimistik: hanya baris yang masih di status lama yang berubah.
+    let update = adminClient
+      .from('orders')
+      .update(updates)
+      .eq('id', orderId)
+      .eq('order_status', order.order_status)
     if (nextStatus === 'preparing') update = update.eq('payment_status', 'paid')
-    const { data: updated, error } = await update.select('id')
+    const { error } = await update
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    if (!updated || updated.length !== 1) {
+
+    // Konfirmasi lewat pembacaan ulang: representasi hasil mutasi tidak selalu
+    // tersedia, jadi jumlah baris tidak bisa diandalkan dari UPDATE saja.
+    const { data: after } = await adminClient
+      .from('orders')
+      .select('id, order_status')
+      .eq('id', orderId)
+      .single()
+
+    if (!after || after.order_status !== nextStatus) {
       return NextResponse.json({ error: 'Status berubah oleh pengguna lain' }, { status: 409 })
     }
 
