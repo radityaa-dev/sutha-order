@@ -6,7 +6,15 @@ interface CartUiState {
   setOpen: (open: boolean) => void
 }
 
-export const useCartUi = create<CartUiState>((set) => ({
-  open: false,
-  setOpen: (open) => set({ open }),
-}))
+export function createCartUiStore() {
+  return create<CartUiState>((set) => ({
+    open: false,
+    setOpen: (open) => set({ open }),
+  }))
+}
+
+/** Sheet keranjang untuk pesanan QR meja. */
+export const useCartUi = createCartUiStore()
+
+/** Sheet keranjang untuk pesan online. */
+export const useRemoteCartUi = createCartUiStore()

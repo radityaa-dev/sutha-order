@@ -6,6 +6,7 @@ import { Search, X, Utensils } from 'lucide-react'
 import { formatRupiah } from '../../lib/format'
 import { AddButton } from './add-button'
 import { cn } from '../../lib/utils'
+import { useCartStore } from '../../lib/store'
 
 interface MenuItem {
   id: string
@@ -23,7 +24,13 @@ interface MenuItem {
  * Foto jadi elemen utama bila ada; tanpa foto, tipografi yang mengambil alih
  * (nama tidak diulang dua kali seperti sebelumnya).
  */
-export function MenuBrowser({ menus }: { menus: MenuItem[] }) {
+export function MenuBrowser({
+  menus,
+  store,
+}: {
+  menus: MenuItem[]
+  store?: typeof useCartStore
+}) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<string>('')
 
@@ -178,7 +185,7 @@ export function MenuBrowser({ menus }: { menus: MenuItem[] }) {
                         <span className="type-display type-money text-[20px] text-ink">
                           {formatRupiah(menu.price)}
                         </span>
-                        {menu.is_available && <AddButton menu={menu} />}
+                        {menu.is_available && <AddButton menu={menu} store={store} />}
                       </div>
                     </div>
                   </article>

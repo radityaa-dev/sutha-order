@@ -30,6 +30,7 @@ const ROUTE_ACCESS: Record<string, (Role | '*')[]> = {
     '/m': ['*'],
     '/order': ['*'],
     '/queue': ['*'],
+    '/pesan': ['*'],
 }
 
 function isRouteProtected(pathname: string): boolean {

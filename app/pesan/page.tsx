@@ -1,0 +1,109 @@
+import { headers } from 'next/headers'
+import { getRemoteMenuState } from './actions'
+import { RemoteMenuBrowser } from '../../components/customer/remote-menu-browser'
+import { RemoteCartButton } from '../../components/customer/remote-cart-button'
+import { RemoteCartSheet } from '../../components/customer/remote-cart-sheet'
+import { CustomerTabBar } from '../../components/customer/customer-tabbar'
+import { checkRateLimit } from '../../lib/rate-limit-db'
+
+export const dynamic = 'force-dynamic'
+
+const HOURS_ORDER = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu']
+
+function hoursRows(hours: unknown): { day: string; range: string }[] {
+  if (!hours || typeof hours !== 'object' || Array.isArray(hours)) return []
+  const record = hours as Record<string, unknown>
+  return HOURS_ORDER.filter((day) => day in record).map((day) => {
+    const rule = record[day] as Record<string, unknown> | null
+    const open = typeof rule?.open === 'string' ? rule.open : '—'
+    const close = typeof rule?.close === 'string' ? rule.close : '—'
+    return { day, range: `${open}–${close}` }
+  })
+}
+
+export default async function PesanPage() {
+  const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0].trim() || 'anonymous'
+  const limit = await checkRateLimit({ key: `pesan:${ip}`, limit: 30, windowMs: 60_000 })
+
+  if (!limit.allowed) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-6 text-center">
+        <p className="text-[15px] text-ink-muted">Terlalu banyak permintaan. Coba lagi sebentar.</p>
+      </div>
+    )
+  }
+
+  const state = await getRemoteMenuState()
+  const rows = hoursRows(state.hours)
+  const badgeLabel = state.open ? 'Buka' : 'Tutup'
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-background pb-24">
+      <header className="sticky top-0 z-10 border-b border-[var(--line)] bg-background/95 px-4 pb-2.5 pt-3 backdrop-blur">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="type-title truncate text-[19px] text-ink">Pesan Online</h1>
+            <p className="text-[12px] text-ink-muted">Ambil di Sutha Corner</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={
+                'rounded-[var(--radius-sm)] px-2 py-1 text-[12px] font-semibold ' +
+                (state.open
+                  ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                  : 'bg-[var(--surface-sunken)] text-ink-muted')
+              }
+            >
+              {badgeLabel}
+            </span>
+            {state.open && <RemoteCartButton />}
+          </div>
+        </div>
+      </header>
+
+      {!state.enabled && (
+        <section className="mx-4 mt-4 rounded-[var(--radius-lg)] border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-4 py-3">
+          <p className="text-[15px] font-semibold text-[var(--warning)]">Pemesanan online nonaktif</p>
+          <p className="mt-0.5 text-[13px] text-[var(--warning)]/85">
+            Pemesanan online sedang dinonaktifkan. Silakan pesan di kasir.
+          </p>
+        </section>
+      )}
+
+      {state.enabled && !state.open && (
+        <section className="mx-4 mt-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+          <p className="text-[15px] font-semibold text-ink">Kami sedang tutup</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted">Lihat jam buka di bawah.</p>
+          {rows.length > 0 && (
+            <dl className="mt-3 space-y-1 text-[13px]">
+              {rows.map((row) => (
+                <div key={row.day} className="flex justify-between gap-3">
+                  <dt className="capitalize text-ink-muted">{row.day}</dt>
+                  <dd className="type-money text-ink">{row.range}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+      )}
+
+      <div className="flex-1 px-4 pb-2 pt-3">
+        <RemoteMenuBrowser menus={state.menus as any[]} />
+      </div>
+
+      {state.open && (
+        <>
+          <RemoteCartSheet
+            minutes={state.minutes}
+            activeOrders={state.activeOrders}
+            holdMinutes={state.holdMinutes}
+            turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          />
+          <CustomerTabBar active="menu" menuHref="/pesan" />
+        </>
+      )}
+
+      {!state.open && <CustomerTabBar active="menu" menuHref="/pesan" />}
+    </div>
+  )
+}

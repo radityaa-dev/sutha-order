@@ -6,10 +6,18 @@ import { ShoppingCart } from 'lucide-react'
 
 /**
  * Tombol keranjang di pojok kanan atas layar menu.
+ * Store dan state sheet bisa diganti agar keranjang meja dan pesan online
+ * tidak berbagi isi.
  */
-export function CartButton() {
-  const items = useCartStore((s) => s.items)
-  const setOpen = useCartUi((s) => s.setOpen)
+export function CartButton({
+  store = useCartStore,
+  ui = useCartUi,
+}: {
+  store?: typeof useCartStore
+  ui?: typeof useCartUi
+}) {
+  const items = store((s) => s.items)
+  const setOpen = ui((s) => s.setOpen)
   const count = items.reduce((n, i) => n + i.qty, 0)
 
   if (count === 0) return null

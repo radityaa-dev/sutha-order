@@ -12,12 +12,20 @@ import { formatRupiah } from '../../lib/format'
 import { Plus, Minus } from 'lucide-react'
 import { toast } from 'sonner'
 
-export function ItemSheet({ menu, children }: { menu: any, children: React.ReactElement }) {
+export function ItemSheet({
+  menu,
+  children,
+  store = useCartStore,
+}: {
+  menu: any
+  children: React.ReactElement
+  store?: typeof useCartStore
+}) {
   const [qty, setQty] = useState(1)
   const [notes, setNotes] = useState('')
   const [selections, setSelections] = useState<Record<string, string[]>>({})
   const [errors, setErrors] = useState<Record<string, boolean>>({})
-  const addItem = useCartStore(state => state.addItem)
+  const addItem = store(state => state.addItem)
 
   // Hitung total harga
   const basePrice = menu.price

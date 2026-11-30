@@ -13,21 +13,23 @@ export function CustomerTabBar({
   active,
   tableToken,
   accessToken,
+  menuHref,
 }: {
   active: 'menu' | 'history'
   tableToken?: string | null
   accessToken?: string
+  menuHref?: string
 }) {
   const pathname = usePathname()
 
-  const menuHref = tableToken ? `/m/${tableToken}` : '/m/'
+  const resolvedMenuHref = menuHref ?? (tableToken ? `/m/${tableToken}` : '/m/')
   const historyHref = accessToken ? `/order/${accessToken}` : '/'
 
   const tabs = [
     {
       key: 'menu',
       label: 'Menu',
-      href: menuHref,
+      href: resolvedMenuHref,
       icon: UtensilsCrossed,
     },
     {
