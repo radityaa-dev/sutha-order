@@ -6,6 +6,21 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ token: string }> }
 ) {
+  try {
+    return await handlePay(req, params)
+  } catch (err: unknown) {
+    // Tanpa ini, kegagalan Xendit keluar sebagai halaman 500 (HTML),
+    // klien gagal mem-parse, dan pelanggan hanya melihat pesan kabur.
+    const message = err instanceof Error ? err.message : 'Gagal membuat pembayaran'
+    console.error('[pay] gagal membuat invoice:', message)
+    return NextResponse.json({ error: message }, { status: 502 })
+  }
+}
+
+async function handlePay(
+  req: NextRequest,
+  params: Promise<{ token: string }>
+) {
   const { token: accessToken } = await params
 
   // 1. Fetch Order & Table status
