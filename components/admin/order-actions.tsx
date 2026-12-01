@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { RowActions } from './row-actions'
-import { ConfirmDialog } from './confirm-dialog'
 import { ActionIcons } from './action-icons'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -10,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 import { Printer, PackageCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { printOrder } from '@/lib/print/thermal'
+import { CANCELLABLE_UNPAID, CANCELLABLE_PAID, CANCEL_REASON_MIN } from '@/lib/orders/transitions'
+import { cancelUnpaidOrder } from '@/app/admin/(dashboard)/orders/actions'
 
 export function OrderActions({
   order,
@@ -21,6 +22,7 @@ export function OrderActions({
   onChanged?: () => void
 }) {
   const [showCancel, setShowCancel] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
   const [showHandoff, setShowHandoff] = useState(false)
   const [pickupCode, setPickupCode] = useState('')
   const [loading, setLoading] = useState(false)
@@ -39,13 +41,21 @@ export function OrderActions({
 
   const action = getNextAction(order.order_status)
 
-  function handleCancel() {
+  async function handleCancel() {
+    if (cancelReason.trim().length < CANCEL_REASON_MIN) return
     setLoading(true)
-    onAction(order, 'cancelled')
-    setShowCancel(false)
-    setLoading(false)
+    try {
+      await cancelUnpaidOrder(order.id, order.order_status, cancelReason.trim())
+      toast.success('Pesanan dibatalkan')
+      setShowCancel(false)
+      setCancelReason('')
+      onChanged?.()
+    } catch (e: any) {
+      toast.error(e.message || 'Gagal membatalkan pesanan')
+    } finally {
+      setLoading(false)
+    }
   }
-
   async function handleHandoff() {
     if (!/^\d{4}$/.test(pickupCode.trim())) {
       toast.error('Kode ambil harus 4 digit')
@@ -100,24 +110,52 @@ export function OrderActions({
               icon: PackageCheck,
               onClick: () => setShowHandoff(true),
             }] : []),
-            ...(['paid', 'accepted', 'preparing'].includes(order.order_status) ? [{
-              label: 'Batalkan Order',
+            // Batalkan hanya untuk pesanan yang belum dibayar. Pesanan berbayar
+            // wajib lewat Void di Kasir POS (PIN + alasan + log + refund).
+            ...(CANCELLABLE_UNPAID.includes(order.order_status) ? [{
+              label: 'Batalkan Pesanan',
               icon: ActionIcons.Cancel,
               destructive: true,
               onClick: () => setShowCancel(true)
+            }] : []),
+            ...(CANCELLABLE_PAID.includes(order.order_status) ? [{
+              label: 'Void (lewat Kasir POS)',
+              icon: ActionIcons.Cancel,
+              destructive: true,
+              onClick: () => toast.info('Pesanan sudah dibayar. Void dilakukan di Kasir POS agar refund dan log tercatat.')
             }] : [])
           ]}
         />
       </div>
 
-      <ConfirmDialog
-        open={showCancel}
-        onOpenChange={setShowCancel}
-        onConfirm={handleCancel}
-        title="Batalkan Order"
-        description={`Yakin batalkan order ${order.order_code}?`}
-        loading={loading}
-      />
+      <Dialog open={showCancel} onOpenChange={setShowCancel}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Batalkan pesanan</DialogTitle>
+          </DialogHeader>
+          <p className="text-[13px] text-ink-muted">
+            Pesanan {order.order_code} belum dibayar. Alasan wajib diisi agar jejaknya
+            bisa diaudit.
+          </p>
+          <Input
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="Contoh: pelanggan membatalkan"
+            className="h-11"
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" className="h-11" onClick={() => setShowCancel(false)}>Tutup</Button>
+            <Button
+              className="h-11"
+              variant="destructive"
+              onClick={handleCancel}
+              disabled={loading || cancelReason.trim().length < CANCEL_REASON_MIN}
+            >
+              {loading ? 'Memproses...' : 'Batalkan Pesanan'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showHandoff} onOpenChange={setShowHandoff}>
         <DialogContent>
