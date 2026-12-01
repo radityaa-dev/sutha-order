@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { remoteOrderSchema } from '@/lib/order-schema'
-import { getClientIp } from '@/lib/rate-limit'
+import { clientIp } from '@/lib/remote/ip'
 import { checkRateLimit } from '@/lib/rate-limit-db'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { normalizePhone } from '@/lib/remote/phone'
@@ -10,10 +10,10 @@ export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp = getClientIp(req)
+    const callerIp = clientIp(req.headers)
 
     // Batas 5 pesanan/menit per IP. Fail-open: batas otoritatif ada di RPC.
-    const limit = await checkRateLimit({ key: 'remote:' + clientIp, limit: 5, windowMs: 60_000 })
+    const limit = await checkRateLimit({ key: 'remote:' + callerIp, limit: 5, windowMs: 60_000 })
     if (!limit.allowed) {
       return NextResponse.json(
         { error: 'Terlalu banyak permintaan. Coba lagi sebentar.' },
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     const { name, phone, notes, items, pickupMode, scheduledFor, turnstileToken } = parsed.data
 
-    const turnstile = await verifyTurnstile(turnstileToken, clientIp)
+    const turnstile = await verifyTurnstile(turnstileToken, callerIp)
     if (!turnstile.ok) {
       return NextResponse.json(
         { error: 'Verifikasi keamanan gagal. Muat ulang halaman.' },

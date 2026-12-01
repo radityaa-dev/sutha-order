@@ -4,7 +4,8 @@ import { getQrCode } from '@/lib/xendit'
 import { settleQrPayment } from '@/lib/payment-service'
 import { requireFeature } from '@/lib/auth'
 import { withAuthErrors } from '@/lib/api-auth'
-import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { checkRateLimit } from '@/lib/rate-limit-db'
+import { clientIp } from '@/lib/remote/ip'
 
 export async function GET(
   req: NextRequest,
@@ -16,7 +17,8 @@ export async function GET(
     await requireFeature('pos', 'full')
 
     // Batasi: polling klien setiap 3 detik, jadi 30/menit cukup longgar.
-    if (!rateLimit(`qrcheck:${getClientIp(req)}`, 30, 60_000)) {
+    const rl = await checkRateLimit({ key: `qrcheck:${clientIp(req.headers)}`, limit: 30, windowMs: 60_000 })
+    if (!rl.allowed) {
       return NextResponse.json({ error: 'Terlalu banyak permintaan' }, { status: 429 })
     }
 

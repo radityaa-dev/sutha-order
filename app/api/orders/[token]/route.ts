@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { adminClient } from "@/lib/supabase/admin"
-import { rateLimit, getClientIp } from "@/lib/rate-limit"
+import { checkRateLimit } from "@/lib/rate-limit-db"
+import { clientIp } from "@/lib/remote/ip"
 
 export async function GET(
   req: NextRequest,
@@ -8,8 +9,10 @@ export async function GET(
 ) {
   const { token: accessToken } = await params
 
-  // Rate limiting (60 req/min per IP)
-  if (!rateLimit(`orders:get:${getClientIp(req)}`, 60, 60_000)) {
+  // Halaman status memanggil ini tiap 5 detik (12/menit). Batas 120/menit
+  // memberi ruang untuk banyak tab tanpa membuka pintu scraping.
+  const rl = await checkRateLimit({ key: `orders:get:${clientIp(req.headers)}`, limit: 120, windowMs: 60_000 })
+  if (!rl.allowed) {
     return NextResponse.json({ error: 'Terlalu banyak permintaan' }, { status: 429 })
   }
 

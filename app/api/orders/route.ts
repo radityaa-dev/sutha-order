@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { adminClient } from '../../../lib/supabase/admin'
 import { orderSchema } from '../../../lib/order-schema'
-import { rateLimit, getClientIp } from '../../../lib/rate-limit'
+import { checkRateLimit } from '../../../lib/rate-limit-db'
+import { clientIp } from '../../../lib/remote/ip'
 
 export async function POST(req: NextRequest) {
   try {
     // Rate limit: cegah spam pembuatan order dari satu IP (10/menit).
-    if (!rateLimit(`orders:create:${getClientIp(req)}`, 10, 60_000)) {
+    const rl = await checkRateLimit({ key: `orders:create:${clientIp(req.headers)}`, limit: 10, windowMs: 60_000 })
+    if (!rl.allowed) {
       return NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi nanti.' }, { status: 429 })
     }
 
