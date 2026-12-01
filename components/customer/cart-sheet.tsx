@@ -108,7 +108,7 @@ export function CartSheet({ token }: { token: string }) {
             <select
               value={servingMethod}
               onChange={(e) => setServingMethod(e.target.value)}
-              className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-[14px] outline-none focus-visible:border-[var(--brand-500)]"
+              className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-[15px] text-ink outline-none focus-visible:border-[var(--brand-500)]"
             >
               <option value="ambil_sendiri">Makan di tempat</option>
               <option value="antar_meja">Antar ke meja</option>
@@ -123,51 +123,53 @@ export function CartSheet({ token }: { token: string }) {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Contoh: tanpa es, pedas"
               rows={2}
-              className="mt-1"
+              className="mt-1 text-[15px]"
             />
           </div>
 
           <div>
             <p className="mb-1.5 text-[13px] font-medium text-ink">Cara bayar</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Cara bayar">
               <button
                 type="button"
                 onClick={() => setPaymentMode('bayar_sekarang')}
+                aria-pressed={paymentMode === 'bayar_sekarang'}
                 className={cn(
-                  'rounded-[var(--radius-sm)] border px-3 py-2.5 text-left text-[13px]',
+                  'min-h-[44px] rounded-[var(--radius-sm)] border-2 px-3 py-2.5 text-left text-[14px] transition-colors',
                   paymentMode === 'bayar_sekarang'
                     ? 'border-[var(--brand-700)] bg-[var(--brand-100)]'
                     : 'border-[var(--line)] hover:bg-[var(--surface-sunken)]'
                 )}
               >
                 <span className="block font-semibold text-ink">Bayar online</span>
-                <span className="block text-[11px] text-ink-faint">QRIS / e-wallet</span>
+                <span className="block text-[12px] text-ink-faint">QRIS / e-wallet</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPaymentMode('tunai_kasir')}
+                aria-pressed={paymentMode === 'tunai_kasir'}
                 className={cn(
-                  'rounded-[var(--radius-sm)] border px-3 py-2.5 text-left text-[13px]',
+                  'min-h-[44px] rounded-[var(--radius-sm)] border-2 px-3 py-2.5 text-left text-[14px] transition-colors',
                   paymentMode === 'tunai_kasir'
                     ? 'border-[var(--brand-700)] bg-[var(--brand-100)]'
                     : 'border-[var(--line)] hover:bg-[var(--surface-sunken)]'
                 )}
               >
                 <span className="block font-semibold text-ink">Bayar di kasir</span>
-                <span className="block text-[11px] text-ink-faint">Tunai</span>
+                <span className="block text-[12px] text-ink-faint">Tunai</span>
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-3 py-2.5">
-            <span className="text-[13px] text-ink-muted">Perkiraan total</span>
-            <span className="type-money text-[18px] font-bold text-ink">{formatRupiah(subtotal)}</span>
+          <div className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-3 py-3">
+            <span className="text-[14px] text-ink-muted">Perkiraan total</span>
+            <span className="type-money text-[20px] font-bold text-ink">{formatRupiah(subtotal)}</span>
           </div>
-          <p className="text-[11px] leading-relaxed text-ink-faint">
+          <p className="text-[12px] leading-relaxed text-ink-faint">
             Total final dihitung server, termasuk pajak bila ada.
           </p>
 
-          <Button type="submit" className="h-12 w-full rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={loading}>
+          <Button type="submit" size="lg" className="w-full text-[15px] font-semibold" disabled={loading}>
             {loading ? 'Memproses...' : paymentMode === 'bayar_sekarang' ? 'Pesan & bayar' : 'Pesan & bayar di kasir'}
           </Button>
         </form>

@@ -309,7 +309,8 @@ export default function OrderStatusClient({
             Pesanan belum masuk dapur. Buat ulang pembayaran untuk melanjutkan.
           </p>
           <Button
-            className="mt-3 h-11 w-full rounded-[var(--radius-sm)] text-[14px] font-semibold"
+            size="lg"
+            className="mt-3 w-full text-[15px] font-semibold"
             onClick={handleRetryPayment}
             disabled={loading}
           >
@@ -340,17 +341,17 @@ export default function OrderStatusClient({
               <li key={step.key} className="flex items-center gap-3">
                 <span
                   className={cn(
-                    'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold',
                     done && 'bg-[var(--success-soft)] text-[var(--success)]',
                     active && 'bg-[var(--brand-700)] text-white',
                     !done && !active && 'bg-[var(--surface-sunken)] text-ink-faint'
                   )}
                 >
-                  {done ? <Check className="h-3 w-3" strokeWidth={2.5} /> : i + 1}
+                  {done ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : i + 1}
                 </span>
                 <span
                   className={cn(
-                    'text-[14px]',
+                    'text-[15px]',
                     active ? 'font-semibold text-ink' : done ? 'text-ink-muted' : 'text-ink-faint'
                   )}
                 >
@@ -406,11 +407,13 @@ export default function OrderStatusClient({
         </dl>
       </section>
 
-      {/* Aksi utama tunggal */}
+      {/* Aksi utama tunggal. "Kembali ke menu" adalah jalur aman, jadi
+          tampil lebih tenang; membatalkan pesanan tetap terbaca sebagai bahaya. */}
       <div className="mt-5 space-y-2">
         <Button
           variant="outline"
-          className="h-11 w-full rounded-[var(--radius-sm)] text-[14px] font-medium"
+          size="lg"
+          className="w-full text-[15px] font-medium"
           onClick={handleBackToMenu}
         >
           <Home className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
@@ -420,7 +423,8 @@ export default function OrderStatusClient({
         {canCancel && (
           <Button
             variant="outline"
-            className="h-11 w-full rounded-[var(--radius-sm)] border-[var(--danger)]/40 text-[14px] font-medium text-[var(--danger)]"
+            size="lg"
+            className="w-full border-[var(--danger)]/40 text-[15px] font-medium text-[var(--danger)]"
             onClick={handleCancel}
             disabled={cancelling}
           >
