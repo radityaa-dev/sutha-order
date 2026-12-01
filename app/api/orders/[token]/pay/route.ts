@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { adminClient } from "@/lib/supabase/admin"
-import { createInvoice } from "@/lib/xendit"
+import { createInvoice, XenditError } from "@/lib/xendit"
 
 export async function POST(
   req: NextRequest,
@@ -11,8 +11,10 @@ export async function POST(
   } catch (err: unknown) {
     // Tanpa ini, kegagalan Xendit keluar sebagai halaman 500 (HTML),
     // klien gagal mem-parse, dan pelanggan hanya melihat pesan kabur.
-    const message = err instanceof Error ? err.message : 'Gagal membuat pembayaran'
-    console.error('[pay] gagal membuat invoice:', message)
+    // Detail mentah tetap di server; klien hanya menerima pesan tervalidasi.
+    console.error('[pay] gagal membuat invoice:', err)
+    const message =
+      err instanceof XenditError ? err.publicMessage : 'Gagal membuat pembayaran'
     return NextResponse.json({ error: message }, { status: 502 })
   }
 }

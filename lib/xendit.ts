@@ -2,6 +2,23 @@ const XENDIT_API_URL = 'https://api.xendit.co'
 const API_VERSION = '2024-11-11'
 const QRIS_CHANNEL_CODE = 'QRIS'
 
+/**
+ * Error Xendit yang aman ditampilkan ke pengguna.
+ * `publicMessage` sudah melewati parseXenditError (pemetaan ke kalimat tetap),
+ * sedangkan `detail` menyimpan respons mentah untuk log server saja.
+ */
+export class XenditError extends Error {
+  readonly publicMessage: string
+  readonly detail: unknown
+
+  constructor(publicMessage: string, detail?: unknown) {
+    super(publicMessage)
+    this.name = 'XenditError'
+    this.publicMessage = publicMessage
+    this.detail = detail
+  }
+}
+
 function getAuthHeader(): string {
   const secretKey = process.env.XENDIT_SECRET_KEY
   if (!secretKey) throw new Error('XENDIT_SECRET_KEY not configured')
@@ -9,19 +26,23 @@ function getAuthHeader(): string {
 }
 
 function parseXenditError(data: any, status: number): string {
-  // Pesan ramah untuk error umum Xendit
+  // Semua cabang mengembalikan kalimat TETAP. Teks mentah provider hanya
+  // masuk log server, tidak pernah dikirim ke klien.
   const code = data?.code || data?.error_code || ''
   const msg = data?.message || data?.error || ''
   if (code === 'CHANNEL_NOT_ACTIVATED' || /not activated|belum diaktifkan/i.test(msg)) {
-    return 'Kanal QRIS belum diaktifkan di dashboard Xendit.'
+    return 'Kanal pembayaran belum diaktifkan di dashboard Xendit.'
   }
-  if (code === 'INVALID_AMOUNT' || /amount/i.test(msg) && /min|max|batas/i.test(msg)) {
-    return 'Nominal di bawah/di atas batas QRIS.'
+  if (code === 'INVALID_AMOUNT' || (/amount/i.test(msg) && /min|max|batas/i.test(msg))) {
+    return 'Nominal di luar batas pembayaran.'
   }
-  if (code === 'FORBIDDEN' || code === 'API_KEY_INVALID' || /permission|forbidden/i.test(msg)) {
-    return 'API key tidak memiliki izin untuk membuat QRIS.'
+  if (code === 'FORBIDDEN' || code === 'API_KEY_INVALID' || /permission|forbidden|api key/i.test(msg)) {
+    return 'Pembayaran sedang tidak tersedia. Hubungi kasir.'
   }
-  return msg || `Xendit error (${status})`
+  if (status >= 500) {
+    return 'Layanan pembayaran sedang gangguan. Coba lagi sebentar.'
+  }
+  return 'Pembayaran gagal diproses. Coba lagi atau bayar di kasir.'
 }
 
 export async function createInvoice(params: any) {
@@ -31,7 +52,9 @@ export async function createInvoice(params: any) {
     body: JSON.stringify(params),
   })
   const data = await res.json()
-  if (!res.ok) throw new Error(data.message || 'Xendit Error')
+  if (!res.ok) {
+    throw new XenditError(parseXenditError(data, res.status), data)
+  }
   return data
 }
 
@@ -93,8 +116,8 @@ export async function createQrCode(params: CreateQrParams) {
 
   const data = await res.json()
   if (!res.ok) {
-    const err: any = new Error(parseXenditError(data, res.status))
-    err.code = data?.code || data?.error_code
+    const err = new XenditError(parseXenditError(data, res.status), data)
+    ;(err as any).code = data?.code || data?.error_code
     throw err
   }
 

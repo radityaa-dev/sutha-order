@@ -56,7 +56,9 @@ export async function POST(
     const invoice = await getInvoice(payment.transaction_id)
     await syncPayment(invoice)
     return NextResponse.json({ success: true, status: invoice.status.toLowerCase() })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    // Detail mentah provider hanya untuk log; klien menerima pesan tetap.
+    console.error('[check] gagal memeriksa pembayaran:', err)
+    return NextResponse.json({ error: 'Gagal memeriksa status pembayaran.' }, { status: 502 })
   }
 }
