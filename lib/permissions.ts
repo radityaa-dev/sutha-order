@@ -69,6 +69,8 @@ export interface NavEntry {
   /** Level minimum untuk menampilkan menu. */
   level: 'view' | 'full'
   badge?: string
+  /** Kunci ikon; dipetakan ke komponen di sidebar supaya lib ini bebas React. */
+  icon?: string
 }
 
 export interface NavGroup {
@@ -76,47 +78,48 @@ export interface NavGroup {
   items: NavEntry[]
 }
 
-/** Menu sidebar, diurutkan per grup. Href sesuai rute yang benar-benar ada. */
+/** Menu sidebar, diurutkan per grup. Href sesuai rute yang benar-benar ada.
+ *  Satu tugas = satu menu. `feature`+`level` menentukan peran yang melihatnya. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Utama',
     items: [
       // Admin: beranda operasional dengan panel tindakan, plus metrik bisnis.
       { feature: 'approval', name: 'Beranda', href: '/dashboard/overview', level: 'full' },
-      { feature: 'approval', name: 'Metrik bisnis', href: '/admin', level: 'view' },
-      { feature: 'pos', name: 'Kasir POS', href: '/dashboard/pos', level: 'full', badge: 'Live' },
-      { feature: 'pos', name: 'Shift Saya', href: '/dashboard/shifts', level: 'full' },
-      { feature: 'shiftHistory', name: 'Monitor Kasir', href: '/dashboard/monitor', level: 'view' },
-      { feature: 'shiftHistory', name: 'Riwayat Shift', href: '/dashboard/shifts/history', level: 'view' },
+      { feature: 'approval', name: 'Metrik bisnis', href: '/admin', level: 'view', icon: 'chart' },
+      { feature: 'pos', name: 'Kasir POS', href: '/dashboard/pos', level: 'full', badge: 'Live', icon: 'pos' },
+      { feature: 'pos', name: 'Shift Saya', href: '/dashboard/shifts', level: 'full', icon: 'clock' },
+      { feature: 'shiftHistory', name: 'Monitor Kasir', href: '/dashboard/monitor', level: 'view', icon: 'monitor' },
+      { feature: 'shiftHistory', name: 'Riwayat Shift', href: '/dashboard/shifts/history', level: 'view', icon: 'history' },
     ],
   },
   {
     title: 'Operasional',
     items: [
-      { feature: 'orders', name: 'Order Masuk', href: '/admin/orders', level: 'view' },
-      { feature: 'floorPlan', name: 'Denah Meja', href: '/dashboard/tables', level: 'view' },
-      { feature: 'catalog', name: 'Meja & QR Code', href: '/admin/tables', level: 'full' },
-      { feature: 'reservations', name: 'Reservasi', href: '/dashboard/reservations', level: 'view' },
-      { feature: 'kitchen', name: 'Dapur & Bar', href: '/dashboard/kitchen', level: 'view' },
+      { feature: 'orders', name: 'Order Masuk', href: '/admin/orders', level: 'view', icon: 'orders' },
+      // Satu halaman meja: denah, tagihan, QR, dan CRUD dalam satu tempat.
+      { feature: 'floorPlan', name: 'Meja & Tagihan', href: '/dashboard/tables', level: 'view', icon: 'tables' },
+      { feature: 'reservations', name: 'Reservasi', href: '/dashboard/reservations', level: 'view', icon: 'calendar' },
+      { feature: 'kitchen', name: 'Dapur & Bar', href: '/dashboard/kitchen', level: 'view', icon: 'kitchen' },
     ],
   },
   {
     title: 'Katalog',
     items: [
-      { feature: 'catalog', name: 'Menu', href: '/admin/menus', level: 'full' },
-      { feature: 'catalog', name: 'Kategori', href: '/admin/categories', level: 'full' },
-      { feature: 'catalog', name: 'Add-on', href: '/admin/modifiers', level: 'full' },
-      { feature: 'catalog', name: 'Paket Bundle', href: '/dashboard/bundles', level: 'full' },
+      { feature: 'catalog', name: 'Menu', href: '/admin/menus', level: 'full', icon: 'menu' },
+      { feature: 'catalog', name: 'Kategori', href: '/admin/categories', level: 'full', icon: 'category' },
+      { feature: 'catalog', name: 'Add-on', href: '/admin/modifiers', level: 'full', icon: 'modifier' },
+      { feature: 'catalog', name: 'Paket Bundle', href: '/dashboard/bundles', level: 'full', icon: 'bundle' },
     ],
   },
   {
     title: 'Keuangan & Sistem',
     items: [
-      { feature: 'finance', name: 'Pengeluaran', href: '/dashboard/expenses', level: 'view' },
-      { feature: 'finance', name: 'Laporan', href: '/dashboard/reports', level: 'view' },
-      { feature: 'catalog', name: 'Staf', href: '/dashboard/users', level: 'full' },
-      { feature: 'catalog', name: 'Pengaturan Pesan Online', href: '/dashboard/settings', level: 'full' },
-      { feature: 'finance', name: 'Log Audit', href: '/dashboard/logs', level: 'view' },
+      { feature: 'finance', name: 'Pengeluaran', href: '/dashboard/expenses', level: 'view', icon: 'expense' },
+      { feature: 'finance', name: 'Laporan', href: '/dashboard/reports', level: 'view', icon: 'report' },
+      { feature: 'catalog', name: 'Staf', href: '/dashboard/users', level: 'full', icon: 'users' },
+      { feature: 'catalog', name: 'Pengaturan Pesan Online', href: '/dashboard/settings', level: 'full', icon: 'settings' },
+      { feature: 'finance', name: 'Log Audit', href: '/dashboard/logs', level: 'view', icon: 'log' },
     ],
   },
 ]

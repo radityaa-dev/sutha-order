@@ -121,13 +121,24 @@ export default function TablesPage() {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {areaTables.map((table) => (
-                  <TableCard
-                    key={table.id}
-                    table={table}
-                    onViewQR={() => setQrTable(table)}
-                    onClick={() => setSelectedTable(table)}
-                    canViewQR={canManageTables}
-                  />
+                  <div key={table.id} className="relative">
+                    <TableCard
+                      table={table}
+                      onViewQR={() => setQrTable(table)}
+                      onClick={() => setSelectedTable(table)}
+                      canViewQR={canManageTables}
+                    />
+                    {/* Kelola meja (ubah/hapus/token) hanya untuk admin katalog. */}
+                    {canManageTables && (
+                      <div className="absolute right-2 top-2 z-10">
+                        <TableActions
+                          table={table}
+                          onViewQR={() => setQrTable(table)}
+                          onSuccess={loadTables}
+                        />
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             </section>

@@ -16,27 +16,30 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-// Ikon per href (dipetakan dari lib/permissions navForRole).
+// Ikon per kunci `icon` dari lib/permissions.ts NAV_GROUPS.
 const ICONS: Record<string, LucideIcon> = {
-  '/dashboard': LayoutDashboard,
-  '/dashboard/pos': MonitorIcon,
-  '/dashboard/shifts': ClockIcon,
-  '/dashboard/monitor': UsersIcon,
-  '/dashboard/shifts/history': ClockIcon,
-  '/admin/orders': ShoppingBagIcon,
-  '/dashboard/tables': TableIcon,
-  '/dashboard/reservations': CalendarIcon,
-  '/dashboard/kitchen': CookingPot,
-  '/admin/menus': UtensilsIcon,
-  '/admin/categories': FolderIcon,
-  '/admin/modifiers': MenuIcon,
-  '/dashboard/bundles': Package,
-  '/dashboard/expenses': DollarSign,
-  '/dashboard/reports': BarChart2,
-  '/dashboard/users': UsersIcon,
-  '/dashboard/logs': FileText,
-  '/dashboard/settings': SettingsIcon,
+  chart: BarChart2,
+  pos: MonitorIcon,
+  clock: ClockIcon,
+  monitor: UsersIcon,
+  history: ClockIcon,
+  orders: ShoppingBagIcon,
+  tables: TableIcon,
+  calendar: CalendarIcon,
+  kitchen: CookingPot,
+  menu: UtensilsIcon,
+  category: FolderIcon,
+  modifier: MenuIcon,
+  bundle: Package,
+  expense: DollarSign,
+  report: BarChart2,
+  users: UsersIcon,
+  settings: SettingsIcon,
+  log: FileText,
 }
+
+/** Ikon cadangan bila entri menu belum punya kunci ikon. */
+const FALLBACK_ICON = MenuIcon
 
 export function AdminSidebar() {
   const pathname = usePathname()
@@ -86,7 +89,7 @@ export function AdminSidebar() {
               <p className="sutha-label px-2 pb-2">{group.title}</p>
               <div className="space-y-1">
                 {group.items.map((item) => {
-                  const Icon = ICONS[item.href] || LayoutDashboard
+                  const Icon = (item.icon && ICONS[item.icon]) || FALLBACK_ICON
                   const active = isActive(item.href)
                   return (
                     <Link
