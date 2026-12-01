@@ -2,6 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatRupiah } from '../../lib/format'
+import {
+  ORDER_STEPS,
+  REMOTE_ORDER_STEPS,
+  TABLE_STEP_INDEX,
+  REMOTE_STEP_INDEX,
+  PAYMENT_STATUS_LABEL,
+  SERVING_METHOD_LABEL,
+} from '../../lib/labels'
 import { PayButton } from './pay-button'
 import { Order } from '../../lib/types'
 import { Button } from '../ui/button'
@@ -10,38 +18,9 @@ import { toast } from 'sonner'
 import { cn } from '../../lib/utils'
 import { CustomerTabBar } from './customer-tabbar'
 
-// Urutan tampilan. `accepted` = pesanan diterima dapur.
-const STEPS = [
-  { key: 'accepted', label: 'Diterima' },
-  { key: 'preparing', label: 'Diproses' },
-  { key: 'ready', label: 'Siap' },
-  { key: 'completed', label: 'Selesai' },
-] as const
-
-// Pesanan online menunggu jadwal sebelum masuk antrean dapur.
-const REMOTE_STEPS = [
-  { key: 'scheduled', label: 'Menunggu jadwal' },
-  ...STEPS,
-] as const
-
-const TABLE_STEP_INDEX: Record<string, number> = {
-  pending: -1,
-  menunggu_bayar_tunai: -1,
-  accepted: 0,
-  preparing: 1,
-  ready: 2,
-  completed: 3,
-}
-
-const REMOTE_STEP_INDEX: Record<string, number> = {
-  pending: -1,
-  menunggu_bayar_tunai: -1,
-  scheduled: 0,
-  accepted: 1,
-  preparing: 2,
-  ready: 3,
-  completed: 4,
-}
+// Stepper & label status berasal dari lib/labels.ts (satu sumber).
+const STEPS = ORDER_STEPS
+const REMOTE_STEPS = REMOTE_ORDER_STEPS
 
 const SCHEDULED_FORMAT = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta',
@@ -60,18 +39,8 @@ function formatScheduled(value: string | null | undefined): string | null {
   return `${SCHEDULED_FORMAT.format(date)} WIB`
 }
 
-const PAYMENT_LABEL: Record<string, string> = {
-  pending: 'Belum dibayar',
-  paid: 'Sudah dibayar',
-  expired: 'Kedaluwarsa',
-  failed: 'Gagal',
-}
-
-const SERVING_LABEL: Record<string, string> = {
-  ambil_sendiri: 'Ambil di counter',
-  antar_meja: 'Diantar ke meja',
-  antar_gedung: 'Diantar ke gedung',
-}
+const PAYMENT_LABEL = PAYMENT_STATUS_LABEL
+const SERVING_LABEL = SERVING_METHOD_LABEL
 
 export default function OrderStatusClient({
   accessToken,

@@ -1,6 +1,8 @@
 // lib/print/thermal.ts
 // Thermal printer 58mm ESC/POS with Web Bluetooth + @media print fallback
 
+import { formatRupiah } from '../format'
+
 export interface PrintItem {
   name: string
   qty: number
@@ -355,15 +357,6 @@ function formatServingMethod(method: string): string {
 
 function truncate(str: string, len: number): string {
   return str.length > len ? str.slice(0, len - 3) + '...' : str
-}
-
-function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
 }
 
 function escapeHtml(text: string): string {

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { SESSION_MAX_AGE } from './lib/auth-config'
+import { roleHome } from './lib/permissions'
 
 // Role types
 type Role = 'admin' | 'kasir' | 'dapur' | 'stakeholder'
@@ -51,14 +52,9 @@ function rulesFor(pathname: string): (Role | '*')[] | null {
     return best ? ROUTE_ACCESS[best] : null
 }
 
-/** Beranda per role. */
+/** Beranda per role. Sumber tunggal: lib/permissions.ts roleHome(). */
 function roleHomePath(role: Role): string {
-    switch (role) {
-        case 'kasir': return '/dashboard/pos'
-        case 'dapur': return '/dashboard/kitchen'
-        case 'stakeholder': return '/dashboard/reports'
-        default: return '/dashboard/overview'
-    }
+    return roleHome(role)
 }
 
 /** Header identitas yang HANYA boleh diisi middleware. */

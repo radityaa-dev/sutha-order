@@ -22,7 +22,8 @@ export function CustomerTabBar({
 }) {
   const pathname = usePathname()
 
-  const resolvedMenuHref = menuHref ?? (tableToken ? `/m/${tableToken}` : '/m/')
+  // Tanpa token meja, arahkan ke halaman pesan online — bukan '/m/' yang tidak ada.
+  const resolvedMenuHref = menuHref ?? (tableToken ? `/m/${tableToken}` : '/pesan')
   const historyHref = accessToken ? `/order/${accessToken}` : '/'
 
   const tabs = [
@@ -46,7 +47,7 @@ export function CustomerTabBar({
       <div className="flex gap-1 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-1 shadow-[var(--shadow-2)]">
         {tabs.map((tab) => {
           const Icon = tab.icon
-          const isActive = pathname === tab.href || (tab.key === 'menu' && pathname.startsWith('/m/'))
+          const isActive = pathname === tab.href
           const cls = cn(
             'flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-[14px] font-medium transition-colors',
             isActive

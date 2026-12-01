@@ -1,13 +1,13 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '../lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
+import { roleHome } from '@/lib/permissions'
 
 export default async function Home() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (user) {
-    redirect('/admin')
-  } else {
+  try {
+    const user = await getSessionUser()
+    // Kirim langsung ke beranda sesuai peran, bukan lewat /admin yang bukan hak semua peran.
+    redirect(roleHome(user.role))
+  } catch {
     redirect('/login')
   }
 }

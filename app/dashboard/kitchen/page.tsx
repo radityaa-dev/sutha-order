@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../components/ui
 import { cn } from '../../../lib/utils'
 import { formatJakartaTime } from '../../../lib/remote/schedule'
 import { sortByTargetTime } from '../../../lib/admin/order-time'
+import { orderStatusLabel, orderStatusStyle } from '../../../lib/labels'
+import { useCan } from '../../../lib/use-permissions'
 import { Clock, AlertTriangle, ChefHat, CheckCheck, PackageCheck, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -42,6 +44,8 @@ export default function KitchenPage() {
   const [station, setStation] = useState<'all' | 'dapur' | 'bar'>('all')
   const [loading, setLoading] = useState(true)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  // Kosmetik saja: server tetap menegakkan kitchen/full di API.
+  const canUpdateStatus = useCan('kitchen', 'full')
 
   const fetchOrders = async () => {
     try {
@@ -235,13 +239,10 @@ export default function KitchenPage() {
                           variant="outline"
                           className={cn(
                             'shrink-0 rounded-sm px-2 py-1 text-[13px] font-semibold',
-                            (order.order_status === 'paid' || order.order_status === 'accepted') && 'border-[var(--warning)] text-[var(--warning)]',
-                            order.order_status === 'preparing' && 'border-[var(--brand-700)] text-[var(--brand-700)]',
-                            order.order_status === 'ready' && 'border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]'
+                            orderStatusStyle(order.order_status).className
                           )}
                         >
-                          {order.order_status === 'paid' || order.order_status === 'accepted' ? 'Menunggu' :
-                           order.order_status === 'preparing' ? 'Diproses' : 'Siap'}
+                          {orderStatusLabel(order.order_status)}
                         </Badge>
                         </div>
                       </div>
@@ -279,20 +280,25 @@ export default function KitchenPage() {
                       )}
 
                       <div className="mt-auto flex gap-2 pt-1">
-                        {(order.order_status === 'paid' || order.order_status === 'accepted') && (
+                        {canUpdateStatus && (order.order_status === 'paid' || order.order_status === 'accepted') && (
                           <Button className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'preparing')}>
                             <ChefHat className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Mulai masak
                           </Button>
                         )}
-                        {order.order_status === 'preparing' && (
+                        {canUpdateStatus && order.order_status === 'preparing' && (
                           <Button className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'ready')}>
                             <CheckCheck className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Siap
                           </Button>
                         )}
-                        {order.order_status === 'ready' && (
+                        {canUpdateStatus && order.order_status === 'ready' && (
                           <Button variant="outline" className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'completed')}>
                             <PackageCheck className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Selesai
                           </Button>
+                        )}
+                        {!canUpdateStatus && (
+                          <p className="text-[13px] text-ink-faint">
+                            Hanya dapur yang dapat mengubah status.
+                          </p>
                         )}
                       </div>
                     </CardContent>

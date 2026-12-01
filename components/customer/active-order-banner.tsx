@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { formatRupiah } from '../../lib/format'
+import { orderStatusLabel, PAYMENT_MODE_LABEL } from '../../lib/labels'
 
 export interface ActiveOrder {
   orderCode: string
@@ -14,15 +15,6 @@ export interface ActiveOrder {
   token: string
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'Menunggu',
-  paid: 'Dibayar',
-  accepted: 'Diterima',
-  preparing: 'Sedang dibuat',
-  ready: 'Siap diambil',
-  completed: 'Selesai',
-}
-
 /**
  * Ringkasan pesanan aktif pelanggan pada meja ini.
  * Tujuannya: setelah menutup tab status, pelanggan tetap tahu pesanannya
@@ -34,8 +26,8 @@ export function ActiveOrderBanner({ order }: { order: ActiveOrder }) {
   const unpaid = order.paymentStatus !== 'paid'
 
   const label = awaitingCashier
-    ? 'Bayar di kasir'
-    : STATUS_LABEL[order.status] ?? order.status
+    ? PAYMENT_MODE_LABEL.tunai_kasir
+    : orderStatusLabel(order.status)
 
   return (
     <Link

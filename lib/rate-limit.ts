@@ -2,6 +2,8 @@
 // Catatan: tidak persisten — reset saat serverless cold start. Untuk skala
 // lebih besar, ganti dengan Upstash Redis / Supabase (lihat AUDIT_REPORT).
 
+import { clientIp } from './remote/ip'
+
 type Bucket = { count: number; resetTime: number }
 
 const buckets = new Map<string, Bucket>()
@@ -27,9 +29,10 @@ export function rateLimit(key: string, limit = 60, windowMs = 60_000): boolean {
   return true
 }
 
-/** Ambil IP dari request (fallback 'anonymous'). */
+/** Ambil IP dari request. Delegasi ke helper tepercaya di lib/remote/ip.ts
+ *  supaya entri x-forwarded-for paling kiri (bisa dipalsukan klien) tidak dipakai. */
 export function getClientIp(req: Request): string {
-  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anonymous'
+  return clientIp(req.headers)
 }
 
 /** Bersihkan bucket kedaluwarsa (panggil berkala / opsional). */

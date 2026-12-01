@@ -12,6 +12,15 @@ async function requireTableWrite() {
   return requireFeature('floorPlan', 'full')
 }
 
+// Reservasi punya fitur sendiri: admin=view, kasir=full (lihat lib/permissions.ts).
+async function requireReservationUser() {
+  return requireFeature('reservations', 'view')
+}
+
+async function requireReservationWrite() {
+  return requireFeature('reservations', 'full')
+}
+
 export async function getTablesWithOrders() {
   await requireTableUser()
 
@@ -80,6 +89,9 @@ export async function getAvailableTables(excludeId?: string) {
 }
 
 export async function getAvailableTablesPublic() {
+  // Server action tanpa pagar = bisa dipanggil siapa pun. Wajib diperiksa.
+  await requireReservationUser()
+
   const { data, error } = await adminClient
     .from('tables')
     .select('id, name, area, capacity')
@@ -138,7 +150,7 @@ export async function createReservation(input: {
   booking_time: string
   notes?: string
 }) {
-  const user = await requireTableWrite()
+  const user = await requireReservationWrite()
 
   // Validasi anti-bentrok: cek booking tumpang tindih pada meja yang sama
   const bookingTime = new Date(input.booking_time)
@@ -168,7 +180,7 @@ export async function createReservation(input: {
 }
 
 export async function getReservations() {
-  await requireTableUser()
+  await requireReservationUser()
 
   const { data, error } = await adminClient
     .from('reservations')
@@ -183,7 +195,7 @@ export async function getReservations() {
 }
 
 export async function updateReservationStatus(reservationId: string, status: string) {
-  await requireTableUser()
+  await requireReservationWrite()
 
   const { error } = await adminClient
     .from('reservations')
@@ -210,7 +222,7 @@ export async function updateReservationStatus(reservationId: string, status: str
 }
 
 export async function deleteReservation(reservationId: string) {
-  await requireTableUser()
+  await requireReservationWrite()
 
   const { error } = await adminClient
     .from('reservations')
@@ -222,7 +234,7 @@ export async function deleteReservation(reservationId: string) {
 
 // Auto-release booking > 30 menit lewat tanpa 'hadir'
 export async function releaseExpiredReservations() {
-  await requireTableWrite()
+  await requireReservationWrite()
 
   const cutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString()
 
