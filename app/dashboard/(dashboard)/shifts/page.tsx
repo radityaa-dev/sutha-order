@@ -128,7 +128,7 @@ export default function ShiftsPage() {
               <Button variant="destructive" onClick={close} disabled={loading} className="h-12 w-full rounded-[var(--radius-sm)] text-[14px] font-semibold">
                 {loading ? 'Menutup...' : 'Tutup Shift'}
               </Button>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-ink-muted">
                 Menutup shift mengunci rekap. Selisih = counted_cash − expected kas.
               </p>
             </CardContent>
@@ -142,7 +142,7 @@ export default function ShiftsPage() {
 function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-[14px] text-ink-muted">{label}</span>
       <span className={bold ? 'font-bold' : 'font-medium'}>{value}</span>
     </div>
   )

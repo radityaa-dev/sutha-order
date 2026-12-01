@@ -9,8 +9,8 @@ import { getNeedsAttention, type ActionItem } from './actions'
 
 const TONES = {
   danger: { wrap: 'border-[var(--danger)] bg-[var(--danger-soft)]', icon: 'text-[var(--danger)]', badge: 'bg-[var(--danger-soft)] text-[var(--danger)]' },
-  warning: { wrap: 'border-amber-200 bg-amber-50', icon: 'text-amber-600', badge: 'bg-amber-100 text-amber-700' },
-  info: { wrap: 'border-blue-200 bg-blue-50', icon: 'text-blue-600', badge: 'bg-blue-100 text-blue-700' },
+  warning: { wrap: 'border-[var(--warning)] bg-[var(--warning-soft)]', icon: 'text-[var(--warning)]', badge: 'bg-[var(--warning-soft)] text-[var(--warning)]' },
+  info: { wrap: 'border-[var(--info)] bg-[var(--info-soft)]', icon: 'text-[var(--info)]', badge: 'bg-[var(--info-soft)] text-[var(--info)]' },
 } as const
 
 export function NeedsAttentionPanel() {

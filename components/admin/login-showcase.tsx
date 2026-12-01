@@ -101,7 +101,7 @@ export function LoginShowcase({ fallback }: { fallback: React.ReactNode }) {
                   aria-label={`Tampilkan foto ${i + 1}`}
                   aria-current={i === index}
                   onClick={() => setIndex(i)}
-                  className="flex h-6 w-6 items-center justify-center"
+                  className="relative flex h-6 w-6 items-center justify-center after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
                 >
                   <span
                     className="block h-1.5 rounded-full transition-all duration-300"

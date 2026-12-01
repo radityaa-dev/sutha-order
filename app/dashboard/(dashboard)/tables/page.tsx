@@ -157,7 +157,7 @@ export default function TablesPage() {
             </DialogHeader>
             <div className="space-y-4">
               {selectedTable.active_orders.length === 0 ? (
-                <p className="text-muted-foreground text-center py-4">Tidak ada pesanan aktif</p>
+                <p className="text-ink-muted text-center py-4">Tidak ada pesanan aktif</p>
               ) : (
                 <div className="space-y-3">
                   {selectedTable.active_orders.map((order: any) => (
@@ -166,7 +166,7 @@ export default function TablesPage() {
                         <span className="font-medium">{order.order_code}</span>
                         <Badge variant="outline">{order.order_status}</Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground">{order.customer_name || 'Walk-in'} · {formatRupiah(order.total)}</p>
+                      <p className="text-[14px] text-ink-muted">{order.customer_name || 'Walk-in'} · {formatRupiah(order.total)}</p>
 
                       <div className="flex gap-2 mt-2">
                         {selectedTable.active_orders.length > 1 && (
@@ -207,9 +207,9 @@ export default function TablesPage() {
               <DialogTitle>Pindah Meja — {moveDialog.order.order_code}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Pilih meja tujuan (status: Kosong)</p>
+              <p className="text-[14px] text-ink-muted">Pilih meja tujuan (status: Kosong)</p>
               {moveDialog.tables.length === 0 ? (
-                <p className="text-muted-foreground text-center py-4">Tidak ada meja kosong</p>
+                <p className="text-ink-muted text-center py-4">Tidak ada meja kosong</p>
               ) : (
                 <Select onValueChange={(value) => { if (typeof value === 'string') handleMoveConfirm(moveDialog.order.id, value) }}>
                   <SelectTrigger className="w-full">
@@ -250,7 +250,7 @@ export default function TablesPage() {
               <DialogTitle>Gabung Tagihan — {mergeDialog.sourceOrder.order_code}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Gabungkan ke tagihan target:</p>
+              <p className="text-[14px] text-ink-muted">Gabungkan ke tagihan target:</p>
               <Select onValueChange={(value) => { if (typeof value === 'string') handleMergeConfirm(mergeDialog.sourceOrder.id, value) }}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Pilih tagihan target" />
@@ -299,17 +299,17 @@ function TableCard({ table, onViewQR, onClick, canViewQR }: { table: TableWithOr
       <div className="flex items-start justify-between">
         <div>
           <p className="font-semibold">{table.name}</p>
-          <p className="text-xs text-muted-foreground">Kapasitas: {table.capacity}</p>
+          <p className="text-[13px] text-ink-muted">Kapasitas: {table.capacity}</p>
         </div>
-        <Badge variant="outline" className="text-xs">{table.status}</Badge>
+        <Badge variant="outline" className="text-[13px]">{table.status}</Badge>
       </div>
 
       {table.active_orders.length > 0 && (
         <div className="mt-2 space-y-1">
           {table.active_orders.map((order: any) => (
-            <div key={order.id} className="text-xs bg-background/80 px-2 py-1 rounded">
+            <div key={order.id} className="text-[13px] bg-background/80 px-2 py-1 rounded-[var(--radius-sm)]">
               <span className="font-medium">#{String(order.short_number).padStart(3, '0')}</span>
-              <span className="text-muted-foreground ml-1">{order.order_status}</span>
+              <span className="text-ink-muted ml-1">{order.order_status}</span>
             </div>
           ))}
         </div>
@@ -350,7 +350,7 @@ function SplitOrderItems({ order, onConfirm, onCancel }: { order: any; onConfirm
             />
             <span className="text-sm">{item.qty}x {item.menu_name}</span>
           </label>
-          <span className="text-sm text-muted-foreground">{formatRupiah(item.price * item.qty)}</span>
+          <span className="text-[14px] text-ink-muted">{formatRupiah(item.price * item.qty)}</span>
         </div>
       ))}
       <div className="flex justify-end gap-2 border-t pt-4">

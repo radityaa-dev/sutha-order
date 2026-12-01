@@ -47,7 +47,7 @@ export default function LogsPage() {
                     <TableCell>{log.user_profiles?.full_name || 'System'}</TableCell>
                     <TableCell><Badge variant="outline">{log.action}</Badge></TableCell>
                     <TableCell>{log.entity}</TableCell>
-                    <TableCell className="max-w-[300px] truncate text-xs font-mono">{JSON.stringify(log.details)}</TableCell>
+                    <TableCell className="max-w-[300px] truncate text-[13px] font-mono">{JSON.stringify(log.details)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

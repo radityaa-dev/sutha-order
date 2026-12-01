@@ -117,7 +117,7 @@ export default function ReportsPage() {
 function StatCard({ title, value, className }: { title: string; value: string | number; className?: string }) {
   return (
     <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">{title}</CardTitle></CardHeader>
+      <CardHeader className="pb-2"><CardTitle className="text-[14px] text-ink-muted">{title}</CardTitle></CardHeader>
       <CardContent><p className={cn("type-display type-money text-[24px] text-ink", className)}>{value}</p></CardContent>
     </Card>
   )

@@ -53,7 +53,7 @@ export default function BundlesPage() {
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {bundle.bundle_items?.map((bi: any) => (
-                        <Badge key={bi.id} variant="outline" className="text-xs">
+                        <Badge key={bi.id} variant="outline" className="text-[13px]">
                           {bi.menus?.name} x{bi.qty}
                         </Badge>
                       ))}

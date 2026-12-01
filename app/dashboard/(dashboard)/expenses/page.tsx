@@ -48,7 +48,7 @@ export default function ExpensesPage() {
             <TableBody>
               {expenses.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center py-8 text-ink-muted">
                     Belum ada data pengeluaran
                   </TableCell>
                 </TableRow>
@@ -67,7 +67,7 @@ export default function ExpensesPage() {
                     <TableCell className="max-w-[200px] truncate">
                       {expense.description || '-'}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-[14px] text-ink-muted">
                       {expense.user_profiles?.full_name || '-'}
                     </TableCell>
                     <TableCell className="text-right">

@@ -29,11 +29,11 @@ const METHOD_LABELS: Record<string, string> = {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  paid: 'bg-blue-50 text-blue-700 border-blue-200',
-  preparing: 'bg-orange-50 text-orange-700 border-orange-200',
+  pending: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]',
+  paid: 'bg-[var(--info-soft)] text-[var(--info)] border-[var(--info)]',
+  preparing: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]',
   ready: 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success)]',
-  completed: 'bg-neutral-100 text-ink-muted border-neutral-200',
+  completed: 'bg-[var(--surface-sunken)] text-ink-muted border-[var(--line)]',
   cancelled: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]',
   expired: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]',
 }
@@ -117,7 +117,7 @@ export function DashboardContent() {
                     {data.kpis.revenuePrev > 0 ? (
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[12px] font-semibold',
+                          'inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[12px] font-semibold',
                           data.kpis.revenueDeltaPct >= 0
                             ? 'bg-[var(--success-soft)] text-[var(--success)]'
                             : 'bg-[var(--danger-soft)] text-[var(--danger)]'
@@ -167,9 +167,9 @@ export function DashboardContent() {
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <div>
                     <CardTitle className="text-sm font-semibold text-ink">Arus Kas</CardTitle>
-                    <p className="text-xs text-ink-muted">Pemasukan vs Pengeluaran</p>
+                    <p className="text-[13px] text-ink-muted">Pemasukan vs Pengeluaran</p>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] text-ink-muted">
+                  <div className="flex items-center gap-3 text-[12px] text-ink-muted">
                     <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[var(--brand-700)]" /> Pemasukan</span>
                     <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-ink" /> Pengeluaran</span>
                   </div>
@@ -223,14 +223,14 @@ export function DashboardContent() {
               <Card className="sutha-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-semibold text-ink">Metode Bayar & Sumber</CardTitle>
-                  <p className="text-xs text-ink-muted">Proporsi periode terpilih</p>
+                  <p className="text-[13px] text-ink-muted">Proporsi periode terpilih</p>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2.5">
-                    {data.paymentMethods.length === 0 && <p className="text-xs text-ink-faint">Belum ada pembayaran.</p>}
+                    {data.paymentMethods.length === 0 && <p className="text-[13px] text-ink-faint">Belum ada pembayaran.</p>}
                     {data.paymentMethods.map((m) => (
                       <div key={m.method}>
-                        <div className="mb-1 flex items-center justify-between text-xs">
+                        <div className="mb-1 flex items-center justify-between text-[13px]">
                           <span className="font-medium text-ink">{m.label}</span>
                           <span className="tabular-nums text-ink-muted">{m.pct}% · {formatRupiah(m.amount)}</span>
                         </div>
@@ -244,10 +244,10 @@ export function DashboardContent() {
                   <div className="border-t border-[var(--line)] pt-3">
                     <p className="sutha-label mb-2">Sumber Order</p>
                     <div className="space-y-2.5">
-                      {data.orderSources.length === 0 && <p className="text-xs text-ink-faint">Belum ada order.</p>}
+                      {data.orderSources.length === 0 && <p className="text-[13px] text-ink-faint">Belum ada order.</p>}
                       {data.orderSources.map((s) => (
                         <div key={s.source}>
-                          <div className="mb-1 flex items-center justify-between text-xs">
+                          <div className="mb-1 flex items-center justify-between text-[13px]">
                             <span className="font-medium text-ink">{s.label}</span>
                             <span className="tabular-nums text-ink-muted">{s.pct}% · {s.count} order</span>
                           </div>
@@ -269,7 +269,7 @@ export function DashboardContent() {
               <Card className="sutha-card h-full">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-semibold text-ink">Transaksi Terbaru</CardTitle>
-                  <a href="/admin/orders" className="flex items-center gap-0.5 text-xs font-medium text-[var(--brand-700)] hover:underline">
+                  <a href="/admin/orders" className="flex items-center gap-0.5 text-[13px] font-medium text-[var(--brand-700)] hover:underline">
                     Lihat Semua <ArrowRight className="h-3 w-3" />
                   </a>
                 </CardHeader>
@@ -280,7 +280,7 @@ export function DashboardContent() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-[var(--line)] text-left text-[11px] uppercase tracking-wider text-ink-faint">
+                          <tr className="border-b border-[var(--line)] text-left text-[12px] uppercase tracking-wider text-ink-faint">
                             <th className="py-2 pr-2 font-semibold">Order</th>
                             <th className="py-2 pr-2 font-semibold">Pelanggan</th>
                             <th className="py-2 pr-2 font-semibold">Meja</th>
@@ -298,9 +298,9 @@ export function DashboardContent() {
                               <td className="max-w-[120px] truncate py-2 pr-2 text-ink">{o.customer_name}</td>
                               <td className="py-2 pr-2 text-ink-muted">{o.table_name || 'Walk-in'}</td>
                               <td className="py-2 pr-2 text-right font-medium tabular-nums text-ink">{formatRupiah(o.total)}</td>
-                              <td className="py-2 pr-2 text-xs text-ink-muted">{METHOD_LABELS[o.method] || o.method}</td>
+                              <td className="py-2 pr-2 text-[13px] text-ink-muted">{METHOD_LABELS[o.method] || o.method}</td>
                               <td className="py-2">
-                                <Badge variant="outline" className={cn('border text-[10px] capitalize', STATUS_STYLES[o.order_status] || 'border-neutral-200 bg-neutral-50 text-ink-muted')}>
+                                <Badge variant="outline" className={cn('border text-[12px] capitalize', STATUS_STYLES[o.order_status] || 'border-[var(--line)] bg-[var(--surface-sunken)] text-ink-muted')}>
                                   {o.order_status}
                                 </Badge>
                               </td>
@@ -318,7 +318,7 @@ export function DashboardContent() {
               <Card className="sutha-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-semibold text-ink">Top 5 Menu Terlaris</CardTitle>
-                  <p className="text-xs text-ink-muted">Berdasarkan porsi terjual</p>
+                  <p className="text-[13px] text-ink-muted">Berdasarkan porsi terjual</p>
                 </CardHeader>
                 <CardContent className="pt-0">
                   {data.topMenus.length === 0 ? (
@@ -334,14 +334,14 @@ export function DashboardContent() {
                           )}
                         >
                           <div className={cn(
-                            'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                            'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold',
                             i === 0 ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
                           )}>
                             {i + 1}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-ink">{m.name}</p>
-                            <p className="text-xs text-ink-muted">{m.qty} porsi</p>
+                            <p className="text-[13px] text-ink-muted">{m.qty} porsi</p>
                           </div>
                           <p className="shrink-0 text-sm font-semibold tabular-nums text-ink">
                             {formatRupiah(m.revenue)}
