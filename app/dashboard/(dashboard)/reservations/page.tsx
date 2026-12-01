@@ -248,10 +248,3 @@ export default function ReservationsPage() {
     </div>
   )
 }
-
-// Helper function (akan dipindah ke actions.ts nanti)
-async function getAvailableTables() {
-  const res = await fetch('/api/dashboard/tables/available')
-  if (res.ok) return res.json()
-  return []
-}

@@ -12,7 +12,7 @@ import { cn } from '../../lib/utils'
 import { toast } from 'sonner'
 import {
   rpcApproveOpenBill, rpcApplyDiscount, rpcVoidOrder, rpcSettleOrder, rpcAppendItems,
-  getAdminUsers,
+  getAdminUsers, getPosCatalog,
 } from '../../app/dashboard/(dashboard)/pos/actions'
 
 interface OrderItem {
@@ -438,11 +438,8 @@ function AppendItemsDialog({ order, onClose, onDone }: {
   const [menus, setMenus] = useState<any[]>([])
 
   async function loadMenus() {
-    const res = await fetch('/api/pos/catalog')
-    if (res.ok) {
-      const data = await res.json()
-      setMenus(data.menus)
-    }
+    const data = await getPosCatalog()
+    setMenus(data.menus ?? [])
   }
   if (menus.length === 0) loadMenus()
 

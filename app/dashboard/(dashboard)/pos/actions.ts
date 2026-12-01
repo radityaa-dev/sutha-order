@@ -115,17 +115,6 @@ export async function getActiveOpenBills() {
   return data
 }
 
-export async function getPendingApprovalOpenBills() {
-  await requirePos()
-  const { data, error } = await adminClient
-    .from('orders')
-    .select('*, order_items(*), tables(name, token)')
-    .eq('open_bill_status', 'pending_approval')
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  return data
-}
-
 // ============================================================
 // RPC actions
 // ============================================================
