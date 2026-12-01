@@ -100,8 +100,8 @@ export function PosOpenBills({ bills, hasOpenShift, onChanged }: PosOpenBillsPro
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-medium">{o.order_code}</p>
-                    <p className="text-sm text-muted-foreground">{o.customer_name || '-'} {o.tables ? `· Meja ${o.tables.name}` : ''}</p>
-                    <p className="text-xs text-muted-foreground">#{String(o.short_number).padStart(3, '0')} · {new Date(o.created_at).toLocaleTimeString()}</p>
+                    <p className="text-[14px] text-ink-muted">{o.customer_name || '-'} {o.tables ? `· Meja ${o.tables.name}` : ''}</p>
+                    <p className="text-[12px] text-ink-faint">#{String(o.short_number).padStart(3, '0')} · {new Date(o.created_at).toLocaleTimeString()}</p>
                   </div>
                   <p className="font-bold">{formatRupiah(o.total)}</p>
                 </div>
@@ -125,7 +125,7 @@ export function PosOpenBills({ bills, hasOpenShift, onChanged }: PosOpenBillsPro
           Open Bill Aktif <Badge variant="secondary">{approved.length}</Badge>
         </h3>
         {approved.length === 0 ? (
-          <p className="rounded-[var(--radius-sm)] border border-dashed p-4 text-center text-sm text-muted-foreground">
+          <p className="rounded-[var(--radius-sm)] border border-dashed p-4 text-center text-[14px] text-ink-muted">
             Tidak ada open bill aktif
           </p>
         ) : (
@@ -134,15 +134,15 @@ export function PosOpenBills({ bills, hasOpenShift, onChanged }: PosOpenBillsPro
               <Card key={o.id} className="p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-medium">{o.order_code} <span className="text-xs text-muted-foreground">#{String(o.short_number).padStart(3, '0')}</span></p>
-                    <p className="text-sm text-muted-foreground">{o.customer_name || '-'} {o.tables ? `· Meja ${o.tables.name}` : ''}</p>
+                    <p className="font-medium">{o.order_code} <span className="text-[12px] text-ink-faint">#{String(o.short_number).padStart(3, '0')}</span></p>
+                    <p className="text-[14px] text-ink-muted">{o.customer_name || '-'} {o.tables ? `· Meja ${o.tables.name}` : ''}</p>
                   </div>
                   <p className="font-bold">{formatRupiah(o.total)}</p>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-1.5">
                   <Button size="sm" variant="outline" onClick={() => setAppendOrder(o)} disabled={loading}>Tambah Item</Button>
                   <Button size="sm" variant="outline" onClick={() => setPinDialog({ kind: 'discount', order: o })} disabled={loading}>Diskon</Button>
-                  <Button size="sm" variant="outline" className="text-destructive" onClick={() => setPinDialog({ kind: 'void', order: o })} disabled={loading}>Void</Button>
+                  <Button size="sm" variant="outline" className="text-[var(--danger)]" onClick={() => setPinDialog({ kind: 'void', order: o })} disabled={loading}>Void</Button>
                   <Button size="sm" onClick={() => setSettleOrder(o)} disabled={loading || !hasOpenShift}>Tutup & Lunasi</Button>
                 </div>
               </Card>
@@ -243,7 +243,7 @@ function PinActionDialog({ state, onClose, onDone }: {
           <DialogTitle>{isVoid ? 'Ajukan / Proses Void' : 'Terapkan Diskon'}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[14px] text-ink-muted">
             {state.order.order_code} · {formatRupiah(state.order.total)}
           </p>
           {!isVoid && (
@@ -355,7 +355,7 @@ function SettleDialog({ order, onClose, onConfirm, onRefresh, loading }: {
           <DialogTitle>Tutup & Lunasi Tagihan</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">{order.order_code} · {order.customer_name}</p>
+          <p className="text-[14px] text-ink-muted">{order.order_code} · {order.customer_name}</p>
 
           {qrCode ? (
             <div className="flex flex-col items-center gap-3">
@@ -363,9 +363,9 @@ function SettleDialog({ order, onClose, onConfirm, onRefresh, loading }: {
               <div className="text-center">
                 <p className="type-display type-money text-[24px] text-ink">{formatRupiah(order.total)}</p>
                 {countdown > 0 ? (
-                  <p className="text-sm text-muted-foreground">Berlaku {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, '0')}</p>
+                  <p className="text-[14px] text-ink-muted">Berlaku {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, '0')}</p>
                 ) : (
-                  <p className="text-sm text-destructive">QRIS kedaluwarsa</p>
+                  <p className="text-sm text-[var(--danger)]">QRIS kedaluwarsa</p>
                 )}
               </div>
               <Button variant="outline" size="sm" onClick={() => { setQrCode(null); setQrPaymentId(null); createQr() }} disabled={qrLoading}>
@@ -388,7 +388,7 @@ function SettleDialog({ order, onClose, onConfirm, onRefresh, loading }: {
                 <div>
                   <Label>Uang Diterima</Label>
                   <Input type="number" value={cashReceived} onChange={(e) => setCashReceived(e.target.value)} className="mt-1" />
-                  <div className={cn('mt-2 flex justify-between rounded-[var(--radius-sm)] px-3 py-2', change >= 0 ? 'bg-muted/50' : 'bg-destructive/10 text-destructive')}>
+                  <div className={cn('mt-2 flex justify-between rounded-[var(--radius-sm)] px-3 py-2', change >= 0 ? 'bg-muted/50' : 'bg-destructive/10 text-[var(--danger)]')}>
                     <span className="text-sm">Kembalian</span>
                     <span className="font-bold">{formatRupiah(Math.max(change, 0))}</span>
                   </div>
@@ -462,7 +462,7 @@ function AppendItemsDialog({ order, onClose, onDone }: {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Tambah Item — {order.order_code}</DialogTitle>
+          <DialogTitle>Tambah Item · {order.order_code}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div>
@@ -470,7 +470,7 @@ function AppendItemsDialog({ order, onClose, onDone }: {
             <select value={selectedMenu} onChange={(e) => setSelectedMenu(e.target.value)} className="mt-1 h-8 w-full rounded-[var(--radius-sm)] border border-input bg-transparent px-2 text-sm outline-none">
               <option value="">Pilih menu</option>
               {menus.filter((m) => m.name.toLowerCase().includes(search.toLowerCase())).map((m) => (
-                <option key={m.id} value={m.id}>{m.name} — {formatRupiah(m.price)}</option>
+                <option key={m.id} value={m.id}>{m.name} · {formatRupiah(m.price)}</option>
               ))}
             </select>
           </div>

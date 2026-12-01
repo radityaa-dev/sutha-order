@@ -202,7 +202,7 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
 
       <Card className="flex-1 overflow-y-auto p-3">
         {items.length === 0 ? (
-          <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
+          <p className="flex h-full items-center justify-center text-[14px] text-ink-muted">
             Klik menu untuk menambah
           </p>
         ) : (
@@ -253,7 +253,7 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
           </div>
         </div>
 
-        <div className="flex items-end justify-between rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-3 py-2.5">
+        <div className="flex items-end justify-between rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-3 py-3">
           <div>
             <p className="type-label text-[12px] text-ink-muted">Total tagihan</p>
             <p className="type-label mt-0.5 text-[12px] text-ink-faint">{items.length} baris · {items.reduce((n, i) => n + i.qty, 0)} item</p>
@@ -263,17 +263,21 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
           </span>
         </div>
 
+        {/* Aksi utama di kanan: kasir menekan "Bayar" jauh lebih sering
+            daripada menyimpan open bill, jadi urutannya mengikuti itu. */}
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="outline"
-            className="h-12 rounded-[var(--radius-sm)] text-[14px] font-semibold"
+            size="lg"
+            className="h-14 text-[14px] font-semibold"
             onClick={() => openCheckout('open_bill')}
             disabled={loading}
           >
             Simpan open bill
           </Button>
           <Button
-            className="h-12 rounded-[var(--radius-sm)] text-[14px] font-semibold"
+            size="lg"
+            className="h-14 text-[15px] font-bold"
             onClick={() => openCheckout('bayar')}
             disabled={loading}
           >
@@ -297,13 +301,13 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
                   <div className="text-center">
                     <p className="type-display type-money text-[24px] text-ink">{formatRupiah(subtotal)}</p>
                     {countdown > 0 ? (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-[14px] text-ink-muted">
                         Berlaku {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, '0')}
                       </p>
                     ) : (
-                      <p className="text-sm text-destructive">QRIS kedaluwarsa</p>
+                      <p className="text-[14px] text-[var(--danger)]">QRIS kedaluwarsa</p>
                     )}
-                    <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                    <p className="mt-1 flex items-center justify-center gap-1 text-[12px] text-ink-faint">
                       <Loader2 className="h-3 w-3 animate-spin" /> Menunggu pembayaran...
                     </p>
                   </div>
@@ -330,9 +334,12 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
                           key={val}
                           type="button"
                           onClick={() => setMethod(val)}
+                          aria-pressed={method === val}
                           className={cn(
-                            'flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-2 text-sm transition-colors',
-                            method === val ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
+                            'flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border-2 px-3 py-2 text-[14px] font-medium transition-colors',
+                            method === val
+                              ? 'border-[var(--brand-700)] bg-[var(--brand-100)] text-ink'
+                              : 'border-[var(--line)] text-ink hover:bg-[var(--surface-sunken)]'
                           )}
                         >
                           {val === 'qris_xendit' && <QrCode className="h-4 w-4" />}
@@ -353,11 +360,11 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
                         placeholder={String(subtotal)}
                         className="mt-1"
                       />
-                      <div className={cn('mt-2 flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2', change >= 0 ? 'bg-muted/50' : 'bg-destructive/10 text-destructive')}>
-                        <span className="text-sm">Kembalian</span>
+                      <div className={cn('mt-2 flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2', change >= 0 ? 'bg-[var(--surface-sunken)] text-ink' : 'bg-[var(--danger-soft)] text-[var(--danger)]')}>
+                        <span className="text-[14px]">Kembalian</span>
                         <span className="type-money text-[16px] font-bold">{formatRupiah(Math.max(change, 0))}</span>
                       </div>
-                      {change < 0 && <p className="mt-1 text-xs text-destructive">Uang kurang {formatRupiah(-change)}</p>}
+                      {change < 0 && <p className="mt-1 text-[12px] text-[var(--danger)]">Uang kurang {formatRupiah(-change)}</p>}
                     </div>
                   )}
 
@@ -369,7 +376,7 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
               )}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[14px] text-ink-muted">
               Open bill akan langsung masuk antrean dapur dengan status <b>Belum Dibayar</b>. Pembayaran dilakukan saat pelanggan selesai.
             </p>
           )}

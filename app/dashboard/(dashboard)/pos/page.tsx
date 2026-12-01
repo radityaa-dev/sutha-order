@@ -66,14 +66,14 @@ export default function PosPage() {
 <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-background px-4 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {openShift ? (
-            <Badge variant="secondary" className="rounded-sm text-[11px]">
+            <Badge variant="secondary" className="rounded-[var(--radius-sm)] text-[12px]">
               Shift aktif · modal {formatRupiah(openShift.opening_cash)}
             </Badge>
           ) : (
-            <Badge variant="destructive" className="rounded-sm text-[11px]">Shift belum dibuka</Badge>
+            <Badge variant="destructive" className="rounded-[var(--radius-sm)] text-[12px]">Shift belum dibuka</Badge>
           )}
         </div>
-        <p className="text-[12px] text-ink-muted">{items.length} baris di keranjang</p>
+        <p className="text-[13px] text-ink-muted">{items.length} baris di keranjang</p>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -90,8 +90,9 @@ export default function PosPage() {
           <div className="flex flex-wrap gap-1.5 border-b border-[var(--line)] p-2">
             <button
               onClick={() => setCategory('')}
+              aria-pressed={!category}
               className={cn(
-                'h-11 rounded-[var(--radius-sm)] px-3 text-[13px] font-medium',
+                'h-11 rounded-[var(--radius-sm)] px-3 text-[14px] font-medium transition-colors',
                 !category ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
               )}
             >
@@ -101,7 +102,8 @@ export default function PosPage() {
               <button
                 key={c.id}
                 onClick={() => setCategory(c.id)}
-                className={cn('h-11 rounded-[var(--radius-sm)] px-3 text-[13px] font-medium', category === c.id ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink')}
+                aria-pressed={category === c.id}
+                className={cn('h-11 rounded-[var(--radius-sm)] px-3 text-[14px] font-medium transition-colors', category === c.id ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink')}
               >
                 {c.name}
               </button>
@@ -110,18 +112,18 @@ export default function PosPage() {
 
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             {loading ? (
-              <p className="text-sm text-muted-foreground">Memuat menu...</p>
+              <p className="text-[14px] text-ink-muted">Memuat menu...</p>
             ) : (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                 {filteredBundles.map((b: any) => (
                   <button
                     key={b.id}
                     onClick={() => setPendingItem({ menuId: '', bundleId: b.id, name: b.name, unitPrice: Number(b.price), basePrice: Number(b.price) })}
-                    className="rounded-[var(--radius-sm)] border p-3 text-left transition-colors hover:border-primary"
+                    className="rounded-[var(--radius-sm)] border border-[var(--line)] p-3 text-left transition-colors hover:border-[var(--brand-500)]"
                   >
-                    <p className="font-medium">{b.name}</p>
-                    <p className="text-sm text-muted-foreground">Paket</p>
-                    <p className="mt-1 font-bold text-primary">{formatRupiah(Number(b.price))}</p>
+                    <p className="text-[14px] font-semibold text-ink">{b.name}</p>
+                    <p className="text-[12px] text-ink-faint">Paket</p>
+                    <p className="type-money mt-1 text-[15px] font-bold text-[var(--brand-700)]">{formatRupiah(Number(b.price))}</p>
                   </button>
                 ))}
                 {filteredMenus.map((m: any) => (
@@ -133,11 +135,11 @@ export default function PosPage() {
                     {m.image_url ? (
                       <img src={m.image_url} alt={m.name} className="h-20 w-full object-cover" />
                     ) : (
-                      <div className="h-20 w-full bg-muted" />
+                      <div className="h-20 w-full bg-[var(--surface-sunken)]" />
                     )}
                     <div className="p-2">
                       <p className="line-clamp-2 min-h-[34px] text-[13px] font-semibold leading-snug text-ink">{m.name}</p>
-                      <p className="type-money mt-1 text-[14px] font-bold text-[var(--brand-700)]">{formatRupiah(Number(m.price))}</p>
+                      <p className="type-money mt-1 text-[15px] font-bold text-[var(--brand-700)]">{formatRupiah(Number(m.price))}</p>
                     </div>
                   </button>
                 ))}

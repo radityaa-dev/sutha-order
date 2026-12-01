@@ -148,19 +148,19 @@ export function PosItemDialog({ item, onClose, onConfirm }: PosItemDialogProps) 
         </DialogHeader>
 
         {isBundle ? (
-          <p className="text-sm text-muted-foreground">Paket bundel — harga sudah termasuk semua isi.</p>
+          <p className="text-[14px] text-ink-muted">Paket bundel; harga sudah termasuk semua isi.</p>
         ) : (
           <div className="space-y-4 max-h-[50vh] overflow-y-auto">
             {loading ? (
-              <p className="text-sm text-muted-foreground">Memuat add-on...</p>
+              <p className="text-[14px] text-ink-muted">Memuat add-on...</p>
             ) : groups.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Tidak ada varian/add-on untuk menu ini.</p>
+              <p className="text-[14px] text-ink-muted">Tidak ada varian/add-on untuk menu ini.</p>
             ) : (
               groups.map((group) => (
                 <div key={group.id} className="space-y-2">
                   <Label className="text-sm font-medium">
                     {group.name}
-                    {group.is_required && <span className="text-destructive"> *</span>}
+                    {group.is_required && <span className="text-[var(--danger)]"> *</span>}
                   </Label>
                   <div className="space-y-1.5">
                     {group.modifier_options
@@ -194,7 +194,7 @@ export function PosItemDialog({ item, onClose, onConfirm }: PosItemDialogProps) 
                             </span>
                             <span className="flex-1 text-left">{opt.name}</span>
                             {opt.price_delta > 0 && (
-                              <span className="text-xs text-muted-foreground">+{formatRupiah(opt.price_delta)}</span>
+                              <span className="text-[12px] text-ink-faint">+{formatRupiah(opt.price_delta)}</span>
                             )}
                           </button>
                         )
@@ -218,7 +218,7 @@ export function PosItemDialog({ item, onClose, onConfirm }: PosItemDialogProps) 
 
         <div className="flex items-center justify-between border-t pt-4">
           <div>
-            <p className="text-xs text-muted-foreground">Total</p>
+            <p className="text-[12px] text-ink-faint">Total</p>
             <p className="type-money text-[17px] font-bold">{formatRupiah(calcPrice())}</p>
           </div>
           <div className="flex gap-2">
