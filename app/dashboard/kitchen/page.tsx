@@ -177,12 +177,12 @@ export default function KitchenPage() {
         {['all', 'dapur', 'bar'].map((tab) => (
           <TabsContent key={tab} value={tab} className="mt-4">
             {loading ? (
-              <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Memuat antrean...
+              <p className="flex items-center justify-center gap-2 py-8 text-[15px] text-ink-muted">
+                <Loader2 className="h-5 w-5 animate-spin" /> Memuat antrean...
               </p>
             ) : activeOrders.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-dashed py-12 text-center">
-                <p className="text-sm text-muted-foreground">Tidak ada pesanan aktif</p>
+              <div className="flex flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-[var(--line)] py-12 text-center">
+                <p className="text-[16px] text-ink-muted">Tidak ada pesanan aktif</p>
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -199,9 +199,9 @@ export default function KitchenPage() {
                     )}
                   >
                     {late && (
-                      <div className="flex items-center gap-2 bg-[var(--danger-soft)] px-4 py-1.5 text-[13px] font-semibold text-[var(--danger)]">
-                        <AlertTriangle className="h-4 w-4" strokeWidth={1.75} />
-                        Terlambat &gt; 30 menit
+                      <div className="flex items-center gap-2 bg-[var(--danger-soft)] px-4 py-2 text-[15px] font-bold text-[var(--danger)]">
+                        <AlertTriangle className="h-5 w-5" strokeWidth={2} />
+                        TERLAMBAT &gt; 30 MENIT
                       </div>
                     )}
                     <CardHeader className="pb-2 pt-4">
@@ -210,15 +210,15 @@ export default function KitchenPage() {
                           <CardTitle className="type-hero text-[40px] leading-none text-ink">
                             #{String(order.short_number).padStart(3, '0')}
                           </CardTitle>
-                          <p className="mt-1.5 text-[18px] font-semibold text-ink">
+                          <p className="mt-1.5 text-[20px] font-semibold text-ink">
                             {order.customer_name || 'Walk-in'}
                           </p>
-                          <p className="text-[14px] text-ink-muted">
+                          <p className="text-[16px] text-ink-muted">
                             {order.tables?.name || 'Tanpa meja'} ·{' '}
                             {order.serving_method === 'ambil_sendiri' ? 'Ambil sendiri'
                               : order.serving_method === 'antar_meja' ? 'Antar meja' : 'Antar gedung'}
                           </p>
-                          <p className="mt-1 text-[13px] text-ink-muted">
+                          <p className="mt-1 text-[15px] text-ink-muted">
                             Target {(() => {
                               const iso = order.channel === 'remote' && order.scheduled_for
                                 ? order.scheduled_for
@@ -231,14 +231,14 @@ export default function KitchenPage() {
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
                         {order.channel === 'remote' && (
-                          <Badge variant="outline" className="rounded-sm border-[var(--brand-700)] px-2 py-1 text-[13px] font-semibold text-[var(--brand-700)]">
+                          <Badge variant="outline" className="rounded-[var(--radius-sm)] border-[var(--brand-700)] px-2.5 py-1 text-[14px] font-semibold text-[var(--brand-700)]">
                             PICKUP
                           </Badge>
                         )}
                         <Badge
                           variant="outline"
                           className={cn(
-                            'shrink-0 rounded-sm px-2 py-1 text-[13px] font-semibold',
+                            'shrink-0 rounded-[var(--radius-sm)] px-2.5 py-1 text-[14px] font-semibold',
                             orderStatusStyle(order.order_status).className
                           )}
                         >
@@ -259,12 +259,12 @@ export default function KitchenPage() {
                                 {item.menu_name}
                               </span>
                               {item.modifiers?.length > 0 && (
-                                <span className="block text-[14px] text-ink-muted">
+                                <span className="block text-[16px] text-ink-muted">
                                   {item.modifiers.map((m) => m.option_name).join(', ')}
                                 </span>
                               )}
                               {item.notes && (
-                                <span className="block text-[14px] font-medium text-[var(--warning)]">
+                                <span className="block text-[16px] font-semibold text-[var(--warning)]">
                                   Catatan: {item.notes}
                                 </span>
                               )}
@@ -274,29 +274,29 @@ export default function KitchenPage() {
                       </ul>
 
                       {order.accepted_at && (
-                        <p className="text-[13px] text-ink-faint">
+                        <p className="text-[15px] text-ink-faint">
                           Diterima {new Date(order.accepted_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       )}
 
                       <div className="mt-auto flex gap-2 pt-1">
                         {canUpdateStatus && (order.order_status === 'paid' || order.order_status === 'accepted') && (
-                          <Button className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'preparing')}>
-                            <ChefHat className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Mulai masak
+                          <Button size="lg" className="h-14 flex-1 text-[16px] font-bold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'preparing')}>
+                            <ChefHat className="mr-1.5 h-5 w-5" strokeWidth={1.75} /> Mulai masak
                           </Button>
                         )}
                         {canUpdateStatus && order.order_status === 'preparing' && (
-                          <Button className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'ready')}>
-                            <CheckCheck className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Siap
+                          <Button size="lg" className="h-14 flex-1 text-[16px] font-bold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'ready')}>
+                            <CheckCheck className="mr-1.5 h-5 w-5" strokeWidth={1.75} /> Siap
                           </Button>
                         )}
                         {canUpdateStatus && order.order_status === 'ready' && (
-                          <Button variant="outline" className="h-12 flex-1 rounded-[var(--radius-sm)] text-[15px] font-semibold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'completed')}>
-                            <PackageCheck className="mr-1.5 h-4 w-4" strokeWidth={1.75} /> Selesai
+                          <Button variant="outline" size="lg" className="h-14 flex-1 text-[16px] font-bold" disabled={updatingId === order.id} onClick={() => updateOrderStatus(order.id, 'completed')}>
+                            <PackageCheck className="mr-1.5 h-5 w-5" strokeWidth={1.75} /> Selesai
                           </Button>
                         )}
                         {!canUpdateStatus && (
-                          <p className="text-[13px] text-ink-faint">
+                          <p className="text-[15px] text-ink-faint">
                             Hanya dapur yang dapat mengubah status.
                           </p>
                         )}
