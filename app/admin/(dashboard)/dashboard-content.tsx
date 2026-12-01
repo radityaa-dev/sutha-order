@@ -32,10 +32,10 @@ const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
   paid: 'bg-blue-50 text-blue-700 border-blue-200',
   preparing: 'bg-orange-50 text-orange-700 border-orange-200',
-  ready: 'bg-green-50 text-green-700 border-green-200',
+  ready: 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success)]',
   completed: 'bg-neutral-100 text-ink-muted border-neutral-200',
-  cancelled: 'bg-red-50 text-red-600 border-red-200',
-  expired: 'bg-red-50 text-red-600 border-red-200',
+  cancelled: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]',
+  expired: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]',
 }
 
 export function DashboardContent() {
@@ -93,7 +93,7 @@ export function DashboardContent() {
       </div>
 
       {error && (
-        <div className="rounded-[var(--radius-lg)] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--danger)] bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]">
           {error}
         </div>
       )}

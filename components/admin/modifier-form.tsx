@@ -240,7 +240,7 @@ export function ModifierGroupForm({ initialData, open, onOpenChange, onSuccess }
                         </FormItem>
                       )}
                     />
-                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(index)} disabled={fields.length === 1}>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 text-destructive" onClick={() => remove(index)} disabled={fields.length === 1}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>

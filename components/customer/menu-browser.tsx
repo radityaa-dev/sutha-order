@@ -82,7 +82,7 @@ export function MenuBrowser({
               type="button"
               onClick={() => setQuery('')}
               aria-label="Hapus pencarian"
-              className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>

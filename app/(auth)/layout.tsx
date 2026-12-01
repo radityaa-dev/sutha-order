@@ -60,13 +60,13 @@ export default function AuthLayout({
         <div className="w-full max-w-[400px]">
           {/* Logo kecil untuk layar kecil */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#EAE3D9] bg-white">
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[var(--line)] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/sutha-logo.png" alt="" className="h-full w-full object-cover" />
             </div>
             <div>
-              <p className="text-[14px] font-semibold text-[#3A1D0D]">Sutha Corner</p>
-              <p className="text-[11px] text-neutral-500">Sistem pesanan meja</p>
+              <p className="text-[14px] font-semibold text-ink">Sutha Corner</p>
+              <p className="text-[11px] text-ink-faint">Sistem pesanan meja</p>
             </div>
           </div>
 
@@ -75,7 +75,7 @@ export default function AuthLayout({
             {children}
           </div>
 
-          <p className="mt-4 px-1 text-[12px] leading-relaxed text-neutral-500">
+          <p className="mt-4 px-1 text-[12px] leading-relaxed text-ink-faint">
             Sutha Corner · Sistem pemesanan meja berbasis QR
           </p>
         </div>

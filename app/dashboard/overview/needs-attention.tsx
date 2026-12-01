@@ -8,7 +8,7 @@ import { cn } from '../../../lib/utils'
 import { getNeedsAttention, type ActionItem } from './actions'
 
 const TONES = {
-  danger: { wrap: 'border-red-200 bg-red-50', icon: 'text-red-600', badge: 'bg-red-100 text-red-700' },
+  danger: { wrap: 'border-[var(--danger)] bg-[var(--danger-soft)]', icon: 'text-[var(--danger)]', badge: 'bg-[var(--danger-soft)] text-[var(--danger)]' },
   warning: { wrap: 'border-amber-200 bg-amber-50', icon: 'text-amber-600', badge: 'bg-amber-100 text-amber-700' },
   info: { wrap: 'border-blue-200 bg-blue-50', icon: 'text-blue-600', badge: 'bg-blue-100 text-blue-700' },
 } as const
@@ -39,7 +39,7 @@ export function NeedsAttentionPanel() {
             <Loader2 className="h-4 w-4 animate-spin" /> Memuat...
           </div>
         ) : error ? (
-          <p className="py-6 text-center text-xs text-red-600">{error}</p>
+          <p className="py-6 text-center text-xs text-[var(--danger)]">{error}</p>
         ) : items.length === 0 ? (
           <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-[var(--line)] bg-[var(--canvas)]">
             <Info className="h-5 w-5 text-green-600" />

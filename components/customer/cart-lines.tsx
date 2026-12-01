@@ -30,7 +30,7 @@ export function CartLines({ items, updateQty, removeItem }: CartLinesProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 shrink-0 text-[var(--danger)]"
+              className="size-11 shrink-0 text-[var(--danger)]"
               onClick={() => removeItem(i.lineId)}
               aria-label="Hapus"
             >
@@ -43,7 +43,7 @@ export function CartLines({ items, updateQty, removeItem }: CartLinesProps) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-9 w-9"
+                className="size-11"
                 onClick={() => updateQty(i.lineId, i.qty - 1)}
                 aria-label="Kurangi"
               >
@@ -53,7 +53,7 @@ export function CartLines({ items, updateQty, removeItem }: CartLinesProps) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-9 w-9"
+                className="size-11"
                 onClick={() => updateQty(i.lineId, i.qty + 1)}
                 aria-label="Tambah"
               >

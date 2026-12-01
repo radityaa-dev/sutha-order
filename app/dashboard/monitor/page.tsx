@@ -24,13 +24,13 @@ export default function MonitorPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center gap-2 text-sm text-neutral-500">
+      <div className="flex h-64 items-center justify-center gap-2 text-sm text-ink-faint">
         <Loader2 className="h-4 w-4 animate-spin" /> Memuat monitor kasir...
       </div>
     )
   }
   if (error) {
-    return <div className="p-6 text-sm text-red-600">{error}</div>
+    return <div className="p-6 text-sm text-[var(--danger)]">{error}</div>
   }
   if (!data) return null
 
@@ -38,7 +38,7 @@ export default function MonitorPage() {
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-sm text-neutral-500">Pantau shift aktif dan rekap hari ini (hanya lihat).</p>
+          <p className="text-sm text-ink-faint">Pantau shift aktif dan rekap hari ini (hanya lihat).</p>
         </div>
         <Link href="/dashboard/shifts/history" className="text-xs font-medium text-[var(--brand-700)] hover:underline">
           Riwayat Shift →
@@ -68,13 +68,13 @@ export default function MonitorPage() {
         <CardContent className="pt-0">
           {data.shifts.length === 0 ? (
             <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--line)] bg-[var(--canvas)] py-10 text-center">
-              <p className="text-sm text-neutral-500">Tidak ada shift yang sedang terbuka.</p>
+              <p className="text-sm text-ink-faint">Tidak ada shift yang sedang terbuka.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--line)] text-left text-[11px] uppercase tracking-wider text-neutral-400">
+                  <tr className="border-b border-[var(--line)] text-left text-[11px] uppercase tracking-wider text-ink-faint">
                     <th className="py-2 pr-2 font-semibold">Kasir</th>
                     <th className="py-2 pr-2 font-semibold">Dibuka</th>
                     <th className="py-2 pr-2 text-right font-semibold">Modal</th>
@@ -87,7 +87,7 @@ export default function MonitorPage() {
                   {data.shifts.map((s) => (
                     <tr key={s.shift_id} className="border-b border-[var(--line)] last:border-0">
                       <td className="py-2 pr-2 font-medium text-[var(--ink)]">{s.cashier}</td>
-                      <td className="whitespace-nowrap py-2 pr-2 text-xs text-neutral-600">
+                      <td className="whitespace-nowrap py-2 pr-2 text-xs text-ink-muted">
                         {new Date(s.opened_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}
                       </td>
                       <td className="py-2 pr-2 text-right tabular-nums">{formatRupiah(s.opening_cash)}</td>
@@ -116,7 +116,7 @@ function StatCard({ icon: Icon, label, value, tone = 'default' }: {
     <Card className="sutha-card">
       <CardContent className="p-4">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs font-medium text-neutral-500">{label}</p>
+          <p className="text-xs font-medium text-ink-faint">{label}</p>
           <Icon className={tone === 'warn' ? 'h-4 w-4 text-amber-600' : 'h-4 w-4 text-[var(--brand-700)]'} />
         </div>
         <p className="type-display type-money text-[22px] text-ink">{value}</p>

@@ -83,7 +83,7 @@ export function CartSheet({ token }: { token: string }) {
       <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto pb-24">
         <SheetHeader>
           <SheetTitle>Keranjang</SheetTitle>
-          <p className="text-[12px] text-neutral-500">
+          <p className="text-[12px] text-ink-faint">
             {count} item · {formatRupiah(subtotal)} (perkiraan)
           </p>
         </SheetHeader>
@@ -141,7 +141,7 @@ export function CartSheet({ token }: { token: string }) {
                 )}
               >
                 <span className="block font-semibold text-ink">Bayar online</span>
-                <span className="block text-[11px] text-neutral-500">QRIS / e-wallet</span>
+                <span className="block text-[11px] text-ink-faint">QRIS / e-wallet</span>
               </button>
               <button
                 type="button"
@@ -154,7 +154,7 @@ export function CartSheet({ token }: { token: string }) {
                 )}
               >
                 <span className="block font-semibold text-ink">Bayar di kasir</span>
-                <span className="block text-[11px] text-neutral-500">Tunai</span>
+                <span className="block text-[11px] text-ink-faint">Tunai</span>
               </button>
             </div>
           </div>
@@ -163,7 +163,7 @@ export function CartSheet({ token }: { token: string }) {
             <span className="text-[13px] text-ink-muted">Perkiraan total</span>
             <span className="type-money text-[18px] font-bold text-ink">{formatRupiah(subtotal)}</span>
           </div>
-          <p className="text-[11px] leading-relaxed text-neutral-500">
+          <p className="text-[11px] leading-relaxed text-ink-faint">
             Total final dihitung server, termasuk pajak bila ada.
           </p>
 

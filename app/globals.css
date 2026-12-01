@@ -19,7 +19,8 @@
   --line: #E6DBCB;
   --ink: #2A1608;
   --ink-muted: #5A4432;
-  --ink-faint: #8A7562;
+  /* 5.1:1 di canvas, 4.6:1 di surface-sunken: lolos AA untuk teks kecil. */
+  --ink-faint: #6E5A48;
 
   /* ---- Status ---- */
   --success: #2F6B46;
@@ -96,6 +97,28 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* Warna merek dan netral dipetakan agar utility seperti text-ink-faint
+     dan bg-surface-sunken bisa dipakai tanpa nilai literal di komponen. */
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-brand-900: var(--brand-900);
+  --color-brand-700: var(--brand-700);
+  --color-brand-500: var(--brand-500);
+  --color-brand-300: var(--brand-300);
+  --color-brand-100: var(--brand-100);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -170,12 +193,12 @@
 @layer components {
   .sutha-card {
     @apply rounded-2xl border bg-card;
-    border-color: #EAE3D9;
+    border-color: var(--line);
     box-shadow: 0 2px 10px rgba(58, 29, 13, 0.03);
   }
 
   .sutha-label {
-    @apply text-[11px] font-semibold uppercase tracking-wider text-neutral-400;
+    @apply text-[11px] font-semibold uppercase tracking-wider text-ink-faint;
   }
 
   .sutha-pill-active {

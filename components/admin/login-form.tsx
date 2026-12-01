@@ -52,8 +52,8 @@ export function LoginForm({ initialError }: { initialError?: string } = {}) {
 
   return (
     <div className="w-full">
-      <h1 className="type-display text-[26px] leading-tight text-[#3A1D0D]">Masuk</h1>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-neutral-600">
+      <h1 className="type-display text-[26px] leading-tight text-ink">Masuk</h1>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">
         Gunakan email dan password yang diberikan pengelola.
       </p>
 
@@ -64,14 +64,14 @@ export function LoginForm({ initialError }: { initialError?: string } = {}) {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-[13px] text-[#3A1D0D]">Email</FormLabel>
+                <FormLabel className="text-[13px] text-ink">Email</FormLabel>
                 <FormControl>
                   {/* name="email" dipakai oleh FormData server action */}
                   <Input
                     placeholder="nama@contoh.com"
                     type="email"
                     autoComplete="email"
-                    className="h-11 rounded-[var(--radius-sm)] border-[#EAE3D9] text-[15px] placeholder:text-neutral-400"
+                    className="h-11 rounded-[var(--radius-sm)] border-[var(--line)] text-[15px] placeholder:text-ink-faint"
                     {...field}
                     name="email"
                   />
@@ -85,13 +85,13 @@ export function LoginForm({ initialError }: { initialError?: string } = {}) {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-[13px] text-[#3A1D0D]">Password</FormLabel>
+                <FormLabel className="text-[13px] text-ink">Password</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="••••••••"
                     type="password"
                     autoComplete="current-password"
-                    className="h-11 rounded-[var(--radius-sm)] border-[#EAE3D9] text-[15px] placeholder:text-neutral-400"
+                    className="h-11 rounded-[var(--radius-sm)] border-[var(--line)] text-[15px] placeholder:text-ink-faint"
                     {...field}
                     name="password"
                   />
@@ -104,7 +104,7 @@ export function LoginForm({ initialError }: { initialError?: string } = {}) {
         </form>
       </Form>
 
-      <p className="mt-6 border-t border-[#EAE3D9] pt-4 text-[12px] leading-relaxed text-neutral-500">
+      <p className="mt-6 border-t border-[var(--line)] pt-4 text-[12px] leading-relaxed text-ink-faint">
         Lupa password atau akun belum aktif? Hubungi pengelola Sutha Corner.
       </p>
     </div>

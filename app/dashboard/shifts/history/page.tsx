@@ -40,7 +40,7 @@ export default function ShiftHistoryPage() {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div>
-        <p className="text-sm text-neutral-500">Rekap semua shift kasir dan selisih kas.</p>
+        <p className="text-sm text-ink-faint">Rekap semua shift kasir dan selisih kas.</p>
       </div>
 
       <Card className="sutha-card">
@@ -49,11 +49,11 @@ export default function ShiftHistoryPage() {
         </CardHeader>
         <CardContent className="pt-0">
           {loading ? (
-            <div className="flex h-32 items-center justify-center gap-2 text-xs text-neutral-500">
+            <div className="flex h-32 items-center justify-center gap-2 text-xs text-ink-faint">
               <Loader2 className="h-4 w-4 animate-spin" /> Memuat...
             </div>
           ) : rows.length === 0 ? (
-            <p className="py-10 text-center text-sm text-neutral-500">Belum ada shift.</p>
+            <p className="py-10 text-center text-sm text-ink-faint">Belum ada shift.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -76,10 +76,10 @@ export default function ShiftHistoryPage() {
                     return (
                       <TableRow key={r.id}>
                         <TableCell className="font-medium text-[var(--ink)]">{r.cashier}</TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-neutral-600">
+                        <TableCell className="whitespace-nowrap text-xs text-ink-muted">
                           {new Date(r.opened_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-neutral-600">
+                        <TableCell className="whitespace-nowrap text-xs text-ink-muted">
                           {r.closed_at
                             ? new Date(r.closed_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
                             : '—'}
@@ -90,7 +90,7 @@ export default function ShiftHistoryPage() {
                         <TableCell
                           className={cn(
                             'text-right font-medium tabular-nums',
-                            hasDiff ? 'text-red-600' : 'text-neutral-500'
+                            hasDiff ? 'text-[var(--danger)]' : 'text-ink-faint'
                           )}
                         >
                           {r.cash_difference === null ? '—' : formatRupiah(r.cash_difference)}
@@ -108,9 +108,9 @@ export default function ShiftHistoryPage() {
                                 : <><CheckCircle2 className="h-3 w-3 mr-1" /> Tinjau</>}
                             </Button>
                           ) : r.reviewed_at ? (
-                            <span className="text-[11px] text-green-700">Sudah ditinjau</span>
+                            <span className="text-[11px] text-[var(--success)]">Sudah ditinjau</span>
                           ) : (
-                            <span className="text-[11px] text-neutral-400">—</span>
+                            <span className="text-[11px] text-ink-faint">—</span>
                           )}
                         </TableCell>
                       </TableRow>
