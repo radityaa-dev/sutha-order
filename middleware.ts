@@ -1,38 +1,45 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { SESSION_MAX_AGE } from './lib/auth-config'
-import { roleHome } from './lib/permissions'
+import { roleHome, can, type Feature } from './lib/permissions'
 
 // Role types
 type Role = 'admin' | 'kasir' | 'dapur' | 'stakeholder'
 
-// Define route access rules
+// Define route access rules.
+// Rute yang punya padanan fitur di lib/permissions.ts diturunkan dari PERMISSIONS
+// (satu sumber). Hanya rute tanpa fitur / publik yang ditulis manual di sini.
 const ROUTE_ACCESS: Record<string, (Role | '*')[]> = {
     '/admin': ['admin'],
-    '/admin/categories': ['admin'],
-    '/admin/menus': ['admin', 'kasir', 'dapur', 'stakeholder'],
-    '/admin/modifiers': ['admin', 'kasir'],
-    '/admin/orders': ['admin', 'kasir', 'dapur', 'stakeholder'],
-    '/admin/tables': ['admin', 'kasir'],
+    '/admin/categories': rolesFor('catalog', 'full'),
+    '/admin/menus': rolesFor('catalog', 'full'),
+    '/admin/modifiers': rolesFor('catalog', 'full'),
+    '/admin/orders': rolesFor('orders', 'view'),
+    '/admin/tables': ['admin'],                    // halaman lama, kini hanya redirect
     '/dashboard': ['admin', 'kasir', 'dapur', 'stakeholder'],
     '/dashboard/overview': ['admin'],
-    '/dashboard/pos': ['kasir'],
-    '/dashboard/shifts/history': ['admin', 'stakeholder'],
-    '/dashboard/shifts': ['kasir'],
-    '/dashboard/monitor': ['admin', 'stakeholder'],
-    '/dashboard/tables': ['admin', 'kasir'],
-    '/dashboard/reservations': ['admin', 'kasir'],
+    '/dashboard/pos': rolesFor('pos', 'full'),
+    '/dashboard/shifts/history': rolesFor('shiftHistory', 'view'),
+    '/dashboard/shifts': rolesFor('pos', 'full'),
+    '/dashboard/monitor': rolesFor('shiftHistory', 'view'),
+    '/dashboard/tables': rolesFor('floorPlan', 'view'),
+    '/dashboard/reservations': rolesFor('reservations', 'view'),
     '/dashboard/bundles': ['admin'],
-    '/dashboard/expenses': ['admin', 'stakeholder'],
-    '/dashboard/reports': ['admin', 'stakeholder'],
-    '/dashboard/kitchen': ['admin', 'kasir', 'dapur', 'stakeholder'],
-    '/dashboard/logs': ['admin', 'stakeholder'],
-    '/dashboard/users': ['admin'],
-    '/dashboard/settings': ['admin'],
+    '/dashboard/expenses': rolesFor('finance', 'view'),
+    '/dashboard/reports': rolesFor('finance', 'view'),
+    '/dashboard/kitchen': rolesFor('kitchen', 'view'),
+    '/dashboard/logs': rolesFor('finance', 'view'),
+    '/dashboard/users': rolesFor('catalog', 'full'),
+    '/dashboard/settings': rolesFor('catalog', 'full'),
     '/m': ['*'],
     '/order': ['*'],
     '/queue': ['*'],
     '/pesan': ['*'],
+}
+
+/** Peran yang boleh membuka sebuah fitur pada level tertentu. */
+function rolesFor(feature: Feature, level: 'view' | 'full'): Role[] {
+    return (['admin', 'kasir', 'dapur', 'stakeholder'] as Role[]).filter((r) => can(r, feature, level))
 }
 
 function isRouteProtected(pathname: string): boolean {
