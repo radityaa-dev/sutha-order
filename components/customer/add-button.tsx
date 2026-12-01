@@ -12,7 +12,7 @@ export function AddButton({ menu, store }: { menu: any; store?: typeof useCartSt
 
   return (
     <ItemSheet menu={menu} store={store}>
-      <Button className="h-11 min-w-[104px] rounded-[var(--radius-sm)] px-4 text-[14px] font-semibold">
+      <Button className="min-w-[104px] px-4 text-[14px] font-semibold">
         <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
         Tambah
       </Button>

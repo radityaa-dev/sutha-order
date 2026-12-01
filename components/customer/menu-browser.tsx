@@ -96,7 +96,7 @@ export function MenuBrowser({
               onClick={() => setCategory('')}
               aria-pressed={!category}
               className={cn(
-                'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium',
+                'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium transition-colors',
                 !category
                   ? 'bg-[var(--brand-700)] text-white'
                   : 'bg-[var(--surface-sunken)] text-ink'
@@ -111,7 +111,7 @@ export function MenuBrowser({
                 onClick={() => setCategory(category === c ? '' : c)}
                 aria-pressed={category === c}
                 className={cn(
-                  'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium',
+                  'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium transition-colors',
                   category === c
                     ? 'bg-[var(--brand-700)] text-white'
                     : 'bg-[var(--surface-sunken)] text-ink'
@@ -157,7 +157,7 @@ export function MenuBrowser({
                           className="object-cover"
                         />
                         {!menu.is_available && (
-                          <span className="absolute left-3 top-3 rounded-sm bg-[var(--danger-soft)] px-2 py-1 text-[12px] font-semibold text-[var(--danger)]">
+                          <span className="absolute left-3 top-3 rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
                             Habis
                           </span>
                         )}
@@ -175,14 +175,14 @@ export function MenuBrowser({
                           )}
                         </div>
                         {!menu.image_url && !menu.is_available && (
-                          <span className="shrink-0 rounded-sm bg-[var(--danger-soft)] px-2 py-1 text-[12px] font-semibold text-[var(--danger)]">
+                          <span className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
                             Habis
                           </span>
                         )}
                       </div>
 
                       <div className="mt-3 flex items-center justify-between gap-3">
-                        <span className="type-display type-money text-[20px] text-ink">
+                        <span className="type-display type-money text-[20px] font-semibold text-ink">
                           {formatRupiah(menu.price)}
                         </span>
                         {menu.is_available && <AddButton menu={menu} store={store} />}

@@ -107,51 +107,59 @@ export function ItemSheet({
   return (
     <Drawer modal={true}>
       <DrawerTrigger render={children} />
-      <DrawerContent className="p-4 flex flex-col h-[90vh]">
-        <div className="flex-1 overflow-y-auto space-y-4">
-          {menu.image_url && <img src={menu.image_url} className="w-full h-48 object-cover rounded-[var(--radius-sm)]" alt={menu.name} />}
+      <DrawerContent className="flex h-[90vh] flex-col p-4">
+        <div className="flex-1 space-y-4 overflow-y-auto">
+          {menu.image_url && (
+            <div className="relative -mx-4 -mt-4 h-64 bg-[var(--surface-sunken)]">
+              <img src={menu.image_url} className="h-full w-full object-cover" alt={menu.name} />
+            </div>
+          )}
           <div>
-            <h2 className="type-title text-[18px] text-ink">{menu.name}</h2>
-            <p className="text-muted-foreground">{menu.description}</p>
-            <p className="font-bold text-lg">{formatRupiah(basePrice)}</p>
+            <h2 className="type-title text-[20px] leading-snug text-ink">{menu.name}</h2>
+            {menu.description && (
+              <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">{menu.description}</p>
+            )}
+            <p className="type-display type-money mt-2 text-[22px] text-ink">
+              {formatRupiah(basePrice)}
+            </p>
           </div>
 
           {menu.modifier_groups.map((g: any) => {
             const hasError = errors[g.id]
             return (
               <div key={g.id} id={`group-${g.id}`} className="space-y-2 transition-colors duration-300">
-                <div className="flex justify-between items-center">
-                  <Label className="font-bold">
-                    {g.name} {g.is_required && <span className="text-destructive">*</span>}
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold text-[14px] text-ink">
+                    {g.name} {g.is_required && <span className="text-[var(--danger)]">*</span>}
                   </Label>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-[12px] text-ink-faint">
                     {g.selection_type === 'single' ? 'Pilih 1' : `Pilih ${g.min_select || 0}-${g.max_select || 'bebas'}`}
                   </span>
                 </div>
-                {hasError && <p className="text-xs text-destructive font-semibold" aria-live="polite">Pilih 1 opsi</p>}
+                {hasError && <p className="text-[12px] font-semibold text-[var(--danger)]" aria-live="polite">Pilih 1 opsi</p>}
                 
                 {g.selection_type === 'single' ? (
                   <RadioGroup aria-invalid={hasError} value={selections[g.id]?.[0]} onValueChange={(val) => handleSelect(g.id, val, 'single')}>
                     {g.options.map((opt: any) => (
-                      <div key={opt.id} className="flex items-center space-x-2">
+                      <div key={opt.id} className="flex min-h-[44px] items-center space-x-3">
                         <RadioGroupItem value={opt.id} id={opt.id} />
-                        <Label htmlFor={opt.id} className="flex-1 flex justify-between cursor-pointer">
-                          {opt.name} {opt.price_delta > 0 && <span className="text-xs text-muted-foreground">+ {formatRupiah(opt.price_delta)}</span>}
+                        <Label htmlFor={opt.id} className="flex flex-1 cursor-pointer items-center justify-between text-[15px]">
+                          {opt.name} {opt.price_delta > 0 && <span className="text-[13px] text-ink-faint">+ {formatRupiah(opt.price_delta)}</span>}
                         </Label>
                       </div>
                     ))}
                   </RadioGroup>
                 ) : (
-                  <div className="space-y-2" aria-invalid={hasError}>
+                  <div className="space-y-1" aria-invalid={hasError}>
                     {g.options.map((opt: any) => (
-                      <div key={opt.id} className="flex items-center space-x-2">
-                        <Checkbox 
-                          checked={selections[g.id]?.includes(opt.id)} 
+                      <div key={opt.id} className="flex min-h-[44px] items-center space-x-3">
+                        <Checkbox
+                          checked={selections[g.id]?.includes(opt.id)}
                           onCheckedChange={() => handleSelect(g.id, opt.id, 'multiple')}
                           id={opt.id}
                         />
-                        <Label htmlFor={opt.id} className="flex-1 flex justify-between cursor-pointer">
-                          {opt.name} {opt.price_delta > 0 && <span className="text-xs text-muted-foreground">+ {formatRupiah(opt.price_delta)}</span>}
+                        <Label htmlFor={opt.id} className="flex flex-1 cursor-pointer items-center justify-between text-[15px]">
+                          {opt.name} {opt.price_delta > 0 && <span className="text-[13px] text-ink-faint">+ {formatRupiah(opt.price_delta)}</span>}
                         </Label>
                       </div>
                     ))}
@@ -167,14 +175,18 @@ export function ItemSheet({
           </div>
         </div>
 
-        <div className="pt-4 border-t space-y-4">
-          <div className="flex justify-center items-center gap-4">
-            <Button variant="outline" size="icon" onClick={() => setQty(Math.max(1, qty - 1))}><Minus/></Button>
-            <span className="w-8 text-center font-bold">{qty}</span>
-            <Button variant="outline" size="icon" onClick={() => setQty(qty + 1)}><Plus/></Button>
+        <div className="space-y-3 border-t border-[var(--line)] pt-4">
+          <div className="flex items-center justify-center gap-4">
+            <Button variant="outline" size="icon" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Kurangi jumlah">
+              <Minus className="h-4 w-4" strokeWidth={1.75} />
+            </Button>
+            <span className="type-money w-10 text-center text-[18px] font-semibold text-ink">{qty}</span>
+            <Button variant="outline" size="icon" onClick={() => setQty(qty + 1)} aria-label="Tambah jumlah">
+              <Plus className="h-4 w-4" strokeWidth={1.75} />
+            </Button>
           </div>
-          <Button className="w-full" size="lg" onClick={handleAdd}>
-            Tambah - {formatRupiah(total)}
+          <Button className="w-full text-[15px] font-semibold" size="lg" onClick={handleAdd}>
+            Tambah · {formatRupiah(total)}
           </Button>
         </div>
       </DrawerContent>
