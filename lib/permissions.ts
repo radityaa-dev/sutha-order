@@ -1,9 +1,11 @@
-import { type Role } from './auth'
+import { ROLES as ROLE_LIST, type Role } from './roles.ts'
+
+export type { Role }
 
 /** Level akses sebuah fitur. 'none' = tidak boleh melihat maupun memanggil. */
 export type AccessLevel = 'full' | 'view' | 'none'
 
-export const ROLES: Role[] = ['admin', 'kasir', 'dapur', 'stakeholder']
+export const ROLES: Role[] = ROLE_LIST
 
 /**
  * Satu sumber kebenaran hak akses.
@@ -85,7 +87,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Utama',
     items: [
       // Admin: beranda operasional dengan panel tindakan, plus metrik bisnis.
-      { feature: 'approval', name: 'Beranda', href: '/dashboard/overview', level: 'full' },
+      { feature: 'approval', name: 'Beranda', href: '/dashboard/overview', level: 'full', icon: 'home' },
       { feature: 'approval', name: 'Metrik bisnis', href: '/admin', level: 'view', icon: 'chart' },
       { feature: 'pos', name: 'Kasir POS', href: '/dashboard/pos', level: 'full', badge: 'Live', icon: 'pos' },
       { feature: 'pos', name: 'Shift Saya', href: '/dashboard/shifts', level: 'full', icon: 'clock' },

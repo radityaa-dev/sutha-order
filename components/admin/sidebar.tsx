@@ -18,6 +18,7 @@ import {
 
 // Ikon per kunci `icon` dari lib/permissions.ts NAV_GROUPS.
 const ICONS: Record<string, LucideIcon> = {
+  home: LayoutDashboard,
   chart: BarChart2,
   pos: MonitorIcon,
   clock: ClockIcon,
