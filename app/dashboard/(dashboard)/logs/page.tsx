@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { getAuditLogs, getVoidLogs } from '../reports/actions'
+import { getAuditLogs, getVoidLogs } from './actions'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../../components/ui/tabs'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../../components/ui/table'
 import { Badge } from '../../../../components/ui/badge'

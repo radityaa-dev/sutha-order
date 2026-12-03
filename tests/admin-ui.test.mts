@@ -10,13 +10,16 @@ function read(rel: string): string {
 
 // Halaman admin/stakeholder. Butuh login, jadi diaudit dari sumbernya.
 const ADMIN_FILES = [
-  'app/admin/(dashboard)/dashboard-content.tsx',
+  'app/dashboard/overview/page.tsx',
+  'app/dashboard/overview/needs-attention.tsx',
+  'app/dashboard/overview/shortcuts.tsx',
+  'app/dashboard/overview/top-menu-summary.tsx',
   'app/admin/(dashboard)/menus/page.tsx',
   'app/admin/(dashboard)/categories/page.tsx',
   'app/admin/(dashboard)/orders/page.tsx',
   'app/admin/(dashboard)/modifiers/page.tsx',
-  'app/dashboard/(dashboard)/reports/page.tsx',
-  'app/dashboard/(dashboard)/expenses/page.tsx',
+  'app/dashboard/(dashboard)/history/page.tsx',
+  'app/dashboard/(dashboard)/top-menu/page.tsx',
   'app/dashboard/(dashboard)/logs/page.tsx',
   'app/dashboard/(dashboard)/users/page.tsx',
   'app/dashboard/(dashboard)/settings/page.tsx',

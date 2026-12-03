@@ -13,14 +13,15 @@ const ROLES: Role[] = ['admin', 'kasir', 'dapur', 'stakeholder']
 const EXPECTED: { feature: Feature; allowed: Partial<Record<Role, 'view' | 'full'>> }[] = [
   { feature: 'pos', allowed: { kasir: 'full' } },
   { feature: 'approval', allowed: { admin: 'full' } },
-  { feature: 'shiftHistory', allowed: { admin: 'full', stakeholder: 'view' } },
-  { feature: 'kitchen', allowed: { admin: 'view', kasir: 'view', dapur: 'full', stakeholder: 'view' } },
-  { feature: 'orders', allowed: { admin: 'view', kasir: 'full', dapur: 'view', stakeholder: 'view' } },
-  { feature: 'reservations', allowed: { admin: 'view', kasir: 'full' } },
+  { feature: 'shiftHistory', allowed: { admin: 'full' } },
+  { feature: 'kitchen', allowed: { admin: 'view', kasir: 'view', dapur: 'full' } },
+  { feature: 'orders', allowed: { admin: 'view', kasir: 'full', dapur: 'view' } },
   { feature: 'floorPlan', allowed: { admin: 'full', kasir: 'view' } },
   { feature: 'catalog', allowed: { admin: 'full' } },
   { feature: 'menuAvailability', allowed: { admin: 'full', kasir: 'full', dapur: 'full' } },
-  { feature: 'finance', allowed: { admin: 'full', stakeholder: 'view' } },
+  { feature: 'salesHistory', allowed: { admin: 'full', kasir: 'view', stakeholder: 'view' } },
+  { feature: 'topMenu', allowed: { admin: 'view', stakeholder: 'view' } },
+  { feature: 'auditLog', allowed: { admin: 'full' } },
 ]
 
 let failures = 0

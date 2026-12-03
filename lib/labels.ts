@@ -2,7 +2,7 @@ import type { Order } from './types'
 
 /**
  * Satu sumber label status untuk seluruh aplikasi.
- * Setiap layar (pelanggan, kasir, dapur, admin, layar antrean, struk, laporan)
+ * Setiap layar (pelanggan, kasir, dapur, admin, layar antrean, struk, riwayat)
  * mengambil teks dari sini — jangan menulis label langsung di komponen.
  * Definisi tiap istilah ada di docs/glosarium.md.
  */
@@ -70,6 +70,18 @@ export const PAYMENT_METHOD_LABEL: Record<string, string> = {
   qris_xendit: 'QRIS',
   transfer: 'Transfer',
   edc_card: 'Kartu EDC',
+}
+
+/** Label metode bayar; nilai yang tak dikenal ditampilkan apa adanya. */
+export function paymentMethodLabel(method: string | null | undefined): string {
+  if (!method) return '—'
+  return PAYMENT_METHOD_LABEL[method] ?? method
+}
+
+/** Label channel order; nilai yang tak dikenal ditampilkan apa adanya. */
+export function channelLabel(channel: string | null | undefined): string {
+  if (!channel) return '—'
+  return CHANNEL_LABEL[channel] ?? channel
 }
 
 const TONES: Record<BadgeTone, string> = {

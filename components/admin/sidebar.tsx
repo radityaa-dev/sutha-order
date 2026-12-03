@@ -11,8 +11,8 @@ import { navForRole } from '../../lib/permissions'
 import type { Role } from '../../lib/auth'
 import {
   LayoutDashboard, MonitorIcon, ClockIcon, ShoppingBagIcon, TableIcon,
-  CalendarIcon, CookingPot, UtensilsIcon, FolderIcon, MenuIcon, Package,
-  DollarSign, BarChart2, UsersIcon, FileText, LogOut, MenuIcon as MenuOpen, SettingsIcon,
+  CookingPot, UtensilsIcon, FolderIcon, MenuIcon, Package,
+  BarChart2, UsersIcon, FileText, LogOut, MenuIcon as MenuOpen, SettingsIcon,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -26,14 +26,11 @@ const ICONS: Record<string, LucideIcon> = {
   history: ClockIcon,
   orders: ShoppingBagIcon,
   tables: TableIcon,
-  calendar: CalendarIcon,
   kitchen: CookingPot,
   menu: UtensilsIcon,
   category: FolderIcon,
   modifier: MenuIcon,
   bundle: Package,
-  expense: DollarSign,
-  report: BarChart2,
   users: UsersIcon,
   settings: SettingsIcon,
   log: FileText,

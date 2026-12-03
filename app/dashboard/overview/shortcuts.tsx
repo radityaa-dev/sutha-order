@@ -4,16 +4,16 @@ import { ArrowRight, BarChart2, MonitorIcon, TableIcon, UtensilsIcon } from 'luc
 
 const LINKS = [
   {
-    href: '/admin',
-    label: 'Metrik bisnis',
-    detail: 'Pendapatan, arus kas, transaksi terbaru, top menu',
+    href: '/dashboard/history',
+    label: 'Riwayat Penjualan',
+    detail: 'Cari transaksi, lihat detail, cetak ulang struk',
     icon: BarChart2,
   },
   {
-    href: '/dashboard/reports',
-    label: 'Laporan',
-    detail: 'Rentang tanggal, laba rugi, metode bayar',
-    icon: BarChart2,
+    href: '/dashboard/top-menu',
+    label: 'Menu Terlaris',
+    detail: 'Lima menu teratas tiap kategori',
+    icon: UtensilsIcon,
   },
   {
     href: '/dashboard/monitor',
@@ -23,8 +23,8 @@ const LINKS = [
   },
   {
     href: '/dashboard/tables',
-    label: 'Meja & denah',
-    detail: 'Status meja, pindah, split dan gabung tagihan',
+    label: 'Meja',
+    detail: 'Status meja, QR, dan pindah tagihan',
     icon: TableIcon,
   },
   {

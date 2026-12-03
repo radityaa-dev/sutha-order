@@ -67,8 +67,7 @@ export async function updateOrderStatus(orderId: string, currentStatus: string, 
     })
   }
 
-  revalidatePath('/admin/orders')
-  revalidatePath('/admin')
+  revalidatePath('/admin/orders')
   return { success: true }
 }
 
@@ -109,7 +108,6 @@ export async function cancelUnpaidOrder(orderId: string, currentStatus: string, 
     p_details: { reason, from: currentStatus, by: user.role },
   })
 
-  revalidatePath('/admin/orders')
-  revalidatePath('/admin')
+  revalidatePath('/admin/orders')
   return { success: true }
 }
