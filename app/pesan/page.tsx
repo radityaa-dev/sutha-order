@@ -4,6 +4,8 @@ import { RemoteMenuBrowser } from '../../components/customer/remote-menu-browser
 import { RemoteCartButton } from '../../components/customer/remote-cart-button'
 import { RemoteCartSheet } from '../../components/customer/remote-cart-sheet'
 import { CustomerTabBar } from '../../components/customer/customer-tabbar'
+import { CustomerCartProvider } from '../../lib/cart-context'
+import { modeConfig, ONLINE_CART_KEY } from '../../lib/customer/mode-config'
 import { checkRateLimit } from '../../lib/rate-limit-db'
 import { clientIp } from '../../lib/remote/ip'
 
@@ -25,6 +27,7 @@ function hoursRows(hours: unknown): { day: string; range: string }[] {
 }
 
 export default async function PesanPage() {
+  const config = modeConfig('online')
   const requestHeaders = await headers()
   const ip = clientIp(requestHeaders)
 
@@ -68,6 +71,7 @@ export default async function PesanPage() {
   const badgeLabel = state.open ? 'Buka' : 'Tutup'
 
   return (
+    <CustomerCartProvider mode={config.mode} cartKey={config.cartKey}>
     <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-background pb-24">
       <header className="sticky top-0 z-10 border-b border-[var(--line)] bg-background/95 px-4 pb-2.5 pt-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
@@ -147,5 +151,6 @@ export default async function PesanPage() {
 
       <CustomerTabBar active="menu" menuHref="/pesan" />
     </div>
+    </CustomerCartProvider>
   )
 }

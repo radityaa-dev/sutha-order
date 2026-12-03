@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { useRemoteCartStore } from '../../lib/store'
-import { useRemoteCartUi } from '../../lib/cart-ui'
+import { useCustomerCart } from '../../lib/cart-context'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -86,8 +85,14 @@ export function RemoteCartSheet({
   turnstileSiteKey,
   hours,
 }: RemoteCartSheetProps) {
-  const { items, updateQty, removeItem, clearCart } = useRemoteCartStore()
-  const { open, setOpen } = useRemoteCartUi()
+  const { store, ui, mode } = useCustomerCart()
+  const items = store((s) => s.items)
+  const updateQty = store((s) => s.updateQty)
+  const removeItem = store((s) => s.removeItem)
+  const setLine = store((s) => s.setLine)
+  const clearCart = store((s) => s.clearCart)
+  const open = ui((s) => s.open)
+  const setOpen = ui((s) => s.setOpen)
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -249,7 +254,7 @@ export function RemoteCartSheet({
         </SheetHeader>
         <p className="mt-1 text-[13px] text-ink-muted">Ambil di counter</p>
 
-        <CartLines items={items} updateQty={updateQty} removeItem={removeItem} />
+        <CartLines items={items} updateQty={updateQty} removeItem={removeItem} setLine={setLine} disabled={!mode} />
 
         <div className="flex items-baseline justify-between border-t border-[var(--line)] pt-3">
           <span className="text-[13px] text-ink-muted">Subtotal</span>

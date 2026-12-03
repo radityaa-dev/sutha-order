@@ -88,8 +88,10 @@ async function handlePay(
     customer: { given_names: order.customer_name || 'Pelanggan' },
     invoice_duration: 1800,
     currency: 'IDR',
-    success_redirect_url: `${appUrl}/order/${order.access_token}`,
-    failure_redirect_url: `${appUrl}/order/${order.access_token}`,
+    // Redirect balik ke halaman status dengan penanda, supaya halaman itu tahu
+    // pelanggan baru kembali dari halaman pembayaran dan langsung memeriksa.
+    success_redirect_url: `${appUrl}/order/${order.access_token}?dari=bayar`,
+    failure_redirect_url: `${appUrl}/order/${order.access_token}?dari=bayar`,
     items: order.order_items.map((i: { menu_name: string; qty: number; price: number; modifiers: any }) => ({
       name: i.menu_name + (i.modifiers?.length ? ' (' + i.modifiers.map((m: any) => m.option_name).join(', ') + ')' : ''),
       quantity: i.qty,

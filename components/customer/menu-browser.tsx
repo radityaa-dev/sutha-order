@@ -6,9 +6,8 @@ import { Search, X, Utensils } from 'lucide-react'
 import { formatRupiah } from '../../lib/format'
 import { AddButton } from './add-button'
 import { cn } from '../../lib/utils'
-import { useCartStore } from '../../lib/store'
 
-interface MenuItem {
+export interface MenuItem {
   id: string
   name: string
   description?: string | null
@@ -20,16 +19,20 @@ interface MenuItem {
 }
 
 /**
- * Daftar menu pelanggan: pencarian, filter kategori, dan kartu.
- * Foto jadi elemen utama bila ada; tanpa foto, tipografi yang mengambil alih
- * (nama tidak diulang dua kali seperti sebelumnya).
+ * Daftar menu pelanggan: pencarian, chip kategori, dan kartu.
+ *
+ * Elemen utama tiap kartu adalah foto. Kartu menampilkan kategori kecil, nama,
+ * harga "mulai dari", status ketersediaan, dan tombol tambah. Tombol tambah
+ * dinonaktifkan saat toko tutup (`disabled`) tanpa menyembunyikan menu.
  */
 export function MenuBrowser({
   menus,
-  store,
+  disabled = false,
+  disabledHint = 'Toko sedang tutup',
 }: {
   menus: MenuItem[]
-  store?: typeof useCartStore
+  disabled?: boolean
+  disabledHint?: string
 }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<string>('')
@@ -64,10 +67,13 @@ export function MenuBrowser({
 
   return (
     <div>
-      {/* Pencarian + filter */}
       <div className="sticky top-[60px] z-[6] -mx-4 bg-background/95 px-4 pb-2 pt-2 backdrop-blur">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" strokeWidth={1.75} />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
+            strokeWidth={1.75}
+            aria-hidden
+          />
           <input
             type="search"
             inputMode="search"
@@ -75,6 +81,7 @@ export function MenuBrowser({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari menu"
             aria-label="Cari menu"
+            data-testid="menu-search"
             className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] pl-9 pr-9 text-[15px] text-ink outline-none placeholder:text-ink-faint focus-visible:border-[var(--brand-500)]"
           />
           {query && (
@@ -84,7 +91,7 @@ export function MenuBrowser({
               aria-label="Hapus pencarian"
               className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             </button>
           )}
         </div>
@@ -97,9 +104,7 @@ export function MenuBrowser({
               aria-pressed={!category}
               className={cn(
                 'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium transition-colors',
-                !category
-                  ? 'bg-[var(--brand-700)] text-white'
-                  : 'bg-[var(--surface-sunken)] text-ink'
+                !category ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
               )}
             >
               Semua
@@ -110,11 +115,10 @@ export function MenuBrowser({
                 type="button"
                 onClick={() => setCategory(category === c ? '' : c)}
                 aria-pressed={category === c}
+                data-testid="category-chip"
                 className={cn(
                   'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium transition-colors',
-                  category === c
-                    ? 'bg-[var(--brand-700)] text-white'
-                    : 'bg-[var(--surface-sunken)] text-ink'
+                  category === c ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
                 )}
               >
                 {c}
@@ -126,29 +130,41 @@ export function MenuBrowser({
 
       {visible.length === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-3 px-6 text-center">
-          <Utensils className="h-6 w-6 text-ink-faint" strokeWidth={1.75} />
+          <Utensils className="h-6 w-6 text-ink-faint" strokeWidth={1.75} aria-hidden />
           <p className="type-title text-[16px] text-ink">Tidak ada menu yang cocok</p>
           <p className="max-w-[34ch] text-[13px] leading-relaxed text-ink-muted">
             Coba kata lain, atau pilih Semua untuk melihat seluruh menu.
           </p>
           <button
             type="button"
-            onClick={() => { setQuery(''); setCategory('') }}
+            onClick={() => {
+              setQuery('')
+              setCategory('')
+            }}
             className="h-11 rounded-[var(--radius-sm)] border border-[var(--line)] px-4 text-[14px] font-medium text-ink"
           >
             Tampilkan semua menu
           </button>
         </div>
       ) : (
-        <div className="mt-4 space-y-8">
+        <div className="mt-4 space-y-7">
           {grouped.map(([catName, items]) => (
             <section key={catName}>
-              <h2 className="type-display text-[18px] text-ink">{catName}</h2>
-              <div className="mt-3 grid grid-cols-1 gap-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="type-display text-[18px] text-ink">{catName}</h2>
+                <span className="type-money text-[12px] text-ink-faint">{items.length} menu</span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-3">
                 {items.map((menu) => (
-                  <article key={menu.id} className="surface overflow-hidden">
+                  <article
+                    key={menu.id}
+                    data-testid="menu-card"
+                    data-available={menu.is_available ? 'true' : 'false'}
+                    className={cn('surface overflow-hidden', !menu.is_available && 'opacity-70')}
+                  >
                     {menu.image_url ? (
-                      <div className="relative aspect-[4/3] w-full bg-[var(--surface-sunken)]">
+                      <div className="relative aspect-[16/10] w-full bg-[var(--surface-sunken)]">
                         <Image
                           src={menu.image_url}
                           alt={menu.name}
@@ -164,12 +180,19 @@ export function MenuBrowser({
                       </div>
                     ) : null}
 
-                    <div className={cn('p-4', menu.image_url && 'pt-3')}>
+                    <div className={cn('p-4', menu.image_url ? 'pt-3' : 'pt-4')}>
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="type-title text-[17px] leading-snug text-ink">{menu.name}</h3>
+                        <div className="min-w-0 flex-1">
+                          {menu.categories?.name && (
+                            <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">
+                              {menu.categories.name}
+                            </p>
+                          )}
+                          <h3 className="type-title mt-0.5 text-[17px] leading-snug text-ink">
+                            {menu.name}
+                          </h3>
                           {menu.description && (
-                            <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+                            <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-ink-muted">
                               {menu.description}
                             </p>
                           )}
@@ -181,11 +204,14 @@ export function MenuBrowser({
                         )}
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-3">
-                        <span className="type-display type-money text-[20px] font-semibold text-ink">
-                          {formatRupiah(menu.price)}
-                        </span>
-                        {menu.is_available && <AddButton menu={menu} store={store} />}
+                      <div className="mt-3 flex items-end justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[12px] text-ink-faint">Mulai dari</p>
+                          <p className="type-display type-money text-[19px] font-semibold text-ink">
+                            {formatRupiah(menu.price)}
+                          </p>
+                        </div>
+                        <AddButton menu={menu} disabled={disabled} disabledHint={disabledHint} />
                       </div>
                     </div>
                   </article>

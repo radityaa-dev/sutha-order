@@ -6,11 +6,12 @@ import { clientIp } from '@/lib/remote/ip'
 export const dynamic = 'force-dynamic'
 
 /**
- * Batalkan pesanan online milik pelanggan.
+ * Batalkan pesanan milik pelanggan, kedua mode (meja dan online).
  *
- * Otoritas status ada di RPC `cancel_remote_order`: hanya pesanan `remote`
- * berstatus pending/scheduled/accepted yang bisa dibatalkan, dan refund ditandai
- * di sana. Route hanya menerjemahkan hasilnya ke kode HTTP.
+ * Otoritas status ada di RPC `cancel_customer_order`: hanya pesanan yang belum
+ * diproses dapur (pending, menunggu_bayar_tunai, scheduled, accepted) yang bisa
+ * dibatalkan, dan refund ditandai di sana. Route hanya menerjemahkan hasilnya
+ * ke kode HTTP.
  */
 export async function POST(
   req: NextRequest,
@@ -35,7 +36,7 @@ export async function POST(
     /* badan kosong: alasan opsional */
   }
 
-  const { error } = await adminClient.rpc('cancel_remote_order', {
+  const { data: result, error } = await adminClient.rpc('cancel_customer_order', {
     p_access_token: token,
     p_reason: reason,
   })
@@ -64,5 +65,5 @@ export async function POST(
     )
   }
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true, refund_pending: (result as any)?.refund_pending === true })
 }

@@ -1,13 +1,12 @@
 'use client'
 
-import { MenuBrowser } from './menu-browser'
-import { useRemoteCartStore } from '../../lib/store'
+import { MenuBrowser, type MenuItem } from './menu-browser'
 
-/**
- * Pembungkus klien: memilih keranjang pesan online.
- * Server component tidak bisa mengirim hook lewat props, jadi pemilihan
- * store dilakukan di sini.
- */
-export function RemoteMenuBrowser({ menus }: { menus: any[] }) {
-  return <MenuBrowser menus={menus} store={useRemoteCartStore} />
+/** Daftar menu pesan online. Keranjangnya datang dari CartProvider di halaman. */
+export function RemoteMenuBrowser({ menus, disabled, disabledHint }: {
+  menus: MenuItem[]
+  disabled?: boolean
+  disabledHint?: string
+}) {
+  return <MenuBrowser menus={menus} disabled={disabled} disabledHint={disabledHint} />
 }
