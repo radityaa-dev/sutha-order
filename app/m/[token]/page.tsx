@@ -16,7 +16,7 @@ export default async function CustomerMenuPage({ params }: { params: Promise<{ t
 
   if (!table) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-[480px] flex-col items-center justify-center gap-2 p-6 text-center">
+      <div className="stage mx-auto flex min-h-screen max-w-[480px] flex-col items-center justify-center gap-2 p-6 text-center">
         <h1 className="type-title text-[18px] text-ink">QR tidak dikenali</h1>
         <p className="max-w-[32ch] text-[13px] leading-relaxed text-ink-muted">
           Meja ini tidak aktif atau kode QR sudah diganti. Panggil staf untuk memesan.
@@ -36,8 +36,8 @@ export default async function CustomerMenuPage({ params }: { params: Promise<{ t
 
   return (
     <CustomerCartProvider mode={config.mode} cartKey={config.cartKey}>
-      <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-background pb-24">
-        <header className="sticky top-0 z-10 border-b border-[var(--line)] bg-background/95 px-4 pb-2.5 pt-3 backdrop-blur">
+      <div className="stage mx-auto flex min-h-screen max-w-[480px] flex-col pb-24">
+        <header className="glass-bar sticky top-0 z-10 border-b px-4 pb-2.5 pt-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h1 className="type-title truncate text-[19px] text-ink">Sutha Corner</h1>

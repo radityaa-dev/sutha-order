@@ -69,7 +69,7 @@ export function PayButton({ accessToken }: { accessToken: string }) {
     <div className="space-y-2">
       <Button
         type="button"
-        className="h-12 w-full rounded-[var(--radius-sm)] text-[15px] font-semibold"
+        className="h-12 w-full rounded-full text-[15px] font-semibold"
         onClick={handlePay}
         disabled={loading || checking}
       >
@@ -78,7 +78,7 @@ export function PayButton({ accessToken }: { accessToken: string }) {
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full rounded-[var(--radius-sm)] text-[14px] font-medium"
+        className="h-11 w-full rounded-full text-[14px] font-semibold"
         onClick={handleCheck}
         disabled={loading || checking}
       >

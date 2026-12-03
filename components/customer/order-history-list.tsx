@@ -115,7 +115,7 @@ export function OrderHistoryList({ menuHref = '/pesan' }: { menuHref?: string })
         </p>
         <Link
           href={menuHref}
-          className="mt-1 flex h-11 items-center rounded-[var(--radius-sm)] bg-[var(--brand-700)] px-4 text-[14px] font-semibold text-white"
+          className="mt-1 flex h-11 items-center rounded-full bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] px-5 text-[14px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_16px_-6px_rgb(110_58_12/0.5)] transition-transform duration-150 ease-out active:scale-[0.98]"
         >
           Lihat menu
         </Link>
@@ -132,7 +132,7 @@ export function OrderHistoryList({ menuHref = '/pesan' }: { menuHref?: string })
             <Link
               href={`/order/${row.accessToken}`}
               prefetch={false}
-              className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3"
+              className="glass-card flex items-center gap-3 rounded-[18px] px-4 py-3 transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-[0_10px_26px_-16px_rgb(58_29_13/0.45)] active:scale-[0.99]"
             >
               <div className="min-w-0 flex-1">
                 <p className="type-money text-[16px] font-semibold text-ink">
@@ -145,10 +145,10 @@ export function OrderHistoryList({ menuHref = '/pesan' }: { menuHref?: string })
               <div className="shrink-0 text-right">
                 <span
                   className={cn(
-                    'inline-block rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-semibold',
+                    'inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold',
                     open
                       ? 'bg-[var(--brand-100)] text-[var(--brand-700)]'
-                      : 'bg-[var(--surface-sunken)] text-ink-muted'
+                      : 'bg-white/70 text-ink-muted'
                   )}
                 >
                   {ORDER_STATUS_LABEL[row.status as keyof typeof ORDER_STATUS_LABEL] ?? row.status}

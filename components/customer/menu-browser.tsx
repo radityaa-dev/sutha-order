@@ -60,10 +60,10 @@ export function MenuBrowser({
 
   return (
     <div>
-      <div className="sticky top-[60px] z-[6] -mx-4 bg-background/95 px-4 pb-2 pt-2 backdrop-blur">
+      <div className="glass-bar sticky top-[60px] z-[6] -mx-4 px-4 pb-2 pt-2">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
             strokeWidth={1.75}
             aria-hidden
           />
@@ -75,14 +75,14 @@ export function MenuBrowser({
             placeholder="Cari menu"
             aria-label="Cari menu"
             data-testid="menu-search"
-            className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] pl-9 pr-9 text-[15px] text-ink outline-none placeholder:text-ink-faint focus-visible:border-[var(--brand-500)]"
+            className="glass h-11 w-full rounded-2xl pl-10 pr-10 text-[15px] text-ink outline-none placeholder:text-ink-faint focus-visible:border-[var(--brand-300)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Hapus pencarian"
-              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted"
             >
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             </button>
@@ -91,31 +91,18 @@ export function MenuBrowser({
 
         {categories.length > 1 && (
           <div className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => setCategory('')}
-              aria-pressed={!category}
-              className={cn(
-                'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium transition-colors',
-                !category ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
-              )}
-            >
+            <Chip active={!category} onClick={() => setCategory('')}>
               Semua
-            </button>
+            </Chip>
             {categories.map((c) => (
-              <button
+              <Chip
                 key={c}
-                type="button"
+                active={category === c}
                 onClick={() => setCategory(category === c ? '' : c)}
-                aria-pressed={category === c}
-                data-testid="category-chip"
-                className={cn(
-                  'h-11 shrink-0 rounded-[var(--radius-sm)] px-3.5 text-[14px] font-medium transition-colors',
-                  category === c ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
-                )}
+                testId="category-chip"
               >
                 {c}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
@@ -134,7 +121,7 @@ export function MenuBrowser({
               setQuery('')
               setCategory('')
             }}
-            className="h-11 rounded-[var(--radius-sm)] border border-[var(--line)] px-4 text-[14px] font-medium text-ink"
+            className="glass h-11 rounded-2xl px-4 text-[14px] font-semibold text-ink"
           >
             Tampilkan semua menu
           </button>
@@ -143,7 +130,7 @@ export function MenuBrowser({
         <div className="mt-4 space-y-7">
           {grouped.map(([catName, items]) => (
             <section key={catName}>
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex items-baseline justify-between gap-3 px-1">
                 <h2 className="type-display text-[18px] text-ink">{catName}</h2>
                 <span className="type-money text-[12px] text-ink-faint">{items.length} menu</span>
               </div>
@@ -154,7 +141,10 @@ export function MenuBrowser({
                     key={menu.id}
                     data-testid="menu-card"
                     data-available={menu.is_available ? 'true' : 'false'}
-                    className={cn('surface overflow-hidden', !menu.is_available && 'opacity-70')}
+                    className={cn(
+                      'glass-card overflow-hidden rounded-[18px]',
+                      !menu.is_available && 'opacity-70'
+                    )}
                   >
                     {menu.image_url ? (
                       <div className="relative aspect-[16/10] w-full bg-[var(--surface-sunken)]">
@@ -166,7 +156,7 @@ export function MenuBrowser({
                           className="object-cover"
                         />
                         {!menu.is_available && (
-                          <span className="absolute left-3 top-3 rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
+                          <span className="glass absolute left-3 top-3 rounded-xl px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
                             Habis
                           </span>
                         )}
@@ -177,7 +167,7 @@ export function MenuBrowser({
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           {menu.categories?.name && (
-                            <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">
+                            <p className="text-[11px] font-semibold tracking-wide text-ink-faint">
                               {menu.categories.name}
                             </p>
                           )}
@@ -191,7 +181,7 @@ export function MenuBrowser({
                           )}
                         </div>
                         {!menu.image_url && !menu.is_available && (
-                          <span className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
+                          <span className="shrink-0 rounded-xl bg-white/70 px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
                             Habis
                           </span>
                         )}
@@ -199,7 +189,7 @@ export function MenuBrowser({
 
                       <div className="mt-3 flex items-end justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[12px] text-ink-faint">Mulai dari</p>
+                          <p className="text-[11px] text-ink-faint">Mulai dari</p>
                           <p className="type-display type-money text-[19px] font-semibold text-ink">
                             {formatRupiah(menu.price)}
                           </p>
@@ -215,5 +205,35 @@ export function MenuBrowser({
         </div>
       )}
     </div>
+  )
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+  testId,
+}: {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+  testId?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      data-testid={testId}
+      className={cn(
+        'h-11 shrink-0 rounded-2xl px-4 text-[14px] font-semibold',
+        'transition-[background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97]',
+        active
+          ? 'bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(110_58_12/0.5)]'
+          : 'glass text-ink hover:text-ink'
+      )}
+    >
+      {children}
+    </button>
   )
 }

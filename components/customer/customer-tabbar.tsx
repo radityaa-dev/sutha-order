@@ -31,7 +31,7 @@ export function CustomerTabBar({
 
   return (
     <nav className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[456px]">
-      <div className="flex gap-1 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-1 shadow-[var(--shadow-2)]">
+      <div className="glass flex gap-1 rounded-[18px] p-1">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = pathname === tab.href
@@ -42,13 +42,14 @@ export function CustomerTabBar({
               prefetch={false}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-[14px] font-medium transition-colors',
+                'flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] text-[14px] font-semibold',
+                'transition-[background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.98]',
                 isActive
-                  ? 'bg-[var(--brand-700)] text-white'
-                  : 'text-ink hover:bg-[var(--surface-sunken)]'
+                  ? 'bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(110_58_12/0.55)]'
+                  : 'text-ink-muted hover:bg-white/70 hover:text-ink'
               )}
             >
-              <Icon className="h-4 w-4" strokeWidth={1.75} />
+              <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
               {tab.label}
             </Link>
           )

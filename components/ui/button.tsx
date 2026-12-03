@@ -7,9 +7,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        // Tombol primer: gradien merek tipis + sorot atas + bayangan hangat,
+        // supaya terasa benda yang bisa ditekan, bukan kotak warna datar.
+        default:
+          "bg-primary bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_16px_-6px_rgb(110_58_12/0.5)] hover:brightness-[1.07] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_10px_22px_-8px_rgb(110_58_12/0.55)] active:scale-[0.99] active:brightness-[0.97] disabled:shadow-none",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-border bg-white/55 hover:border-[var(--brand-300)] hover:bg-white/85 hover:text-foreground aria-expanded:bg-white/85 dark:border-input dark:bg-input/30",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

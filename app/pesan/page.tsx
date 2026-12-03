@@ -41,7 +41,7 @@ export default async function PesanPage() {
 
   if (!perClient.allowed) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-6 text-center">
+      <div className="stage mx-auto flex min-h-screen max-w-[480px] items-center justify-center px-6 text-center">
         <p className="text-[15px] text-ink-muted">Terlalu banyak permintaan. Coba lagi sebentar.</p>
       </div>
     )
@@ -52,8 +52,8 @@ export default async function PesanPage() {
   // tidak boleh mengunci semua pelanggan dari halaman ini.
   if (!global.allowed) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-background">
-        <header className="border-b border-[var(--line)] px-4 pb-2.5 pt-3">
+      <div className="stage mx-auto flex min-h-screen max-w-[480px] flex-col">
+        <header className="glass-bar border-b px-4 pb-2.5 pt-3">
           <h1 className="type-title text-[19px] text-ink">Pesan Online</h1>
           <p className="text-[12px] text-ink-muted">Ambil di Sutha Corner</p>
         </header>
@@ -75,90 +75,90 @@ export default async function PesanPage() {
 
   return (
     <CustomerCartProvider mode={config.mode} cartKey={config.cartKey}>
-    <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-background pb-24">
-      <header className="sticky top-0 z-10 border-b border-[var(--line)] bg-background/95 px-4 pb-2.5 pt-3 backdrop-blur">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="type-title truncate text-[19px] text-ink">Pesan Online</h1>
-            <p className="text-[12px] text-ink-muted">Ambil di Sutha Corner</p>
+      <div className="stage mx-auto flex min-h-screen max-w-[480px] flex-col pb-24">
+        <header className="glass-bar sticky top-0 z-10 border-b px-4 pb-2.5 pt-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="type-title truncate text-[19px] text-ink">Pesan Online</h1>
+              <p className="text-[12px] text-ink-muted">Ambil di Sutha Corner</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={
+                  'rounded-xl px-2.5 py-1 text-[12px] font-semibold ' +
+                  (state.open
+                    ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                    : 'bg-white/70 text-ink-muted')
+                }
+              >
+                {badgeLabel}
+              </span>
+              {state.open && <RemoteCartButton />}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={
-                'rounded-[var(--radius-sm)] px-2 py-1 text-[12px] font-semibold ' +
-                (state.open
-                  ? 'bg-[var(--success-soft)] text-[var(--success)]'
-                  : 'bg-[var(--surface-sunken)] text-ink-muted')
-              }
-            >
-              {badgeLabel}
-            </span>
-            {state.open && <RemoteCartButton />}
-          </div>
-        </div>
-      </header>
+        </header>
 
-      {!state.enabled && (
-        <section className="mx-4 mt-4 rounded-[var(--radius-lg)] border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-4 py-3">
-          <p className="text-[15px] font-semibold text-[var(--warning)]">Pemesanan online nonaktif</p>
-          <p className="mt-0.5 text-[13px] text-[var(--warning)]/85">
-            Pemesanan online sedang dinonaktifkan. Silakan pesan di kasir.
-          </p>
-        </section>
-      )}
-
-      {state.enabled && !state.open && (
-        <section className="mx-4 mt-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-          <p className="text-[15px] font-semibold text-ink">Kami sedang tutup</p>
-          <p className="mt-0.5 text-[13px] text-ink-muted">Lihat jam buka di bawah.</p>
-        </section>
-      )}
-
-      {/* Tutup atau nonaktif: jangan tampilkan AddButton yang tetap bisa
-          menambah keranjang walau sheet pembayaran disembunyikan. */}
-      {state.open ? (
-        <div className="flex-1 px-4 pb-2 pt-3">
-          <RemoteMenuBrowser menus={state.menus as any[]} />
-        </div>
-      ) : (
-        <div className="flex-1 px-4 pb-2 pt-3">
-          <section className="rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4">
-            <h2 className="type-title text-[15px] text-ink">Jam buka</h2>
-            {rows.length > 0 ? (
-              <dl className="mt-3 space-y-1 text-[13px]">
-                {rows.map((row) => (
-                  <div key={row.day} className="flex justify-between gap-3">
-                    <dt className="capitalize text-ink-muted">{row.day}</dt>
-                    <dd className="type-money text-ink">{row.range}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="mt-2 text-[13px] text-ink-muted">
-                Jam buka belum diatur. Silakan kembali nanti.
-              </p>
-            )}
+        {!state.enabled && (
+          <section className="glass-card mx-4 mt-4 rounded-2xl px-4 py-3">
+            <p className="text-[15px] font-semibold text-[var(--warning)]">Pemesanan online nonaktif</p>
+            <p className="mt-0.5 text-[13px] text-[var(--warning)]/85">
+              Pemesanan online sedang dinonaktifkan. Silakan pesan di kasir.
+            </p>
           </section>
-        </div>
-      )}
+        )}
 
-      {state.open && (
-        <CheckoutFlow
-          config={config}
-          menusById={menusById}
-          taxRate={taxRate}
-          remote={{
-            minutes: state.minutes,
-            activeOrders: state.activeOrders,
-            holdMinutes: state.holdMinutes,
-            hours: state.hours,
-            turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-          }}
-        />
-      )}
+        {state.enabled && !state.open && (
+          <section className="glass-card mx-4 mt-4 rounded-2xl px-4 py-3">
+            <p className="text-[15px] font-semibold text-ink">Kami sedang tutup</p>
+            <p className="mt-0.5 text-[13px] text-ink-muted">Lihat jam buka di bawah.</p>
+          </section>
+        )}
 
-      <CustomerTabBar active="menu" menuHref="/pesan" />
-    </div>
+        {/* Tutup atau nonaktif: jangan tampilkan AddButton yang tetap bisa
+            menambah keranjang walau sheet pembayaran disembunyikan. */}
+        {state.open ? (
+          <div className="flex-1 px-4 pb-2 pt-3">
+            <RemoteMenuBrowser menus={state.menus as any[]} />
+          </div>
+        ) : (
+          <div className="flex-1 px-4 pb-2 pt-3">
+            <section className="glass-card rounded-2xl p-4">
+              <h2 className="type-title text-[15px] text-ink">Jam buka</h2>
+              {rows.length > 0 ? (
+                <dl className="mt-3 space-y-1 text-[13px]">
+                  {rows.map((row) => (
+                    <div key={row.day} className="flex justify-between gap-3">
+                      <dt className="capitalize text-ink-muted">{row.day}</dt>
+                      <dd className="type-money text-ink">{row.range}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-2 text-[13px] text-ink-muted">
+                  Jam buka belum diatur. Silakan kembali nanti.
+                </p>
+              )}
+            </section>
+          </div>
+        )}
+
+        {state.open && (
+          <CheckoutFlow
+            config={config}
+            menusById={menusById}
+            taxRate={taxRate}
+            remote={{
+              minutes: state.minutes,
+              activeOrders: state.activeOrders,
+              holdMinutes: state.holdMinutes,
+              hours: state.hours,
+              turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+            }}
+          />
+        )}
+
+        <CustomerTabBar active="menu" menuHref="/pesan" />
+      </div>
     </CustomerCartProvider>
   )
 }

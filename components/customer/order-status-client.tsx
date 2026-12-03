@@ -225,9 +225,9 @@ export default function OrderStatusClient({
       : null
 
   return (
-    <div className="mx-auto min-h-screen max-w-[480px] bg-background px-4 pb-24 pt-5">
+    <div className="stage mx-auto min-h-screen w-full max-w-[480px] px-4 pb-24 pt-5">
       {showSuccess && (
-        <section className="mb-4 rounded-[var(--radius-lg)] border border-[var(--success)]/40 bg-[var(--success-soft)] p-4">
+        <section className="mb-4 rounded-[18px] border border-[var(--success)]/35 bg-[var(--success-soft)]/85 p-4 shadow-[0_10px_28px_-14px_rgb(47_107_70/0.5)] backdrop-blur-sm">
           <p className="type-title text-[18px] text-[var(--success)]">Pesanan berhasil diterima</p>
           <p className="mt-1 text-[14px] leading-relaxed text-[var(--success)]/85">
             {order.payment_status === 'paid'
@@ -239,18 +239,18 @@ export default function OrderStatusClient({
           <button
             type="button"
             onClick={() => setShowSuccess(false)}
-            className="mt-3 flex h-11 items-center rounded-[var(--radius-sm)] border border-[var(--success)]/40 px-3 text-[13px] font-semibold text-[var(--success)]"
+            className="mt-3 flex h-11 items-center rounded-full border border-[var(--success)]/35 bg-white/50 px-4 text-[13px] font-semibold text-[var(--success)] transition-colors hover:bg-white/80"
           >
             Lihat status pesanan
           </button>
         </section>
       )}
 
-      <header className="border-b border-[var(--line)] pb-4">
+      <header className="pb-4">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[13px] text-ink-muted">Pesanan Anda</p>
           {isRemote && (
-            <span className="rounded-[var(--radius-sm)] bg-[var(--brand-700)] px-2 py-1 text-[11px] font-bold tracking-wide text-white">
+            <span className="rounded-full bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_100%)] px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-[0_4px_10px_-4px_rgb(110_58_12/0.55)]">
               PICKUP
             </span>
           )}
@@ -265,8 +265,8 @@ export default function OrderStatusClient({
         {headerDetail.length > 0 && <p className="mt-2 text-[13px] text-ink-muted">{headerDetail.join(' · ')}</p>}
 
         {isRemote && order.pickup_code && (
-          <div className="mt-3 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-            <p className="text-[12px] uppercase tracking-wide text-ink-muted">Kode ambil</p>
+          <div className="glass mt-3 rounded-2xl px-4 py-3">
+            <p className="text-[12px] text-ink-muted">Kode ambil</p>
             <p className="type-hero type-money text-[40px] leading-tight tracking-[0.15em] text-ink">
               {order.pickup_code}
             </p>
@@ -282,10 +282,10 @@ export default function OrderStatusClient({
       {isRemote && closedNote && (
         <div
           className={cn(
-            'mt-4 rounded-[var(--radius-lg)] border px-4 py-3',
+            'mt-4 rounded-[18px] border px-4 py-3',
             closedNote.tone === 'danger'
-              ? 'border-[var(--danger)]/30 bg-[var(--danger-soft)]'
-              : 'border-[var(--line)] bg-[var(--surface)]'
+              ? 'border-[var(--danger)]/30 bg-[var(--danger-soft)]/90'
+              : 'glass-card'
           )}
         >
           <p
@@ -309,7 +309,7 @@ export default function OrderStatusClient({
 
       {/* Siap diambil */}
       {isReady && (
-        <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--success)]/40 bg-[var(--success-soft)] px-4 py-3">
+        <div className="mt-4 flex items-center gap-3 rounded-[18px] border border-[var(--success)]/35 bg-[var(--success-soft)]/90 px-4 py-3 shadow-[0_10px_28px_-16px_rgb(47_107_70/0.45)]">
           <Check className="h-5 w-5 shrink-0 text-[var(--success)]" strokeWidth={2} />
           <div className="min-w-0">
             <p className="text-[15px] font-semibold text-[var(--success)]">Siap diambil</p>
@@ -324,7 +324,7 @@ export default function OrderStatusClient({
 
       {/* Bayar di kasir */}
       {isCashierPay && !isPaid && !isExpired && (
-        <div className="mt-4 rounded-[var(--radius-lg)] border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-4 py-3">
+        <div className="mt-4 rounded-[18px] border border-[var(--warning)]/30 bg-[var(--warning-soft)]/92 px-4 py-3">
           <p className="text-[15px] font-semibold text-[var(--warning)]">Bayar di kasir</p>
           <p className="mt-0.5 text-[13px] text-[var(--warning)]/85">
             Tunjukkan nomor <b>#{String(order.short_number).padStart(3, '0')}</b> ke kasir untuk membayar dan agar pesanan diproses.
@@ -334,7 +334,7 @@ export default function OrderStatusClient({
 
       {/* Belum dibayar (online) */}
       {!isPaid && !isExpired && order.payment_status === 'pending' && !isCashierPay && (
-        <div className="mt-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+        <div className="glass-card mt-4 rounded-[18px] px-4 py-3">
           <p className="text-[15px] font-semibold text-ink">Belum dibayar</p>
           <p className="mt-0.5 text-[13px] text-ink-muted">
             Selesaikan pembayaran agar pesanan masuk dapur.
@@ -347,14 +347,14 @@ export default function OrderStatusClient({
 
       {/* Kedaluwarsa */}
       {isExpired && !isPaid && (
-        <div className="mt-4 rounded-[var(--radius-lg)] border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3">
+        <div className="mt-4 rounded-[18px] border border-[var(--danger)]/30 bg-[var(--danger-soft)]/92 px-4 py-3">
           <p className="text-[15px] font-semibold text-[var(--danger)]">Waktu pembayaran habis</p>
           <p className="mt-0.5 text-[13px] text-[var(--danger)]/85">
             Pesanan belum masuk dapur. Buat ulang pembayaran untuk melanjutkan.
           </p>
           <Button
             size="lg"
-            className="mt-3 w-full text-[15px] font-semibold"
+            className="mt-3 w-full rounded-full text-[15px] font-semibold"
             onClick={handleRetryPayment}
             disabled={loading}
           >
@@ -365,7 +365,7 @@ export default function OrderStatusClient({
       )}
 
       {/* Progres */}
-      <section className="mt-5 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4">
+      <section className="glass-card mt-5 rounded-[18px] p-4">
         <div className="flex items-baseline justify-between">
           <h2 className="type-title text-[15px] text-ink">Progres pesanan</h2>
           <span className="text-[12px] text-ink-muted">
@@ -387,8 +387,9 @@ export default function OrderStatusClient({
                   className={cn(
                     'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold',
                     done && 'bg-[var(--success-soft)] text-[var(--success)]',
-                    active && 'bg-[var(--brand-700)] text-white',
-                    !done && !active && 'bg-[var(--surface-sunken)] text-ink-faint'
+                    active &&
+                      'bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_100%)] text-white shadow-[0_4px_10px_-4px_rgb(110_58_12/0.55)]',
+                    !done && !active && 'bg-white/70 text-ink-faint'
                   )}
                 >
                   {done ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : i + 1}
@@ -411,7 +412,7 @@ export default function OrderStatusClient({
       </section>
 
       {/* Rincian */}
-      <section className="mt-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4">
+      <section className="glass-card mt-4 rounded-[18px] p-4">
         <h2 className="type-title mb-2.5 text-[15px] text-ink">Rincian</h2>
         <ul className="space-y-2">
           {order.order_items.map((item) => (
@@ -457,7 +458,7 @@ export default function OrderStatusClient({
         <Button
           variant="outline"
           size="lg"
-          className="w-full text-[15px] font-medium"
+          className="w-full rounded-full text-[15px] font-semibold"
           onClick={handleBackToMenu}
         >
           <Home className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
@@ -468,7 +469,7 @@ export default function OrderStatusClient({
           <Button
             variant="outline"
             size="lg"
-            className="w-full border-[var(--danger)]/40 text-[15px] font-medium text-[var(--danger)]"
+            className="w-full rounded-full border-[var(--danger)]/35 text-[15px] font-semibold text-[var(--danger)] hover:border-[var(--danger)]/60 hover:text-[var(--danger)]"
             onClick={handleCancel}
             disabled={cancelling}
           >

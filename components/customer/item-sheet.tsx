@@ -151,7 +151,7 @@ export function DetailSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-background"
+      className="stage fixed inset-0 z-50 flex flex-col"
       role="dialog"
       aria-modal="true"
       aria-label={menu.name}
@@ -161,29 +161,35 @@ export function DetailSheet({
         type="button"
         onClick={close}
         aria-label="Kembali"
-        className="absolute left-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/95 text-ink backdrop-blur"
+        className="glass absolute left-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full text-ink transition-transform duration-150 ease-out active:scale-95"
       >
         <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
       </button>
 
       <div className="flex-1 overflow-y-auto">
         {menu.image_url ? (
-          <div className="h-64 w-full bg-[var(--surface-sunken)]">
+          <div className="relative h-72 w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={menu.image_url} className="h-full w-full object-cover" alt={menu.name} />
+            {/* Pudar ke latar supaya tepi foto menyatu dengan panggung */}
+            <div
+              aria-hidden
+              className="absolute inset-x-0 bottom-0 h-24"
+              style={{ background: 'linear-gradient(to top, #f7f4ef, transparent)' }}
+            />
           </div>
         ) : (
-          <div className="h-40 w-full bg-[var(--surface-sunken)]" />
+          <div className="h-40 w-full" />
         )}
 
-        <div className="space-y-5 p-4">
+        <div className={cn('space-y-5 px-4 pb-6', menu.image_url ? '-mt-6 relative' : 'pt-4')}>
           <div>
             {menu.categories?.name && (
-              <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">
+              <p className="text-[11px] font-semibold tracking-wide text-ink-faint">
                 {menu.categories.name}
               </p>
             )}
-            <h2 className="type-title mt-0.5 text-[21px] leading-snug text-ink">{menu.name}</h2>
+            <h2 className="type-title mt-0.5 text-[22px] leading-snug text-ink">{menu.name}</h2>
             {menu.description && (
               <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">{menu.description}</p>
             )}
@@ -199,7 +205,7 @@ export function DetailSheet({
                 <p className="text-[14px] font-semibold text-ink">
                   {group.name}
                   {group.is_required && (
-                    <span className="ml-1.5 rounded-[var(--radius-sm)] bg-[var(--brand-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--brand-700)]">
+                    <span className="ml-1.5 rounded-md bg-[var(--brand-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--brand-700)]">
                       Wajib
                     </span>
                   )}
@@ -211,10 +217,10 @@ export function DetailSheet({
                       <label
                         key={opt.id}
                         className={cn(
-                          'flex min-h-[52px] cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-sm)] border-2 px-3 py-2.5 transition-colors',
+                          'flex min-h-[52px] cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 transition-[background-color,border-color,box-shadow] duration-150',
                           checked
-                            ? 'border-[var(--brand-700)] bg-[var(--brand-100)]'
-                            : 'border-[var(--line)]',
+                            ? 'border-[var(--brand-300)] bg-[var(--brand-100)]/90 shadow-[inset_0_1px_0_rgb(255_255_255/0.6)]'
+                            : 'glass-card',
                           hasError && !checked && 'border-[var(--danger)]'
                         )}
                       >
@@ -252,36 +258,36 @@ export function DetailSheet({
               maxLength={200}
               rows={2}
               placeholder="Contoh: tanpa es, pedas"
-              className="mt-1.5 text-[15px]"
+              className="mt-1.5 rounded-2xl border-white/70 bg-white/60 text-[15px] shadow-[0_6px_18px_rgba(58,29,13,0.06)] focus-visible:border-[var(--brand-300)]"
             />
           </section>
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-[var(--line)] bg-[var(--surface)] p-4">
+      <div className="glass-bar shrink-0 border-t p-4">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--line)]">
+          <div className="glass flex items-center gap-1 rounded-full">
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               disabled={qty <= 1}
               aria-label="Kurangi jumlah"
-              className="flex h-11 w-11 items-center justify-center text-ink disabled:opacity-40"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-ink transition-transform active:scale-90 disabled:opacity-40"
             >
-              <Minus className="h-4 w-4" strokeWidth={1.75} />
+              <Minus className="h-4 w-4" strokeWidth={2} />
             </button>
-            <span className="type-money w-8 text-center text-[16px] font-semibold text-ink">{qty}</span>
+            <span className="type-money w-7 text-center text-[16px] font-semibold text-ink">{qty}</span>
             <button
               type="button"
               onClick={() => setQty((q) => Math.min(99, q + 1))}
               aria-label="Tambah jumlah"
-              className="flex h-11 w-11 items-center justify-center text-ink"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-ink transition-transform active:scale-90"
             >
-              <Plus className="h-4 w-4" strokeWidth={1.75} />
+              <Plus className="h-4 w-4" strokeWidth={2} />
             </button>
           </div>
           <Button
-            className="h-12 min-w-0 flex-1 text-[15px] font-semibold"
+            className="h-12 min-w-0 flex-1 rounded-full text-[15px] font-semibold"
             onClick={handleSubmit}
             disabled={disabled}
           >

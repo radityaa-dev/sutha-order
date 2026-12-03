@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic'
  */
 export default function MyOrdersPage() {
   return (
-    <div className="mx-auto min-h-screen max-w-[480px] bg-background px-4 pb-24 pt-5">
-      <header className="border-b border-[var(--line)] pb-4">
+    <div className="stage mx-auto min-h-screen w-full max-w-[480px] px-4 pb-24 pt-5">
+      <header className="pb-4">
         <h1 className="type-title text-[19px] text-ink">Pesanan Saya</h1>
         <p className="text-[13px] text-ink-muted">Pesanan dari perangkat ini dan status terbarunya.</p>
       </header>

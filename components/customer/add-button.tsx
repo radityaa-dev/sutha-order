@@ -28,7 +28,7 @@ export function AddButton({
   if (!menu.is_available) {
     return (
       <span
-        className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-3 py-2 text-[13px] font-semibold text-ink-muted"
+        className="shrink-0 rounded-full bg-white/60 px-3.5 py-2 text-[13px] font-semibold text-ink-muted"
         data-testid="menu-unavailable"
       >
         Habis
@@ -39,13 +39,13 @@ export function AddButton({
   return (
     <>
       <Button
-        className="min-w-[104px] px-4 text-[14px] font-semibold"
+        className="min-w-[104px] rounded-full px-4 text-[14px] font-semibold"
         disabled={disabled}
         title={disabled ? disabledHint : undefined}
         data-testid="add-button"
         onClick={() => setDetail({ menu })}
       >
-        <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.75} aria-hidden />
+        <Plus className="mr-1 h-4 w-4" strokeWidth={2.25} aria-hidden />
         Tambah
       </Button>
 

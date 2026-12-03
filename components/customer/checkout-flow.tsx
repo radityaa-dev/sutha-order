@@ -326,8 +326,8 @@ export function CheckoutFlow({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-background" role="dialog" aria-modal="true">
-      <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--line)] bg-background/95 px-2 py-2 backdrop-blur">
+    <div className="stage fixed inset-0 z-40 flex flex-col" role="dialog" aria-modal="true">
+      <header className="glass-bar sticky top-0 z-10 flex items-center gap-2 border-b px-2 py-2">
         <button
           type="button"
           onClick={() => {
@@ -336,7 +336,7 @@ export function CheckoutFlow({
             else setStep('checkout')
           }}
           aria-label="Kembali"
-          className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] text-ink"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/60 active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
         </button>
@@ -383,7 +383,7 @@ export function CheckoutFlow({
                 maxLength={100}
                 autoComplete="name"
                 placeholder="Nama Anda"
-                className="mt-1.5 h-11 text-[15px]"
+                className="mt-1.5 h-11 rounded-2xl border-white/70 bg-white/60 text-[15px] shadow-[0_6px_18px_rgba(58,29,13,0.06)] focus-visible:border-[var(--brand-300)]"
               />
             </div>
 
@@ -401,7 +401,7 @@ export function CheckoutFlow({
                     autoComplete="tel"
                     maxLength={20}
                     placeholder="081234567890"
-                    className="mt-1.5 h-11 text-[15px]"
+                    className="mt-1.5 h-11 rounded-2xl border-white/70 bg-white/60 text-[15px] shadow-[0_6px_18px_rgba(58,29,13,0.06)] focus-visible:border-[var(--brand-300)]"
                   />
                   <p className="mt-1 text-[12px] text-ink-muted">Dipakai kasir bila pesanan perlu dikonfirmasi.</p>
                 </div>
@@ -409,7 +409,7 @@ export function CheckoutFlow({
                 <section>
                   <p className="text-[14px] font-semibold text-ink">Waktu pengambilan</p>
                   <div className="mt-2 space-y-2">
-                    <label className="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border-2 border-[var(--line)] px-3 py-2.5 has-[:checked]:border-[var(--brand-700)] has-[:checked]:bg-[var(--brand-100)]">
+                    <label className="glass-card flex min-h-[52px] cursor-pointer items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors has-[:checked]:border-[var(--brand-300)] has-[:checked]:bg-[var(--brand-100)]/90">
                       <input
                         type="radio"
                         name="pickup"
@@ -422,7 +422,7 @@ export function CheckoutFlow({
                         <span className="block text-[13px] text-ink-muted">Estimasi siap ±{asapEstimate} menit</span>
                       </span>
                     </label>
-                    <label className="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border-2 border-[var(--line)] px-3 py-2.5 has-[:checked]:border-[var(--brand-700)] has-[:checked]:bg-[var(--brand-100)]">
+                    <label className="glass-card flex min-h-[52px] cursor-pointer items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors has-[:checked]:border-[var(--brand-300)] has-[:checked]:bg-[var(--brand-100)]/90">
                       <input
                         type="radio"
                         name="pickup"
@@ -442,7 +442,7 @@ export function CheckoutFlow({
                       aria-label="Jadwal ambil"
                       value={scheduledFor}
                       onChange={(e) => setScheduledFor(e.target.value)}
-                      className="mt-2 h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] px-3 text-[15px] text-ink"
+                      className="mt-2 h-11 w-full rounded-2xl border border-white/70 bg-white/60 px-3 text-[15px] text-ink shadow-[0_6px_18px_rgba(58,29,13,0.06)]"
                     >
                       <option value="">Pilih waktu</option>
                       {slotGroups.map((group) => (
@@ -466,8 +466,8 @@ export function CheckoutFlow({
                       <label
                         key={opt.value}
                         className={cn(
-                          'flex min-h-[56px] cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border-2 px-3 py-2.5',
-                          checked ? 'border-[var(--brand-700)] bg-[var(--brand-100)]' : 'border-[var(--line)]'
+                          'glass-card flex min-h-[56px] cursor-pointer items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors',
+                          checked && 'border-[var(--brand-300)] bg-[var(--brand-100)]/90'
                         )}
                       >
                         <input
@@ -499,7 +499,7 @@ export function CheckoutFlow({
                 maxLength={300}
                 rows={2}
                 placeholder="Contoh: satu pesanan tanpa sambal"
-                className="mt-1.5 text-[15px]"
+                className="mt-1.5 rounded-2xl border-white/70 bg-white/60 text-[15px] shadow-[0_6px_18px_rgba(58,29,13,0.06)] focus-visible:border-[var(--brand-300)]"
               />
             </div>
 
@@ -516,8 +516,8 @@ export function CheckoutFlow({
                   <label
                     key={opt.value}
                     className={cn(
-                      'flex min-h-[64px] cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border-2 px-3 py-3',
-                      checked ? 'border-[var(--brand-700)] bg-[var(--brand-100)]' : 'border-[var(--line)]'
+                      'glass-card flex min-h-[64px] cursor-pointer items-start gap-3 rounded-2xl px-3 py-3 transition-colors',
+                      checked && 'border-[var(--brand-300)] bg-[var(--brand-100)]/90'
                     )}
                   >
                     <input
@@ -536,7 +536,7 @@ export function CheckoutFlow({
               })}
             </div>
 
-            <div className="rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+            <div className="glass-card rounded-2xl px-4 py-3">
               <p className="text-[13px] text-ink-muted">Pesanan</p>
               <p className="text-[14px] text-ink">
                 {count} item · {isRemote ? 'Ambil di counter' : servedBy?.label} · atas nama {name.trim()}
@@ -572,27 +572,27 @@ export function CheckoutFlow({
         )}
       </div>
 
-      <footer className="shrink-0 border-t border-[var(--line)] bg-[var(--surface)] p-4">
+      <footer className="glass-bar shrink-0 border-t p-4">
         {step === 'cart' && (
           <Button
-            className="h-12 w-full text-[15px] font-semibold"
+            className="h-12 w-full rounded-full text-[15px] font-semibold"
             onClick={() => go('checkout')}
             disabled={items.length === 0}
             data-testid="lanjut-checkout"
           >
             Lanjut Checkout
-            <ChevronRight className="ml-1 h-4 w-4" strokeWidth={2} />
+            <ChevronRight className="ml-1 h-4 w-4" strokeWidth={2.25} />
           </Button>
         )}
         {step === 'checkout' && (
-          <Button className="h-12 w-full text-[15px] font-semibold" onClick={() => go('payment')}>
+          <Button className="h-12 w-full rounded-full text-[15px] font-semibold" onClick={() => go('payment')}>
             Pilih Pembayaran
-            <ChevronRight className="ml-1 h-4 w-4" strokeWidth={2} />
+            <ChevronRight className="ml-1 h-4 w-4" strokeWidth={2.25} />
           </Button>
         )}
         {step === 'payment' && (
           <Button
-            className="h-12 w-full text-[15px] font-semibold"
+            className="h-12 w-full rounded-full text-[15px] font-semibold"
             onClick={placeOrder}
             disabled={submitting}
           >
@@ -638,7 +638,7 @@ function Summary({
   subtotal, tax, taxRate, total,
 }: { subtotal: number; tax: number; taxRate: number; total: number }) {
   return (
-    <dl className="space-y-1.5 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4 text-[14px]">
+    <dl className="glass-card space-y-1.5 rounded-2xl p-4 text-[14px]">
       <div className="flex justify-between">
         <dt className="text-ink-muted">Subtotal</dt>
         <dd className="type-money text-ink">{formatRupiah(subtotal)}</dd>
@@ -687,7 +687,7 @@ function CartStep({
   return (
     <div className="space-y-3">
       {items.map((item) => (
-        <div key={item.lineId} className="rounded-[var(--radius-lg)] border border-[var(--line)] p-3">
+        <div key={item.lineId} className="glass-card rounded-2xl p-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold text-ink">{item.name}</p>
@@ -704,7 +704,7 @@ function CartStep({
               type="button"
               onClick={() => removeItem(item.lineId)}
               aria-label={`Hapus ${item.name}`}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--danger)]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)]"
             >
               <Trash2 className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -729,18 +729,18 @@ function CartStep({
                 type="button"
                 onClick={() => updateQty(item.lineId, -1)}
                 aria-label={`Kurangi ${item.name}`}
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--line)] text-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-white/60 text-ink transition-transform active:scale-90"
               >
-                <Minus className="h-4 w-4" strokeWidth={1.75} />
+                <Minus className="h-4 w-4" strokeWidth={2} />
               </button>
               <span className="type-money w-8 text-center text-[16px] font-semibold text-ink">{item.qty}</span>
               <button
                 type="button"
                 onClick={() => updateQty(item.lineId, 1)}
                 aria-label={`Tambah ${item.name}`}
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--line)] text-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-white/60 text-ink transition-transform active:scale-90"
               >
-                <Plus className="h-4 w-4" strokeWidth={1.75} />
+                <Plus className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
           </div>

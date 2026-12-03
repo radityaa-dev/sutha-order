@@ -34,10 +34,10 @@ export function ActiveOrderBanner({ order }: { order: ActiveOrder }) {
       href={`/order/${order.token}`}
       prefetch={false}
       className={
-        'flex min-h-[52px] items-center gap-3 rounded-[var(--radius-sm)] border px-3 py-2 transition-colors ' +
+        'glass-card flex min-h-[52px] items-center gap-3 rounded-2xl px-3 py-2 transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.99] ' +
         (isReady
-          ? 'border-[var(--success)]/40 bg-[var(--success-soft)]'
-          : 'border-[var(--line)] bg-[var(--surface)]')
+          ? 'border-[var(--success)]/35 bg-[var(--success-soft)]/90'
+          : '')
       }
     >
       <span
