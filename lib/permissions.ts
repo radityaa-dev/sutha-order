@@ -9,33 +9,33 @@ export const ROLES: Role[] = ROLE_LIST
 
 /**
  * Satu sumber kebenaran hak akses.
- * Matriks: admin / kasir / dapur / stakeholder.
+ * Matriks: admin / kasir / dapur.
  * 'full' = boleh mengubah, 'view' = hanya melihat, 'none' = ditolak.
  */
 export const PERMISSIONS = {
   // Kasir POS, terima pembayaran, struk, open bill, pindah meja,
   // ajukan diskon/void, buka-tutup shift sendiri, serahkan pesanan.
-  pos: { admin: 'none', kasir: 'full', dapur: 'none', stakeholder: 'none' },
+  pos: { admin: 'none', kasir: 'full', dapur: 'none' },
   // Setujui diskon/void (PIN), refund, order bermasalah.
-  approval: { admin: 'full', kasir: 'none', dapur: 'none', stakeholder: 'none' },
+  approval: { admin: 'full', kasir: 'none', dapur: 'none' },
   // Riwayat shift semua kasir dan selisih kas.
-  shiftHistory: { admin: 'full', kasir: 'none', dapur: 'none', stakeholder: 'none' },
+  shiftHistory: { admin: 'full', kasir: 'none', dapur: 'none' },
   // Layar dapur/bar dan ubah status Diproses -> Siap.
-  kitchen: { admin: 'view', kasir: 'view', dapur: 'full', stakeholder: 'none' },
+  kitchen: { admin: 'view', kasir: 'view', dapur: 'full' },
   // Daftar order masuk.
-  orders: { admin: 'view', kasir: 'full', dapur: 'view', stakeholder: 'none' },
+  orders: { admin: 'view', kasir: 'full', dapur: 'view' },
   // Meja: daftar, status, QR, pindah tagihan.
-  floorPlan: { admin: 'full', kasir: 'view', dapur: 'none', stakeholder: 'none' },
+  floorPlan: { admin: 'full', kasir: 'view', dapur: 'none' },
   // Menu, kategori, add-on, bundle, QR meja, pengaturan, pengguna dan PIN.
-  catalog: { admin: 'full', kasir: 'none', dapur: 'none', stakeholder: 'none' },
+  catalog: { admin: 'full', kasir: 'none', dapur: 'none' },
   // Toggle ketersediaan menu (pengecualian: kasir & dapur boleh).
-  menuAvailability: { admin: 'full', kasir: 'full', dapur: 'full', stakeholder: 'none' },
+  menuAvailability: { admin: 'full', kasir: 'full', dapur: 'full' },
   // Riwayat penjualan. Kasir hanya transaksi buatannya — disaring di server.
-  salesHistory: { admin: 'full', kasir: 'view', dapur: 'none', stakeholder: 'view' },
+  salesHistory: { admin: 'full', kasir: 'view', dapur: 'none' },
   // Peringkat menu per kategori.
-  topMenu: { admin: 'view', kasir: 'none', dapur: 'none', stakeholder: 'view' },
+  topMenu: { admin: 'view', kasir: 'none', dapur: 'none' },
   // Log aktivitas dan log void.
-  auditLog: { admin: 'full', kasir: 'none', dapur: 'none', stakeholder: 'none' },
+  auditLog: { admin: 'full', kasir: 'none', dapur: 'none' },
 } as const satisfies Record<string, Record<Role, AccessLevel>>
 
 export type Feature = keyof typeof PERMISSIONS
@@ -59,8 +59,6 @@ export function roleHome(role: Role): string {
       return '/dashboard/pos'
     case 'dapur':
       return '/dashboard/kitchen'
-    case 'stakeholder':
-      return '/dashboard/history'
     default:
       return '/dashboard/overview'
   }

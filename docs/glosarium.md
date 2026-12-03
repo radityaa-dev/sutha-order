@@ -61,8 +61,8 @@ label langsung di komponen.
 | Layar | URL | Peran |
 |---|---|---|
 | Beranda admin | `/dashboard/overview` | admin |
-| Riwayat Penjualan | `/dashboard/history` | admin penuh, kasir (transaksi sendiri), stakeholder (baca) |
-| Menu Terlaris | `/dashboard/top-menu` | admin, stakeholder |
+| Riwayat Penjualan | `/dashboard/history` | admin penuh, kasir (transaksi sendiri) |
+| Menu Terlaris | `/dashboard/top-menu` | admin |
 | Kasir POS | `/dashboard/pos` | kasir |
 | Order masuk | `/admin/orders` | admin, kasir, dapur |
 | Layar dapur | `/dashboard/kitchen` | dapur (ubah), admin & kasir (lihat) |

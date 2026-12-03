@@ -2,9 +2,10 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { SESSION_MAX_AGE } from './lib/auth-config'
 import { roleHome, can, type Feature } from './lib/permissions'
+import { isRole } from './lib/roles'
 
 // Role types
-type Role = 'admin' | 'kasir' | 'dapur' | 'stakeholder'
+type Role = 'admin' | 'kasir' | 'dapur'
 
 // Define route access rules.
 // Rute yang punya padanan fitur di lib/permissions.ts diturunkan dari PERMISSIONS
@@ -16,7 +17,7 @@ const ROUTE_ACCESS: Record<string, (Role | '*')[]> = {
     '/admin/modifiers': rolesFor('catalog', 'full'),
     '/admin/orders': rolesFor('orders', 'view'),
     '/admin/tables': ['admin'],                    // halaman lama, kini hanya redirect
-    '/dashboard': ['admin', 'kasir', 'dapur', 'stakeholder'],
+    '/dashboard': ['admin', 'kasir', 'dapur'],
     '/dashboard/overview': ['admin'],
     '/dashboard/pos': rolesFor('pos', 'full'),
     '/dashboard/shifts/history': rolesFor('shiftHistory', 'view'),
@@ -38,7 +39,7 @@ const ROUTE_ACCESS: Record<string, (Role | '*')[]> = {
 
 /** Peran yang boleh membuka sebuah fitur pada level tertentu. */
 function rolesFor(feature: Feature, level: 'view' | 'full'): Role[] {
-    return (['admin', 'kasir', 'dapur', 'stakeholder'] as Role[]).filter((r) => can(r, feature, level))
+    return (['admin', 'kasir', 'dapur'] as Role[]).filter((r) => can(r, feature, level))
 }
 
 function isRouteProtected(pathname: string): boolean {
@@ -78,6 +79,11 @@ function stripIdentityHeaders(headers: Headers) {
  * Teruskan identitas terverifikasi ke Server Component lewat header,
  * supaya layout/action tidak mengulang auth.getUser() + query profil.
  */
+/** Akun dengan role yang sudah dihapus tidak boleh tetap login. */
+async function signOutStaleRole(supabase: ReturnType<typeof createServerClient>) {
+    try { await supabase.auth.signOut() } catch { /* cookie akan kedaluwarsa sendiri */ }
+}
+
 function withIdentityHeaders(
     request: NextRequest,
     supabaseResponse: NextResponse,
@@ -171,7 +177,9 @@ export async function middleware(request: NextRequest) {
 
     // Klaim dari JWT (diisi hook 019). Bila hook belum aktif, nilainya kosong
     // dan kita jatuh ke query database seperti sebelumnya.
-    const claimRole = (claims?.user_role as Role | undefined) ?? null
+    // Role lama yang sudah dihapus (mis. stakeholder) diperlakukan seperti klaim kosong,
+    // lalu dicek ulang di bawah; akun seperti itu diarahkan keluar, bukan loop.
+    const claimRole = isRole(claims?.user_role) ? (claims!.user_role as Role) : null
     const claimActive = claims?.user_active
     const claimName = (claims?.full_name as string | undefined) ?? ''
 
@@ -184,7 +192,11 @@ export async function middleware(request: NextRequest) {
                 .select('role')
                 .eq('id', user.id)
                 .maybeSingle()
-            role = ((p?.role as Role) ?? 'admin')
+            if (!isRole(p?.role)) {
+                await signOutStaleRole(supabase as any)
+                return redirectWithCookies(request, supabaseResponse, '/login?error=role_removed')
+            }
+            role = p.role as Role
         }
         return redirectWithCookies(request, supabaseResponse, roleHomePath(role))
     }
@@ -227,6 +239,11 @@ export async function middleware(request: NextRequest) {
 
             if (!profile.is_active) {
                 return redirectWithCookies(request, supabaseResponse, '/login?error=inactive')
+            }
+
+            if (!isRole(profile.role)) {
+                await signOutStaleRole(supabase as any)
+                return redirectWithCookies(request, supabaseResponse, '/login?error=role_removed')
             }
 
             const role = profile.role as Role

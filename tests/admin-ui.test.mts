@@ -8,7 +8,7 @@ function read(rel: string): string {
   return readFileSync(new URL(rel, ROOT), 'utf8')
 }
 
-// Halaman admin/stakeholder. Butuh login, jadi diaudit dari sumbernya.
+// Halaman admin. Butuh login, jadi diaudit dari sumbernya.
 const ADMIN_FILES = [
   'app/dashboard/overview/page.tsx',
   'app/dashboard/overview/needs-attention.tsx',

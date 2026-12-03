@@ -114,7 +114,7 @@ export interface ShiftHistoryRow {
   status: string
 }
 
-/** Riwayat shift semua kasir (admin=P, stakeholder=L). */
+/** Riwayat shift semua kasir (admin). */
 export async function getShiftHistory(): Promise<ShiftHistoryRow[]> {
   await requireFeature('shiftHistory', 'view')
 

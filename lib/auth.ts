@@ -3,7 +3,7 @@ import { createClient } from '../lib/supabase/server'
 import { adminClient } from '../lib/supabase/admin'
 import { can, roleHome, type Feature } from './permissions'
 
-export type Role = 'admin' | 'kasir' | 'dapur' | 'stakeholder'
+export type Role = 'admin' | 'kasir' | 'dapur'
 
 export interface SessionUser {
   id: string
@@ -13,7 +13,7 @@ export interface SessionUser {
   is_active: boolean
 }
 
-const VALID_ROLES: Role[] = ['admin', 'kasir', 'dapur', 'stakeholder']
+const VALID_ROLES: Role[] = ['admin', 'kasir', 'dapur']
 
 /**
  * Identitas dari middleware (sudah terverifikasi di sana).

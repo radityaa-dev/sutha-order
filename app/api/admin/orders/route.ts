@@ -50,7 +50,7 @@ function project(row: any, isAdmin: boolean, isKasir: boolean) {
 
 export async function GET(req: NextRequest) {
   return withAuthErrors(async () => {
-    // Daftar order: kasir=full, admin/dapur/stakeholder=view.
+    // Daftar order: kasir=full, admin/dapur=view.
     const user = await requireFeature('orders', 'view')
     const { searchParams } = new URL(req.url)
     const status = searchParams.get('status')

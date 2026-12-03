@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { homePathForRole, type Role } from '@/lib/auth'
 
-const VALID_ROLES: Role[] = ['admin', 'kasir', 'dapur', 'stakeholder']
+const VALID_ROLES: Role[] = ['admin', 'kasir', 'dapur']
 
 export interface LoginState {
   error?: string

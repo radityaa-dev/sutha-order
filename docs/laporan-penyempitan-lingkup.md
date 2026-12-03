@@ -14,7 +14,7 @@ Cakupan: Fase 2 sesuai `docs/rencana-penyempitan-lingkup.md`, dengan pilihan
 | R4 | Hapus pengeluaran | `app/dashboard/(dashboard)/expenses/*`, `components/admin/expense-form.tsx` | Dihapus — `/dashboard/expenses` 404 |
 | R5 | Hapus reservasi | `app/dashboard/(dashboard)/reservations/*`, aksi di `tables/actions.ts` | Dihapus — `/dashboard/reservations` 404 |
 | R6 | Matriks izin | `lib/permissions.ts` | `reservations`, `finance` dihapus; `salesHistory`, `topMenu`, `auditLog` ditambah |
-| R7 | Beranda per peran | `lib/permissions.ts` | stakeholder → `/dashboard/history`; stakeholder hanya grup Penjualan |
+| R7 | Beranda per peran | `lib/permissions.ts` | stakeholder → `/dashboard/history`; peran stakeholder dihapus di commit terpisah |
 | R8 | Sidebar | `lib/permissions.ts`, `components/admin/sidebar.tsx` | Grup **Penjualan**; "Meja" (bukan denah); entri mati hilang |
 | R9 | Middleware | `middleware.ts` | 3 rute mati dihapus; `/dashboard/history`, `/dashboard/top-menu` ditambah |
 | R10 | Topbar | `components/admin/topbar.tsx` | Judul mengikuti rute baru |
@@ -48,7 +48,7 @@ Cakupan: Fase 2 sesuai `docs/rencana-penyempitan-lingkup.md`, dengan pilihan
 | Migrasi `025`/`026` dijalankan | Harus manual di SQL editor Supabase, sesuai instruksi |
 | Hapus `recharts` dari `node_modules` | `package.json` sudah bersih; `node_modules` menyesuaikan saat install berikutnya |
 | Komponen `components/ui/*` yang tak terpakai | Di luar lingkup; audit terpisah |
-| Penggantian peran stakeholder dihapus total | Menunggu keputusan Anda berikutnya |
+| Peran stakeholder dihapus total | **Selesai** — lihat `027_remove_stakeholder_role.sql` |
 | Validasi 10.000 order pada database uji | Butuh database; tes saat ini mengunci aturan di level query/migrasi |
 
 ## 4. Uji manual per peran

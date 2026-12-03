@@ -18,12 +18,12 @@ const createSchema = z.object({
   full_name: z.string().min(1, 'Nama wajib'),
   email: z.string().email('Email tidak valid'),
   password: z.string().min(6, 'Password minimal 6 karakter'),
-  role: z.enum(['admin', 'kasir', 'dapur', 'stakeholder']),
+  role: z.enum(['admin', 'kasir', 'dapur']),
 })
 
 const editSchema = z.object({
   full_name: z.string().min(1, 'Nama wajib'),
-  role: z.enum(['admin', 'kasir', 'dapur', 'stakeholder']),
+  role: z.enum(['admin', 'kasir', 'dapur']),
 })
 
 const pinSchema = z.object({
@@ -101,7 +101,6 @@ export function CreateUserForm() {
                     <option value="kasir">Kasir</option>
                     <option value="dapur">Dapur</option>
                     <option value="admin">Admin</option>
-                    <option value="stakeholder">Stakeholder</option>
                   </select>
                 </FormControl>
                 <FormMessage />
@@ -181,7 +180,6 @@ export function EditUserForm({ initialData, open, onOpenChange, onSuccess }: { i
                     <option value="kasir">Kasir</option>
                     <option value="dapur">Dapur</option>
                     <option value="admin">Admin</option>
-                    <option value="stakeholder">Stakeholder</option>
                   </select>
                 </FormControl>
                 <FormMessage />

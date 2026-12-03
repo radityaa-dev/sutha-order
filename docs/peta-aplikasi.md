@@ -11,35 +11,35 @@ Skema database-nya dipertahankan dan ditandai DEPRECATED di migration `025`.
 
 `✅` = boleh penuh (mengubah), `👁` = hanya melihat, `—` = tidak boleh.
 
-| Route | admin | kasir | dapur | stakeholder | Tujuan |
-|---|---|---|---|---|---|
-| `/` | ✅ | ✅ | ✅ | ✅ | Redirect ke beranda sesuai peran |
-| `/login` | publik | publik | publik | publik | Login staf |
-| `/dashboard/overview` | ✅ | — | — | — | Beranda admin: perlu tindakan, Top 5, pintasan |
-| `/dashboard/history` | ✅ | 👁 | — | 👁 | Riwayat Penjualan (kasir: transaksi buatannya) |
-| `/dashboard/top-menu` | 👁 | — | — | 👁 | Menu Terlaris per kategori |
-| `/dashboard/pos` | — | ✅ | — | — | Kasir POS |
-| `/dashboard/shifts` | — | ✅ | — | — | Shift kasir sendiri |
-| `/dashboard/monitor` | 👁 | — | — | — | Monitor kasir aktif |
-| `/dashboard/shifts/history` | 👁 | — | — | — | Riwayat shift |
-| `/admin/orders` | 👁 | ✅ | 👁 | — | Daftar order masuk |
-| `/dashboard/kitchen` | 👁 | 👁 | ✅ | — | Layar dapur |
-| `/dashboard/tables` | ✅ | 👁 | — | — | Meja & tagihan |
-| `/admin/menus` | ✅ | — | — | — | Menu |
-| `/admin/categories` | ✅ | — | — | — | Kategori |
-| `/admin/modifiers` | ✅ | — | — | — | Add-on |
-| `/dashboard/bundles` | ✅ | — | — | — | Paket bundle |
-| `/dashboard/users` | ✅ | — | — | — | Staf + PIN |
-| `/dashboard/settings` | ✅ | — | — | — | Pengaturan pesan online |
-| `/dashboard/logs` | ✅ | — | — | — | Log aktivitas & void |
-| `/m/[token]` | publik | | | | Menu QR meja (**URL tetap**) |
-| `/order/[token]` | publik | | | | Status pesanan (**URL tetap**) |
-| `/queue` | publik | | | | Layar antrean (**URL tetap**) |
-| `/pesan` | publik | | | | Pesan online (**URL tetap**) |
+| Route | admin | kasir | dapur | Tujuan |
+|---|---|---|---|---|
+| `/` | ✅ | ✅ | ✅ | Redirect ke beranda sesuai peran |
+| `/login` | publik | publik | publik | Login staf |
+| `/dashboard/overview` | ✅ | — | — | Beranda admin: perlu tindakan, Top 5, pintasan |
+| `/dashboard/history` | ✅ | 👁 | — | Riwayat Penjualan (kasir: transaksi buatannya) |
+| `/dashboard/top-menu` | 👁 | — | — | Menu Terlaris per kategori |
+| `/dashboard/pos` | — | ✅ | — | Kasir POS |
+| `/dashboard/shifts` | — | ✅ | — | Shift kasir sendiri |
+| `/dashboard/monitor` | 👁 | — | — | Monitor kasir aktif |
+| `/dashboard/shifts/history` | 👁 | — | — | Riwayat shift |
+| `/admin/orders` | 👁 | ✅ | 👁 | Daftar order masuk |
+| `/dashboard/kitchen` | 👁 | 👁 | ✅ | Layar dapur |
+| `/dashboard/tables` | ✅ | 👁 | — | Meja & tagihan |
+| `/admin/menus` | ✅ | — | — | Menu |
+| `/admin/categories` | ✅ | — | — | Kategori |
+| `/admin/modifiers` | ✅ | — | — | Add-on |
+| `/dashboard/bundles` | ✅ | — | — | Paket bundle |
+| `/dashboard/users` | ✅ | — | — | Staf + PIN |
+| `/dashboard/settings` | ✅ | — | — | Pengaturan pesan online |
+| `/dashboard/logs` | ✅ | — | — | Log aktivitas & void |
+| `/m/[token]` | publik | | | Menu QR meja (**URL tetap**) |
+| `/order/[token]` | publik | | | Status pesanan (**URL tetap**) |
+| `/queue` | publik | | | Layar antrean (**URL tetap**) |
+| `/pesan` | publik | | | Pesan online (**URL tetap**) |
 
 Sumber kebenaran peran: `lib/permissions.ts` (`PERMISSIONS`). Middleware menurunkan
 aturan aksesnya dari sana, jadi tabel ini dan sidebar tidak bisa menyimpang.
-Stakeholder hanya melihat grup **Penjualan** (Riwayat dan Menu Terlaris).
+Peran **stakeholder sudah dihapus** (migration 027); akun lamanya dinonaktifkan.
 
 ## Tugas dan tempatnya
 
@@ -57,7 +57,7 @@ Stakeholder hanya melihat grup **Penjualan** (Riwayat dan Menu Terlaris).
 | Atur ketersediaan menu | `/admin/menus` | Admin |
 | Buka/tutup shift | `/dashboard/shifts` | Kasir |
 | Cari transaksi, cetak ulang struk | `/dashboard/history` | Admin penuh; kasir transaksi sendiri |
-| Lihat menu terlaris | `/dashboard/top-menu` | Admin & stakeholder |
+| Lihat menu terlaris | `/dashboard/top-menu` | Admin |
 | Log aktivitas & void | `/dashboard/logs` | Admin |
 | Pengaturan pesan online | `/dashboard/settings` | Admin |
 

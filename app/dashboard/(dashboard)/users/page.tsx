@@ -11,8 +11,7 @@ import { toast } from 'sonner'
 const roleLabel: Record<string, string> = {
   admin: 'Admin',
   kasir: 'Kasir',
-  dapur: 'Dapur',
-  stakeholder: 'Stakeholder',
+  dapur: 'Dapur',
 }
 
 export default function UsersPage() {

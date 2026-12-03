@@ -7,7 +7,7 @@
 import { can, PERMISSIONS, type Feature } from '../lib/permissions'
 import type { Role } from '../lib/auth'
 
-const ROLES: Role[] = ['admin', 'kasir', 'dapur', 'stakeholder']
+const ROLES: Role[] = ['admin', 'kasir', 'dapur']
 
 // Ekspektasi dari matriks PRD: fitur -> role -> level minimum
 const EXPECTED: { feature: Feature; allowed: Partial<Record<Role, 'view' | 'full'>> }[] = [
@@ -19,8 +19,8 @@ const EXPECTED: { feature: Feature; allowed: Partial<Record<Role, 'view' | 'full
   { feature: 'floorPlan', allowed: { admin: 'full', kasir: 'view' } },
   { feature: 'catalog', allowed: { admin: 'full' } },
   { feature: 'menuAvailability', allowed: { admin: 'full', kasir: 'full', dapur: 'full' } },
-  { feature: 'salesHistory', allowed: { admin: 'full', kasir: 'view', stakeholder: 'view' } },
-  { feature: 'topMenu', allowed: { admin: 'view', stakeholder: 'view' } },
+  { feature: 'salesHistory', allowed: { admin: 'full', kasir: 'view' } },
+  { feature: 'topMenu', allowed: { admin: 'view' } },
   { feature: 'auditLog', allowed: { admin: 'full' } },
 ]
 

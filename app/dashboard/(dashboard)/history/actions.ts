@@ -114,9 +114,7 @@ export async function getSalesHistory(
       channel: row.channel ?? null,
       table_name: row.tables?.name ?? null,
       // Nomor WA pelanggan hanya untuk admin; selain itu disamarkan.
-      customer_name: isAdmin || user.role === 'stakeholder'
-        ? row.customer_name
-        : maskPhone(row.customer_name ?? ''),
+      customer_name: isAdmin ? row.customer_name : maskPhone(row.customer_name ?? ''),
       items_summary: summarizeItems(row.order_items),
       total: Number(row.total ?? 0),
       payment_method: paid?.method ?? null,

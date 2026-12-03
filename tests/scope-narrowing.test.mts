@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { periodRange, jakartaDateKey, jakartaStartOfDay, jakartaEndOfDay } from '../lib/time.ts'
 import { PERMISSIONS, can } from '../lib/permissions.ts'
+import { ROLES } from '../lib/roles.ts'
 
 const ROOT = new URL('..', import.meta.url)
 const read = (rel: string) => readFileSync(new URL(rel, ROOT), 'utf8')
@@ -94,31 +95,27 @@ test('rentang kustom menolak tanggal terbalik', () => {
 // ------------------------------------------------------------
 // (e) Matriks hak akses.
 // ------------------------------------------------------------
-test('riwayat: admin penuh, kasir baca, stakeholder baca, dapur tidak', () => {
+test('riwayat: admin penuh, kasir baca, dapur tidak', () => {
   assert.equal(PERMISSIONS.salesHistory.admin, 'full')
   assert.equal(PERMISSIONS.salesHistory.kasir, 'view')
-  assert.equal(PERMISSIONS.salesHistory.stakeholder, 'view')
   assert.equal(PERMISSIONS.salesHistory.dapur, 'none')
   assert.ok(!can('dapur', 'salesHistory', 'view'))
 })
 
-test('menu terlaris: hanya admin dan stakeholder', () => {
+test('menu terlaris: hanya admin', () => {
   assert.ok(can('admin', 'topMenu', 'view'))
-  assert.ok(can('stakeholder', 'topMenu', 'view'))
   assert.ok(!can('kasir', 'topMenu', 'view'))
   assert.ok(!can('dapur', 'topMenu', 'view'))
 })
 
-test('stakeholder tidak lagi melihat operasional atau log', () => {
-  for (const feature of ['orders', 'kitchen', 'shiftHistory', 'auditLog'] as const) {
-    assert.equal(PERMISSIONS[feature].stakeholder, 'none', feature)
-  }
+test('peran stakeholder sudah dihapus dari matriks dan daftar peran', () => {
+  assert.deepEqual(Object.keys(PERMISSIONS.salesHistory).sort(), ['admin', 'dapur', 'kasir'])
+  assert.ok(!(ROLES as string[]).includes('stakeholder'))
 })
 
 test('ekspor CSV butuh level full — hanya admin', () => {
   assert.ok(can('admin', 'salesHistory', 'full'))
   assert.ok(!can('kasir', 'salesHistory', 'full'))
-  assert.ok(!can('stakeholder', 'salesHistory', 'full'))
 })
 
 // ------------------------------------------------------------
