@@ -24,8 +24,6 @@
 --       DELETE FROM order_items WHERE order_id = ANY(v);
 --       DELETE FROM orders      WHERE id = ANY(v);
 --     END IF;
---     DELETE FROM expenses     WHERE is_demo;
---     DELETE FROM reservations WHERE is_demo;
 --     DELETE FROM shifts
 --       WHERE status = 'closed' AND reviewed_at IS NULL
 --         AND cash_difference = -17000
@@ -79,8 +77,7 @@ BEGIN
       DELETE FROM order_items WHERE order_id = ANY(v_old);
       DELETE FROM orders      WHERE id = ANY(v_old);
     END IF;
-    DELETE FROM expenses WHERE is_demo;
-    DELETE FROM reservations WHERE is_demo;
+
     -- shift dummy: ditutup ~6 hari lalu, belum ditinjau, selisih -17000
     DELETE FROM shifts
     WHERE status = 'closed'
@@ -139,10 +136,12 @@ BEGIN
       )
       RETURNING id INTO v_order;
 
-      INSERT INTO order_items (order_id, menu_id, menu_name, base_price, price, qty, modifiers)
+      INSERT INTO order_items (order_id, menu_id, menu_name, base_price, price, qty, modifiers, category_name)
       SELECT v_order, m.id, m.name, m.price, m.price,
-             (1 + floor(random() * 3)::int), '[]'::jsonb
+             (1 + floor(random() * 3)::int), '[]'::jsonb,
+             COALESCE(c.name, 'Tanpa kategori')
       FROM menus m
+      LEFT JOIN categories c ON c.id = m.category_id
       WHERE m.id = ANY(v_menus)
       ORDER BY random()
       LIMIT (1 + floor(random() * 3)::int);
@@ -183,9 +182,9 @@ BEGIN
     )
     RETURNING id INTO v_order;
 
-    INSERT INTO order_items (order_id, menu_id, menu_name, base_price, price, qty, modifiers)
-    SELECT v_order, m.id, m.name, m.price, m.price, 2, '[]'::jsonb
-    FROM menus m WHERE m.id = ANY(v_menus)
+    INSERT INTO order_items (order_id, menu_id, menu_name, base_price, price, qty, modifiers, category_name)
+    SELECT v_order, m.id, m.name, m.price, m.price, 2, '[]'::jsonb, COALESCE(c.name, 'Tanpa kategori')
+    FROM menus m LEFT JOIN categories c ON c.id = m.category_id WHERE m.id = ANY(v_menus)
     ORDER BY random() LIMIT 2;
 
     SELECT COALESCE(SUM(price * qty), 0) INTO v_total
@@ -205,18 +204,6 @@ BEGIN
   ORDER BY created_at
   LIMIT 1;
 
-  -- ---------- 7 pengeluaran ----------
-  FOR v_d IN 0..6 LOOP
-    INSERT INTO expenses (expense_date, category, amount, description, recorded_by, is_demo)
-    VALUES (
-      (now() - (v_d || ' day')::interval)::date,
-      CASE WHEN v_d % 2 = 0 THEN 'Bahan Baku' ELSE 'Operasional' END,
-      85000 + v_d * 12000,
-      'Dummy pengeluaran hari ke-' || v_d,
-      v_owner, true
-    );
-  END LOOP;
-
   -- ---------- 2 void log (approved) ----------
   INSERT INTO void_logs (order_id, requested_by, approved_by, reason, status)
   SELECT id, v_owner, v_owner, 'Dummy: pelanggan membatalkan pesanan', 'approved'
@@ -225,5 +212,5 @@ BEGIN
   ORDER BY created_at DESC
   LIMIT 2;
 
-  RAISE NOTICE 'Seed dummy selesai: 45 order (28 lunas), 3 open bill, 1 refund pending, 7 pengeluaran, 1 shift selisih.';
+  RAISE NOTICE 'Seed demo selesai: 45 order (28 lunas), 3 open bill, 1 refund pending, 1 shift selisih. Hapus dengan blok di kepala file.';
 END $$;
