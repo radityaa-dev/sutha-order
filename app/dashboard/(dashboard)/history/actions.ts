@@ -4,43 +4,14 @@ import { adminClient } from '@/lib/supabase/admin'
 import { requireFeature } from '@/lib/auth'
 import { maskPhone } from '@/lib/remote/phone'
 import { jakartaDateKey, jakartaStartOfDay, jakartaEndOfDay } from '@/lib/time'
+import type { HistoryFilters, HistoryResult, HistoryRow, HistoryDetail } from '@/lib/history'
 
-export const PAGE_SIZE = 50
+/**
+ * "use server" hanya boleh mengekspor fungsi async — tipe dan konstanta ada di
+ * lib/history.ts. PAGE_SIZE/EXPORT_LIMIT lokal: bukan ekspor.
+ */
+const PAGE_SIZE = 50
 const EXPORT_LIMIT = 10_000
-
-export interface HistoryFilters {
-  from?: string
-  to?: string
-  status?: string
-  method?: string
-  channel?: string
-  cashierId?: string
-  q?: string
-}
-
-export interface HistoryRow {
-  id: string
-  order_code: string
-  short_number: number
-  created_at: string
-  channel: string | null
-  table_name: string | null
-  customer_name: string | null
-  items_summary: string
-  total: number
-  payment_method: string | null
-  payment_status: string
-  order_status: string
-  cashier_name: string | null
-}
-
-export interface HistoryResult {
-  rows: HistoryRow[]
-  page: number
-  pageSize: number
-  total: number
-  summary: { count: number; total: number } | null
-}
 
 const ORDER_SELECT = `
   id, order_code, short_number, created_at, channel, customer_name,
@@ -52,13 +23,11 @@ const ORDER_SELECT = `
 
 function summarizeItems(items: { menu_name: string; qty: number }[] | null | undefined): string {
   if (!items || items.length === 0) return '—'
-  const text = items
-    .map((i) => `${i.qty}× ${i.menu_name}`)
-    .join(', ')
+  const text = items.map((i) => `${i.qty}× ${i.menu_name}`).join(', ')
   return text.length > 80 ? `${text.slice(0, 77)}…` : text
 }
 
-/** Filter rentang tanggal (YYYY-MM-DD, WIB) menjadi instan UTC. */
+/** Rentang tanggal (YYYY-MM-DD, WIB) menjadi instan UTC. */
 function rangeBounds(filters: HistoryFilters) {
   const fromKey = filters.from || '1970-01-01'
   const toKey = filters.to || jakartaDateKey(new Date())
@@ -90,7 +59,7 @@ function scopedQuery(filters: HistoryFilters, role: string, userId: string) {
   return { query, from, to }
 }
 
-/** Ambil id order yang punya pembayaran dengan metode tertentu. */
+/** Id order yang punya pembayaran lunas dengan metode tertentu. */
 async function orderIdsByMethod(method: string, from: string, to: string): Promise<string[]> {
   const { data, error } = await adminClient
     .from('payments')
@@ -103,7 +72,7 @@ async function orderIdsByMethod(method: string, from: string, to: string): Promi
   return Array.from(new Set((data ?? []).map((p: any) => p.order_id)))
 }
 
-/** Riwayat penjualan dengan filter, paginasi offset, dan ringkasan opsional. */
+/** Riwayat penjualan: filter, paginasi offset, ringkasan opsional. */
 export async function getSalesHistory(
   filters: HistoryFilters,
   page = 1,
@@ -116,21 +85,27 @@ export async function getSalesHistory(
   const { query, from, to } = scopedQuery(filters, user.role, user.id)
   let finalQuery = query.order('created_at', { ascending: false })
 
+  let methodIds: string[] | null = null
   if (filters.method) {
-    const ids = await orderIdsByMethod(filters.method, from, to)
-    if (ids.length === 0) {
-      return { rows: [], page: safePage, pageSize: PAGE_SIZE, total: 0, summary: withSummary ? { count: 0, total: 0 } : null }
+    methodIds = await orderIdsByMethod(filters.method, from, to)
+    if (methodIds.length === 0) {
+      return {
+        rows: [],
+        page: safePage,
+        pageSize: PAGE_SIZE,
+        total: 0,
+        summary: withSummary ? { count: 0, total: 0 } : null,
+      }
     }
-    finalQuery = finalQuery.in('id', ids)
+    finalQuery = finalQuery.in('id', methodIds)
   }
 
-  // Kasir melihat nomor WA? Order kasir tidak menyimpan nomor; tidak ada yang bocor.
   const { data, error, count } = await finalQuery.range(offset, offset + PAGE_SIZE - 1)
   if (error) throw error
 
+  const isAdmin = user.role === 'admin'
   const rows: HistoryRow[] = (data ?? []).map((row: any) => {
     const paid = (row.payments ?? []).find((p: any) => p.status === 'paid') ?? row.payments?.[0]
-    const isAdmin = user.role === 'admin'
     return {
       id: row.id,
       order_code: row.order_code,
@@ -138,6 +113,7 @@ export async function getSalesHistory(
       created_at: row.created_at,
       channel: row.channel ?? null,
       table_name: row.tables?.name ?? null,
+      // Nomor WA pelanggan hanya untuk admin; selain itu disamarkan.
       customer_name: isAdmin || user.role === 'stakeholder'
         ? row.customer_name
         : maskPhone(row.customer_name ?? ''),
@@ -150,60 +126,20 @@ export async function getSalesHistory(
     }
   })
 
-  // Ringkasan dihitung dari query yang sama, tanpa memuat barisnya.
   let summary: HistoryResult['summary'] = null
-  if (withSummary && count && count > 0) {
-    const totalsQuery = adminClient
-      .from('orders')
-      .select('total', { count: 'exact' })
+  if (withSummary) {
+    // Ringkasan dari query yang sama tanpa mengambil seluruh baris ke klien.
     const { query: base } = scopedQuery(filters, user.role, user.id)
-    // Ulangi filter metode bila ada agar ringkasan konsisten.
     let scoped = base
-    if (filters.method) {
-      const ids = await orderIdsByMethod(filters.method, from, to)
-      if (ids.length === 0) return { rows, page: safePage, pageSize: PAGE_SIZE, total: count, summary: { count: 0, total: 0 } }
-      scoped = scoped.in('id', ids)
-    }
-    const { data: allTotals, error: totalError } = await scoped.select('total')
+    if (methodIds) scoped = scoped.in('id', methodIds)
+    const { data: totals, error: totalError } = await scoped.select('total')
     if (!totalError) {
-      const sum = (allTotals ?? []).reduce((acc: number, o: any) => acc + Number(o.total ?? 0), 0)
-      summary = { count: count, total: sum }
+      const sum = (totals ?? []).reduce((acc: number, o: any) => acc + Number(o.total ?? 0), 0)
+      summary = { count: count ?? 0, total: sum }
     }
   }
 
   return { rows, page: safePage, pageSize: PAGE_SIZE, total: count ?? 0, summary }
-}
-
-export interface HistoryDetail {
-  order: {
-    id: string
-    order_code: string
-    short_number: number
-    created_at: string
-    channel: string | null
-    table_name: string | null
-    customer_name: string | null
-    customer_phone: string | null
-    notes: string | null
-    total: number
-    discount_amount: number
-    tax_amount: number
-    payment_status: string
-    order_status: string
-    payment_mode: string
-    created_by: string | null
-  }
-  items: {
-    id: string
-    menu_name: string
-    category_name: string | null
-    qty: number
-    price: number
-    notes: string | null
-    modifiers: { group_name: string; option_name: string; price_delta: number }[]
-  }[]
-  payments: { id: string; method: string | null; amount: number; status: string | null; shift_id: string | null; paid_at: string | null }[]
-  voids: { id: string; reason: string; status: string; created_at: string; requester: string | null; approver: string | null }[]
 }
 
 /** Detail satu order untuk panel samping, dengan batas akses yang sama. */
@@ -248,7 +184,9 @@ export async function getSalesDetail(orderId: string): Promise<HistoryDetail> {
     order: {
       ...(order as any),
       table_name: (order as any).tables?.name ?? null,
-      customer_phone: isAdmin ? (order as any).customer_phone : maskPhone((order as any).customer_phone ?? ''),
+      customer_phone: isAdmin
+        ? (order as any).customer_phone
+        : maskPhone((order as any).customer_phone ?? ''),
     },
     items: (items ?? []) as any,
     payments: (payments ?? []) as any,
@@ -263,16 +201,18 @@ export async function getSalesDetail(orderId: string): Promise<HistoryDetail> {
   }
 }
 
-/** Ekspor CSV hasil filter. Admin saja. */
+/** Ekspor CSV hasil filter. Admin saja (level full). */
 export async function exportSalesHistoryCsv(filters: HistoryFilters): Promise<string> {
   await requireFeature('salesHistory', 'full')
 
-  const { query } = scopedQuery(filters, 'admin', '')
+  const { query, from, to } = scopedQuery(filters, 'admin', '')
   let finalQuery = query.order('created_at', { ascending: false }).limit(EXPORT_LIMIT)
+
   if (filters.method) {
-    const { from, to } = rangeBounds(filters)
     const ids = await orderIdsByMethod(filters.method, from, to)
-    if (ids.length === 0) return 'nomor,tanggal_wib,channel,meja,nama,ringkasan_item,total,metode,status,kasir\n'
+    if (ids.length === 0) {
+      return 'nomor,tanggal_wib,channel,meja,nama,ringkasan_item,total,metode,status,kasir\n'
+    }
     finalQuery = finalQuery.in('id', ids)
   }
 

@@ -13,8 +13,8 @@ import { format } from 'date-fns'
 import { toast } from 'sonner'
 import {
   getSalesHistory, getSalesDetail, exportSalesHistoryCsv,
-  type HistoryFilters, type HistoryResult, type HistoryDetail,
 } from './actions'
+import type { HistoryFilters, HistoryResult, HistoryDetail } from '../../../../lib/history'
 import {
   ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, CHANNEL_LABEL,
 } from '../../../../lib/labels'
