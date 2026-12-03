@@ -1,10 +1,11 @@
 'use client'
 
-import { MenuBrowser, type MenuItem } from './menu-browser'
+import { MenuBrowser } from './menu-browser'
+import type { CustomerMenu } from '../../lib/customer/menu-data'
 
 /** Daftar menu pesan online. Keranjangnya datang dari CartProvider di halaman. */
 export function RemoteMenuBrowser({ menus, disabled, disabledHint }: {
-  menus: MenuItem[]
+  menus: CustomerMenu[]
   disabled?: boolean
   disabledHint?: string
 }) {

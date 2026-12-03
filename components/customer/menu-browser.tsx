@@ -5,18 +5,11 @@ import Image from 'next/image'
 import { Search, X, Utensils } from 'lucide-react'
 import { formatRupiah } from '../../lib/format'
 import { AddButton } from './add-button'
+import type { CustomerMenu } from '../../lib/customer/menu-data'
 import { cn } from '../../lib/utils'
 
-export interface MenuItem {
-  id: string
-  name: string
-  description?: string | null
-  price: number
-  image_url?: string | null
-  is_available: boolean
-  categories?: { name?: string } | null
-  modifier_groups?: any[]
-}
+/** Alias tipe menu pelanggan — satu bentuk untuk kedua mode. */
+export type MenuItem = CustomerMenu
 
 /**
  * Daftar menu pelanggan: pencarian, chip kategori, dan kartu.

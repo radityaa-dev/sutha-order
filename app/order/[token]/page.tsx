@@ -2,8 +2,15 @@ import { adminClient } from '../../../lib/supabase/admin'
 import OrderStatusClient from '../../../components/customer/order-status-client'
 import { notFound } from 'next/navigation'
 
-export default async function OrderPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>
+  searchParams: Promise<{ baru?: string }>
+}) {
   const { token: accessToken } = await params
+  const justPlaced = (await searchParams).baru === '1'
 
   const { data: initialOrder } = await adminClient
     .from('orders')
@@ -42,6 +49,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       tableToken={tableToken}
       remoteHref={remoteHref}
       initialOrder={initialOrder as any}
+      justPlaced={justPlaced}
     />
   )
 }

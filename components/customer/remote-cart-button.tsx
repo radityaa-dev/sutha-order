@@ -3,7 +3,7 @@
 import { ShoppingCart } from 'lucide-react'
 import { useCustomerCart } from '../../lib/cart-context'
 
-/** Tombol keranjang di header pesan online. */
+/** Tombol keranjang di header pesan online (sama dengan tombol mode meja). */
 export function RemoteCartButton() {
   const { store, ui } = useCustomerCart()
   const items = store((s) => s.items)

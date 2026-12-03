@@ -37,6 +37,8 @@ export interface ModeConfig {
   menuHref: string
   /** Kunci keranjang di localStorage. */
   cartKey: string
+  /** Token meja untuk mode meja; null untuk pesanan online. */
+  tableToken: string | null
   /** Kunci penyimpanan riwayat pesanan di perangkat. */
   historyKey: string
 }
@@ -92,6 +94,7 @@ export function modeConfig(
       servingHint: SERVING_HINT_TABLE,
       menuHref: `/m/${tableToken}`,
       cartKey: tableCartKey(tableToken),
+      tableToken,
       historyKey: tableHistoryKey(tableToken),
     }
   }
@@ -108,6 +111,7 @@ export function modeConfig(
     servingHint: null,
     menuHref: '/pesan',
     cartKey: ONLINE_CART_KEY,
+    tableToken: null,
     historyKey: ONLINE_HISTORY_KEY,
   }
 }

@@ -4,9 +4,8 @@ import { ShoppingCart } from 'lucide-react'
 import { useCustomerCart } from '../../lib/cart-context'
 
 /**
- * Tombol keranjang di header. Jumlah item tampil sebagai lencana.
- * Memakai keranjang dari konteks layar, jadi aman dipakai di mode meja
- * maupun online tanpa saling mengisi.
+ * Tombol keranjang di header pelanggan (Layar 1).
+ * Membuka layar Keranjang (Layar 3) lewat state sheet di konteks.
  */
 export function CartButton({ disabled = false }: { disabled?: boolean }) {
   const { store, ui } = useCustomerCart()

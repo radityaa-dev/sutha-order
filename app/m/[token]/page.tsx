@@ -3,7 +3,7 @@ import { CartButton } from '../../../components/customer/cart-button'
 import { MenuBrowser } from '../../../components/customer/menu-browser'
 import { ActiveOrderBanner } from '../../../components/customer/active-order-banner'
 import { CustomerTabBar } from '../../../components/customer/customer-tabbar'
-import { TableOrderClient } from './table-order-client'
+import { CheckoutFlow } from '../../../components/customer/checkout-flow'
 import { CustomerCartProvider } from '../../../lib/cart-context'
 import { getTaxRate, indexMenus } from '../../../lib/customer/menu-data'
 import { modeConfig } from '../../../lib/customer/mode-config'
@@ -59,12 +59,7 @@ export default async function CustomerMenuPage({ params }: { params: Promise<{ t
           <MenuBrowser menus={menus as any} />
         </div>
 
-        <TableOrderClient
-          config={config}
-          token={token}
-          menusById={menusById}
-          taxRate={taxRate}
-        />
+        <CheckoutFlow config={config} menusById={menusById} taxRate={taxRate} />
         <CustomerTabBar active="menu" tableToken={token} />
       </div>
     </CustomerCartProvider>

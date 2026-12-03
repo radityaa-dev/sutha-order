@@ -2,9 +2,10 @@ import { headers } from 'next/headers'
 import { getRemoteMenuState } from '../../lib/remote/menu-data'
 import { RemoteMenuBrowser } from '../../components/customer/remote-menu-browser'
 import { RemoteCartButton } from '../../components/customer/remote-cart-button'
-import { RemoteCartSheet } from '../../components/customer/remote-cart-sheet'
+import { CheckoutFlow } from '../../components/customer/checkout-flow'
 import { CustomerTabBar } from '../../components/customer/customer-tabbar'
 import { CustomerCartProvider } from '../../lib/cart-context'
+import { getTaxRate, indexMenus } from '../../lib/customer/menu-data'
 import { modeConfig, ONLINE_CART_KEY } from '../../lib/customer/mode-config'
 import { checkRateLimit } from '../../lib/rate-limit-db'
 import { clientIp } from '../../lib/remote/ip'
@@ -66,7 +67,9 @@ export default async function PesanPage() {
     )
   }
 
-  const state = await getRemoteMenuState()
+  const [state, taxRate] = await Promise.all([getRemoteMenuState(), getTaxRate()])
+  // Indeks menu untuk membuka ulang detail saat mengedit baris keranjang.
+  const menusById = indexMenus(state.menus as any)
   const rows = hoursRows(state.hours)
   const badgeLabel = state.open ? 'Buka' : 'Tutup'
 
@@ -140,12 +143,17 @@ export default async function PesanPage() {
       )}
 
       {state.open && (
-        <RemoteCartSheet
-          minutes={state.minutes}
-          activeOrders={state.activeOrders}
-          holdMinutes={state.holdMinutes}
-          turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-          hours={state.hours}
+        <CheckoutFlow
+          config={config}
+          menusById={menusById}
+          taxRate={taxRate}
+          remote={{
+            minutes: state.minutes,
+            activeOrders: state.activeOrders,
+            holdMinutes: state.holdMinutes,
+            hours: state.hours,
+            turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+          }}
         />
       )}
 

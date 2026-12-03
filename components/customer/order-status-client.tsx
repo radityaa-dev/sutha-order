@@ -17,6 +17,8 @@ import { Home, RefreshCw, Check, ChevronRight, Ban } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '../../lib/utils'
 import { CustomerTabBar } from './customer-tabbar'
+import { updateHistoryStatus } from '../../lib/customer/history-store'
+import { usePathname, useSearchParams } from 'next/navigation'
 
 // Stepper & label status berasal dari lib/labels.ts (satu sumber).
 const STEPS = ORDER_STEPS
@@ -47,17 +49,39 @@ export default function OrderStatusClient({
   tableToken,
   remoteHref,
   initialOrder,
+  justPlaced = false,
 }: {
   accessToken: string
   tableToken?: string | null
   remoteHref?: string | null
   initialOrder: Order
+  /** Baru dibuat dari checkout: tampilkan layar "Pesanan Berhasil Diterima". */
+  justPlaced?: boolean
 }) {
   const [order, setOrder] = useState<Order>(initialOrder)
+  // Layar 8 wireframe: hanya tampil sekali setelah checkout.
+  const [showSuccess, setShowSuccess] = useState(justPlaced)
   const [loading, setLoading] = useState(false)
   const [cancelling, setCancelling] = useState(false)
 
   const prevStatus = useRef(order.order_status)
+
+  // Layar 9: status terbaru ikut disimpan di perangkat agar daftar
+  // "Pesanan Saya" tidak menampilkan status basi sebelum server menjawab.
+  // Kunci riwayat dipindai, bukan ditebak: satu perangkat bisa punya
+  // beberapa kunci (per meja dan online).
+  useEffect(() => {
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i)
+        if (key && key.startsWith('sutha-history-')) {
+          updateHistoryStatus(key, accessToken, order.order_status)
+        }
+      }
+    } catch {
+      /* storage diblokir */
+    }
+  }, [order.order_status, accessToken])
 
   useEffect(() => {
     const interval = setInterval(async () => {
@@ -202,6 +226,26 @@ export default function OrderStatusClient({
 
   return (
     <div className="mx-auto min-h-screen max-w-[480px] bg-background px-4 pb-24 pt-5">
+      {showSuccess && (
+        <section className="mb-4 rounded-[var(--radius-lg)] border border-[var(--success)]/40 bg-[var(--success-soft)] p-4">
+          <p className="type-title text-[18px] text-[var(--success)]">Pesanan berhasil diterima</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-[var(--success)]/85">
+            {order.payment_status === 'paid'
+              ? 'Pembayaran diterima. Pesanan diteruskan ke dapur.'
+              : order.order_status === 'menunggu_bayar_tunai'
+                ? `Tunjukkan nomor #${String(order.short_number ?? 0).padStart(3, '0')} ke kasir untuk membayar.`
+                : 'Pesanan tercatat. Selesaikan pembayaran agar masuk dapur.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowSuccess(false)}
+            className="mt-3 flex h-11 items-center rounded-[var(--radius-sm)] border border-[var(--success)]/40 px-3 text-[13px] font-semibold text-[var(--success)]"
+          >
+            Lihat status pesanan
+          </button>
+        </section>
+      )}
+
       <header className="border-b border-[var(--line)] pb-4">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[13px] text-ink-muted">Pesanan Anda</p>
@@ -437,7 +481,6 @@ export default function OrderStatusClient({
       <CustomerTabBar
         active="history"
         tableToken={tableToken}
-        accessToken={accessToken}
         menuHref={remoteHref ?? undefined}
       />
     </div>
