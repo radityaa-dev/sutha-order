@@ -61,12 +61,11 @@ label langsung di komponen.
 | Layar | URL | Peran |
 |---|---|---|
 | Beranda admin | `/dashboard/overview` | admin |
-| Metrik bisnis | `/admin` | admin |
+| Riwayat Penjualan | `/dashboard/history` | admin penuh, kasir (transaksi sendiri), stakeholder (baca) |
+| Menu Terlaris | `/dashboard/top-menu` | admin, stakeholder |
 | Kasir POS | `/dashboard/pos` | kasir |
-| Order masuk | `/admin/orders` | semua staf (lihat), kasir (ubah) |
-| Layar dapur | `/dashboard/kitchen` | dapur (ubah), lain (lihat) |
+| Order masuk | `/admin/orders` | admin, kasir, dapur |
+| Layar dapur | `/dashboard/kitchen` | dapur (ubah), admin & kasir (lihat) |
 | Meja & tagihan | `/dashboard/tables` | admin, kasir |
-| Reservasi | `/dashboard/reservations` | admin, kasir |
-| Laporan | `/dashboard/reports` | admin, stakeholder |
 | Layar antrean | `/queue` | publik |
 | Pesan online | `/pesan` | publik |

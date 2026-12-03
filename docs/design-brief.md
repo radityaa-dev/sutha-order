@@ -189,7 +189,7 @@ Kartu statis tidak diberi bayangan — garis 1 px `--line` sudah memisahkan. Ini
 Setiap empty state menjelaskan **langkah berikutnya**, bukan hanya "tidak ada data":
 
 - Pola: satu kalimat apa yang kosong + satu kalimat tindakan + satu tautan/tombol.
-- Contoh: "Belum ada transaksi hari ini. Buat pesanan dari kasir untuk mulai mengisi laporan." + tombol `Buka kasir`.
+- Contoh: "Belum ada transaksi hari ini. Buat pesanan dari kasir untuk mulai mengisi riwayat." + tombol `Buka kasir`.
 - Boleh memakai ilustrasi garis sederhana (SVG satu warna `--line`), **bukan** ikon panah/emoji yang sama di semua kartu.
 - Tanpa ilustrasi juga boleh kalau teksnya sudah cukup jelas.
 

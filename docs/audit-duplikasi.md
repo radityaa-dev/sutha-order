@@ -4,6 +4,12 @@ Tanggal: 2026-12-01
 Cakupan: seluruh `app/`, `components/`, `lib/`, dan `supabase/migrations/`.
 Status: **FASE 1 — audit saja. Tidak ada file kode yang diubah.**
 
+> **Catatan 2026-12-03.** Sebagian temuan di bawah sudah tidak berlaku setelah
+> penyempitan lingkup (lihat `rencana-penyempitan-lingkup.md`): laporan,
+> pengeluaran, metrik bisnis, reservasi, dan denah meja dihapus; R5 dan R16
+> selesai lewat penghapusan. Tabel di bawah dipertahankan sebagai catatan
+> historis, bukan daftar tugas aktif.
+
 Metode: pembacaan langsung setiap halaman/route/aksi, pencarian pemanggil untuk
 setiap komponen dan fungsi Postgres, dan verifikasi katalog database produksi.
 Setiap klaim di bawah disertai path dan nomor baris.
