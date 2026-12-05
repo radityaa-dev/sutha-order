@@ -1,11 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { getTablesWithOrders, getAvailableTables, moveOrderTableAction } from './actions'
+import {
+  getTablesWithOrders, getAvailableTables, moveOrderTableAction, clearTableAction,
+} from './actions'
 import { CreateTableForm } from '../../../../components/admin/table-form'
 import { useCan } from '../../../../lib/use-permissions'
 import { QRCodeDialog } from '../../../../components/admin/table-qrcode'
 import { TableActions } from '../../../../components/admin/table-actions'
+import { ConfirmDialog } from '../../../../components/admin/confirm-dialog'
 import { Badge } from '../../../../components/ui/badge'
 import { Card, CardContent } from '../../../../components/ui/card'
 import { Button } from '../../../../components/ui/button'
@@ -13,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../../co
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select'
 import { formatRupiah } from '../../../../lib/format'
 import { toast } from 'sonner'
-import { Move, Table as TableIcon } from 'lucide-react'
+import { Move, Table as TableIcon, Eraser } from 'lucide-react'
 
 interface TableWithOrders {
   id: string
@@ -40,6 +43,8 @@ export default function TablesPage() {
   const [qrTable, setQrTable] = useState<any>(null)
   const [selectedTable, setSelectedTable] = useState<TableWithOrders | null>(null)
   const [moveDialog, setMoveDialog] = useState<{ order: any; tables: any[] } | null>(null)
+  const [clearTarget, setClearTarget] = useState<TableWithOrders | null>(null)
+  const [clearing, setClearing] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const loadTables = useCallback(async () => {
@@ -66,13 +71,31 @@ export default function TablesPage() {
     }
   }
 
+  async function handleClearTable() {
+    if (!clearTarget || clearing) return
+    setClearing(true)
+    try {
+      const { cleared } = await clearTableAction(clearTarget.id)
+      toast.success(
+        cleared > 0 ? `${cleared} tagihan dibatalkan, ${clearTarget.name} kosong` : `${clearTarget.name} dikosongkan`
+      )
+      setClearTarget(null)
+      setSelectedTable(null)
+      loadTables()
+    } catch (e: any) {
+      toast.error(e.message || 'Gagal mengosongkan meja')
+    } finally {
+      setClearing(false)
+    }
+  }
+
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="type-display text-[18px] text-ink md:text-[20px]">Meja</h2>
           <p className="text-[13px] text-ink-muted">
-            Status tiap meja, QR untuk pelanggan, dan pindah tagihan.
+            Status tiap meja, QR pelanggan, pindah tagihan, dan kosongkan meja.
           </p>
         </div>
         {canManageTables && <CreateTableForm />}
@@ -145,6 +168,15 @@ export default function TablesPage() {
                               }}
                             >
                               <Move className="mr-1 h-3.5 w-3.5" /> Pindah
+                            </Button>
+                          )}
+                          {canManageTables && table.status !== 'kosong' && (
+                            <Button
+                              variant="ghost"
+                              className="h-9 rounded-[var(--radius-sm)] px-2 text-[13px] text-[var(--danger)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
+                              onClick={() => setClearTarget(table)}
+                            >
+                              <Eraser className="mr-1 h-3.5 w-3.5" /> Kosongkan
                             </Button>
                           )}
                         </div>
@@ -239,6 +271,22 @@ export default function TablesPage() {
           </DialogContent>
         </Dialog>
       )}
+
+      <ConfirmDialog
+        open={!!clearTarget}
+        onOpenChange={(o) => !o && setClearTarget(null)}
+        onConfirm={handleClearTable}
+        loading={clearing}
+        title={`Kosongkan ${clearTarget?.name ?? 'meja'}?`}
+        description={
+          clearTarget && clearTarget.active_orders.length > 0
+            ? `${clearTarget.active_orders.length} tagihan aktif (${formatRupiah(
+                clearTarget.active_orders.reduce((s: number, o: any) => s + Number(o.total ?? 0), 0)
+              )}) akan dibatalkan. Pesanan yang sudah dibayar atau sedang diproses dapur tidak bisa dikosongkan dari sini — gunakan Void di Kasir POS.`
+            : 'Meja akan ditandai kosong.'
+        }
+        confirmText="Kosongkan meja"
+      />
     </div>
   )
 }

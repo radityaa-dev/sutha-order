@@ -1,7 +1,9 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { adminClient } from '@/lib/supabase/admin'
 import { requireFeature } from '@/lib/auth'
+import { orderStatusLabel } from '@/lib/labels'
 
 // Meja: admin=full, kasir=view. Query & aksi tulis butuh 'full' (admin).
 async function requireTableUser() {
@@ -10,6 +12,13 @@ async function requireTableUser() {
 
 async function requireTableWrite() {
   return requireFeature('floorPlan', 'full')
+}
+
+/** Satu definisi "pesanan masih menempati meja", dipakai semua query di sini. */
+const INACTIVE_STATUSES = ['completed', 'cancelled', 'expired', 'tidak_diambil']
+
+function isActiveOrder(o: any): boolean {
+  return !INACTIVE_STATUSES.includes(o.order_status) && o.payment_status !== 'expired'
 }
 
 export async function getTablesWithOrders() {
@@ -40,19 +49,17 @@ export async function getTablesWithOrders() {
 
   if (error) throw error
 
-  // Filter orders: hanya yang belum completed/cancelled/expired
+  // Filter orders: hanya yang masih menempati meja
   return tables.map((t: any) => ({
     ...t,
-    active_orders: (t.orders || []).filter((o: any) =>
-      !['completed', 'cancelled', 'expired'].includes(o.order_status)
-    ),
-    status: computeTableStatus(t)
+    active_orders: (t.orders || []).filter(isActiveOrder),
+    status: computeTableStatus(t),
   }))
 }
 
 function computeTableStatus(table: any): 'kosong' | 'terisi' | 'dipesan' {
   // Gunakan table.orders (data mentah dari Supabase) atau table.active_orders (sudah difilter)
-  const orders = table.active_orders ?? (table.orders || [])
+  const orders = table.active_orders ?? (table.orders || []).filter(isActiveOrder)
   if (orders.length === 0) return 'kosong'
   // Jika ada order dengan payment_status pending (open bill pending approval) -> dipesan
   if (orders.some((o: any) => o.payment_status === 'pending' && o.payment_mode === 'open_bill')) {
@@ -64,19 +71,81 @@ function computeTableStatus(table: any): 'kosong' | 'terisi' | 'dipesan' {
 export async function getAvailableTables(excludeId?: string) {
   await requireTableUser()
 
-  let query = adminClient
+  // Ketersediaan dihitung dari pesanan aktif, bukan kolom tables.status:
+  // kolom itu hanya diperbarui saat pindah meja sehingga bisa basi.
+  const { data, error } = await adminClient
     .from('tables')
-    .select('id, name, area, capacity, status')
+    .select('id, name, area, capacity, orders!table_id(order_status, payment_status)')
     .eq('is_active', true)
-    .eq('status', 'kosong')
 
-  if (excludeId) {
-    query = query.neq('id', excludeId)
+  if (error) throw error
+
+  return (data ?? [])
+    .filter((t: any) => t.id !== excludeId)
+    .filter((t: any) => !(t.orders || []).some(isActiveOrder))
+    .map(({ orders, ...t }: any) => ({ ...t, status: 'kosong' }))
+}
+
+/**
+ * Kosongkan meja: batalkan semua tagihan yang belum masuk dapur, lalu
+ * tandai meja kosong. Pesanan yang sudah dibayar atau sedang diproses
+ * ditolak — pembatalan uang masuk harus lewat Void di Kasir POS (PIN+log),
+ * dan makanan yang sedang dimasak tidak boleh hilang diam-diam.
+ */
+export async function clearTableAction(tableId: string) {
+  const user = await requireTableWrite()
+
+  const { data: orders, error } = await adminClient
+    .from('orders')
+    .select('id, order_code, short_number, order_status, payment_status, access_token')
+    .eq('table_id', tableId)
+    .not('order_status', 'in', '(completed,cancelled,expired,tidak_diambil)')
+    .neq('payment_status', 'expired')
+
+  if (error) throw error
+
+  const active = orders ?? []
+  // `accepted` selalu berarti pembayaran sudah masuk dan pesanan sudah di dapur.
+  const blocked = active.filter(
+    (o: any) =>
+      o.payment_status === 'paid' ||
+      ['paid', 'accepted', 'preparing', 'ready'].includes(o.order_status)
+  )
+  if (blocked.length > 0) {
+    const list = blocked
+      .map((o: any) => `#${String(o.short_number ?? 0).padStart(3, '0')} (${orderStatusLabel(o.order_status)})`)
+      .join(', ')
+    throw new Error(
+      `Pesanan ${list} sudah dibayar atau sedang diproses dapur. Selesaikan atau void lewat Kasir POS dulu.`
+    )
   }
 
-  const { data, error } = await query
-  if (error) throw error
-  return data
+  for (const order of active) {
+    // RPC yang sama dengan pembatalan pelanggan: menangani refund_pending + log.
+    // Hanya pesanan belum lunas yang bisa dibatalkan; sisanya sudah diblokir di atas.
+    const { error: cancelError } = await adminClient.rpc('cancel_customer_order', {
+      p_access_token: order.access_token,
+      p_reason: 'Meja dikosongkan admin',
+    })
+    if (cancelError) throw new Error(cancelError.message)
+  }
+
+  const { error: tableError } = await adminClient
+    .from('tables')
+    .update({ status: 'kosong' })
+    .eq('id', tableId)
+  if (tableError) throw tableError
+
+  await adminClient.rpc('log_activity', {
+    p_user_id: user.id,
+    p_action: 'clear_table',
+    p_entity: 'table',
+    p_entity_id: tableId,
+    p_details: { cleared_orders: active.map((o: any) => o.order_code) },
+  })
+
+  revalidatePath('/dashboard/tables')
+  return { cleared: active.length }
 }
 
 export async function moveOrderTableAction(orderId: string, newTableId: string) {
