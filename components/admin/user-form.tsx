@@ -97,7 +97,7 @@ export function CreateUserForm() {
               <FormItem>
                 <FormLabel>Role</FormLabel>
                 <FormControl>
-                  <select className="w-full h-8 px-2.5 rounded-[var(--radius-sm)] border border-input bg-background text-sm" {...field}>
+                  <select className="h-11 w-full rounded-[14px] border border-white/70 bg-white/60 px-2.5 text-sm shadow-[0_6px_18px_rgba(58,29,13,0.06)] outline-none focus-visible:border-[var(--brand-300)]" {...field}>
                     <option value="kasir">Kasir</option>
                     <option value="dapur">Dapur</option>
                     <option value="admin">Admin</option>
@@ -176,7 +176,7 @@ export function EditUserForm({ initialData, open, onOpenChange, onSuccess }: { i
               <FormItem>
                 <FormLabel>Role</FormLabel>
                 <FormControl>
-                  <select className="w-full h-8 px-2.5 rounded-[var(--radius-sm)] border border-input bg-background text-sm" {...field}>
+                  <select className="h-11 w-full rounded-[14px] border border-white/70 bg-white/60 px-2.5 text-sm shadow-[0_6px_18px_rgba(58,29,13,0.06)] outline-none focus-visible:border-[var(--brand-300)]" {...field}>
                     <option value="kasir">Kasir</option>
                     <option value="dapur">Dapur</option>
                     <option value="admin">Admin</option>

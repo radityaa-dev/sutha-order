@@ -41,7 +41,7 @@ export function NeedsAttentionPanel() {
         ) : error ? (
           <p className="py-6 text-center text-[13px] text-[var(--danger)]">{error}</p>
         ) : items.length === 0 ? (
-          <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-[var(--line)] bg-[var(--canvas)]">
+          <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-[18px] border border-dashed border-[var(--line)] bg-white/45">
             <Info className="h-5 w-5 text-[var(--success)]" />
             <p className="text-[13px] text-ink-muted">Tidak ada yang perlu ditindak</p>
           </div>

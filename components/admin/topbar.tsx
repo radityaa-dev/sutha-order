@@ -81,7 +81,7 @@ export function AdminTopbar() {
   const hasShift = !!shift
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--canvas)]/85 px-3 backdrop-blur-md md:gap-4 md:px-6">
+    <header className="glass-bar sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b px-3 md:gap-4 md:px-6">
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-[15px] font-semibold text-ink md:text-lg">{title}</h1>
         <p className="hidden truncate text-xs text-ink-muted sm:block">{today}</p>
@@ -115,8 +115,8 @@ export function AdminTopbar() {
 
         {/* User chip */}
         <div className="flex items-center gap-2">
-          <div className="hidden max-w-[160px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 lg:flex">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand-700)]/10 text-[11px] font-semibold text-[var(--brand-700)]">
+          <div className="hidden max-w-[160px] items-center gap-2 rounded-[14px] border border-white/70 bg-white/55 px-2.5 py-1.5 shadow-[0_6px_18px_rgba(58,29,13,0.06)] lg:flex">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_100%)] text-[11px] font-semibold text-white">
               {(user?.full_name || user?.email || 'U')[0].toUpperCase()}
             </div>
             <div className="min-w-0 leading-tight">

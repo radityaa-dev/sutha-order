@@ -147,7 +147,7 @@ export function ModifierGroupForm({ initialData, open, onOpenChange, onSuccess }
                   <FormItem>
                     <FormLabel>Tipe Pilihan</FormLabel>
                     <FormControl>
-                      <select className="w-full p-2 border rounded-[var(--radius-sm)] bg-background" {...field}>
+                      <select className="w-full rounded-[14px] border border-white/70 bg-white/60 p-2.5 shadow-[0_6px_18px_rgba(58,29,13,0.06)] outline-none focus-visible:border-[var(--brand-300)]" {...field}>
                         <option value="single">Satu Pilihan (Radio)</option>
                         <option value="multiple">Banyak Pilihan (Checkbox)</option>
                       </select>

@@ -63,7 +63,7 @@ export default function PosPage() {
   return (
     <div className="flex h-screen flex-col">
       {/* Header */}
-<header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-background px-4 py-2.5">
+<header className="glass-bar flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {openShift ? (
             <Badge variant="secondary" className="rounded-[var(--radius-sm)] text-[12px]">
@@ -93,7 +93,7 @@ export default function PosPage() {
               aria-pressed={!category}
               className={cn(
                 'h-11 rounded-[var(--radius-sm)] px-3 text-[14px] font-medium transition-colors',
-                !category ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink'
+                !category ? 'bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(110_58_12/0.5)]' : 'glass text-ink'
               )}
             >
               Semua
@@ -103,7 +103,7 @@ export default function PosPage() {
                 key={c.id}
                 onClick={() => setCategory(c.id)}
                 aria-pressed={category === c.id}
-                className={cn('h-11 rounded-[var(--radius-sm)] px-3 text-[14px] font-medium transition-colors', category === c.id ? 'bg-[var(--brand-700)] text-white' : 'bg-[var(--surface-sunken)] text-ink')}
+                className={cn('h-11 rounded-[var(--radius-sm)] px-3 text-[14px] font-medium transition-colors', category === c.id ? 'bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(110_58_12/0.5)]' : 'glass text-ink')}
               >
                 {c.name}
               </button>
@@ -119,7 +119,7 @@ export default function PosPage() {
                   <button
                     key={b.id}
                     onClick={() => setPendingItem({ menuId: '', bundleId: b.id, name: b.name, unitPrice: Number(b.price), basePrice: Number(b.price) })}
-                    className="rounded-[var(--radius-sm)] border border-[var(--line)] p-3 text-left transition-colors hover:border-[var(--brand-500)]"
+                    className="glass-card rounded-[14px] p-3 text-left transition-[box-shadow,transform] duration-150 ease-out hover:shadow-[0_12px_28px_-14px_rgb(58_29_13/0.4)] active:scale-[0.99]"
                   >
                     <p className="text-[14px] font-semibold text-ink">{b.name}</p>
                     <p className="text-[12px] text-ink-faint">Paket</p>
@@ -130,7 +130,7 @@ export default function PosPage() {
                   <button
                     key={m.id}
                     onClick={() => setPendingItem({ menuId: m.id, bundleId: null, name: m.name, unitPrice: Number(m.price), basePrice: Number(m.price), image_url: m.image_url, description: m.description })}
-                    className="overflow-hidden rounded-[var(--radius-sm)] border border-[var(--line)] text-left transition-colors hover:border-[var(--brand-500)]"
+                    className="glass-card overflow-hidden rounded-[14px] text-left transition-[box-shadow,transform] duration-150 ease-out hover:shadow-[0_12px_28px_-14px_rgb(58_29_13/0.4)] active:scale-[0.99]"
                   >
                     {m.image_url ? (
                       <img src={m.image_url} alt={m.name} className="h-20 w-full object-cover" />
@@ -149,7 +149,7 @@ export default function PosPage() {
         </div>
 
         {/* Kanan: cart + open bills */}
-        <div className="flex min-h-0 w-full shrink-0 flex-col border-t border-[var(--line)] lg:w-[400px] lg:border-l lg:border-t-0">
+        <div className="glass-bar flex min-h-0 w-full shrink-0 flex-col border-t lg:w-[400px] lg:border-l lg:border-t-0">
           <Tabs defaultValue="cart" className="flex min-h-0 flex-1 flex-col">
             <TabsList className="m-2 w-[calc(100%-16px)]">
               <TabsTrigger value="cart">Keranjang</TabsTrigger>

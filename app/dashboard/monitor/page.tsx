@@ -67,7 +67,7 @@ export default function MonitorPage() {
         </CardHeader>
         <CardContent className="pt-0">
           {data.shifts.length === 0 ? (
-            <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--line)] bg-[var(--canvas)] py-10 text-center">
+            <div className="rounded-[18px] border border-dashed border-[var(--line)] bg-white/45 py-10 text-center">
               <p className="text-sm text-ink-faint">Tidak ada shift yang sedang terbuka.</p>
             </div>
           ) : (

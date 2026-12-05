@@ -194,8 +194,8 @@ export default function KitchenPage() {
                     className={cn(
                       'flex flex-col overflow-hidden',
                       late
-                        ? 'border-l-[3px] border-l-[var(--danger)] border-y border-r border-[var(--line)]'
-                        : 'border border-[var(--line)]'
+                        ? 'border-l-[3px] border-l-[var(--danger)] border-y border-r border-white/60'
+                        : 'border-white/60'
                     )}
                   >
                     {late && (

@@ -9,7 +9,7 @@ import { IdleLogout } from './idle-logout'
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="stage flex min-h-screen">
       <IdleLogout />
       <AdminSidebar />
       <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col pt-14 lg:pl-64 lg:pt-0">

@@ -231,7 +231,7 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
             <select
               value={tableId || ''}
               onChange={(e) => setTableId(e.target.value || null)}
-              className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-[14px] outline-none focus-visible:border-[var(--brand-500)]"
+              className="mt-1 h-11 w-full rounded-[14px] border border-white/70 bg-white/60 px-2.5 text-[14px] outline-none shadow-[0_6px_18px_rgba(58,29,13,0.06)] focus-visible:border-[var(--brand-300)]"
             >
               <option value="">Walk-in</option>
               {tables.map((t) => (
@@ -244,7 +244,7 @@ export function PosCart({ tables, hasOpenShift, onOrderCreated, onOpenBillSaved 
             <select
               value={servingMethod}
               onChange={(e) => setServingMethod(e.target.value)}
-              className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-[14px] outline-none focus-visible:border-[var(--brand-500)]"
+              className="mt-1 h-11 w-full rounded-[14px] border border-white/70 bg-white/60 px-2.5 text-[14px] outline-none shadow-[0_6px_18px_rgba(58,29,13,0.06)] focus-visible:border-[var(--brand-300)]"
             >
               <option value="ambil_sendiri">Ambil Sendiri</option>
               <option value="antar_meja">Antar Meja</option>

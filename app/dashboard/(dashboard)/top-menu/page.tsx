@@ -55,7 +55,7 @@ export default function TopMenuPage() {
             Lima menu teratas tiap kategori menurut porsi terjual.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] p-1">
+        <div className="glass flex flex-wrap gap-1 rounded-[14px] p-1">
           {PERIODS.map((p) => (
             <button
               key={p.key}
@@ -65,8 +65,8 @@ export default function TopMenuPage() {
               className={cn(
                 'h-10 rounded-[var(--radius-sm)] px-3 text-[13px] font-medium transition-colors',
                 period === p.key
-                  ? 'bg-[var(--brand-700)] text-white'
-                  : 'text-ink/70 hover:bg-[var(--surface-sunken)]'
+                  ? 'bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_58%,#7C3F0E_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(110_58_12/0.5)]'
+                  : 'text-ink/70 hover:bg-white/70'
               )}
             >
               {p.label}

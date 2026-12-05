@@ -50,7 +50,7 @@ export function TopMenuSummary() {
         ) : error ? (
           <p className="py-6 text-center text-[12px] text-[var(--danger)]">{error}</p>
         ) : flat.length === 0 ? (
-          <div className="flex h-28 flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[var(--line)] bg-[var(--canvas)] px-4">
+          <div className="flex h-28 flex-col items-center justify-center rounded-[18px] border border-dashed border-[var(--line)] bg-white/45 px-4">
             <p className="text-center text-[12px] text-ink-muted">
               Belum ada penjualan hari ini. Buat pesanan dari kasir untuk mengisi peringkat.
             </p>

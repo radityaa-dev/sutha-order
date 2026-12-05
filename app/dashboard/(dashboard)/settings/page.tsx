@@ -84,7 +84,7 @@ export default function SettingsPage() {
         </div>
       )}
 
-      <section className="rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4">
+      <section className="glass-card rounded-[18px] p-4">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-[15px] font-semibold text-ink">Tutup sementara pesan online</p>
@@ -94,7 +94,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4">
+      <section className="glass-card rounded-[18px] p-4">
         <p className="text-[15px] font-semibold text-ink">Jam buka</p>
         <div className="mt-3 space-y-2">
           {DAYS.map((day) => (
@@ -132,7 +132,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-4 sm:grid-cols-3">
+      <section className="glass-card grid gap-4 rounded-[18px] p-4 sm:grid-cols-3">
         <label className="text-[13px] text-ink-muted">
           Kapasitas antrean
           <Input

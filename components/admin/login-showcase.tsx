@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { SHOWCASE_SLIDES, SHOWCASE_INTERVAL_MS } from '../../lib/showcase-slides'
 
 /**
- * Slideshow foto menu untuk panel kiri login.
+ * Slideshow foto menu untuk panel kiri login — mengisi seluruh panel.
  * - Foto gagal dimuat dilewati; bila tidak ada yang berhasil, tampil `fallback`.
  * - Crossfade antar foto (dua lapis), bukan tukar gambar mendadak.
  * - Hormati prefers-reduced-motion: tanpa transisi dan tanpa pergantian otomatis.
@@ -48,74 +48,69 @@ export function LoginShowcase({ fallback }: { fallback: React.ReactNode }) {
     return () => clearInterval(t)
   }, [reduced, usable.length])
 
-  if (!checked) return <div className="w-full max-w-[340px]" />
-  if (usable.length === 0) return <>{fallback}</>
+  if (!checked) return <div className="h-full w-full" />
+  if (usable.length === 0) {
+    return <div className="flex h-full w-full items-center justify-center p-10">{fallback}</div>
+  }
 
   const current = SHOWCASE_SLIDES.find((s) => s.src === usable[index])
   const prev = usable[(index - 1 + usable.length) % usable.length]
 
   return (
-    <div className="w-full max-w-[340px]">
+    <div className="relative h-full w-full">
+      {/* Lapisan bawah: foto sebelumnya (crossfade keluar) */}
+      <img
+        key={`bg-${prev}`}
+        src={prev}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{
+          opacity: reduced ? 0 : 1,
+          transition: reduced ? 'none' : 'opacity 900ms ease-in-out',
+        }}
+      />
+
+      {/* Lapisan atas: foto aktif */}
+      <img
+        key={usable[index]}
+        src={usable[index]}
+        alt={current?.alt || ''}
+        className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_900ms_ease-in-out]"
+      />
+
+      {/* Sedikit gelap di dasar agar penanda slide terbaca */}
       <div
-        className="relative overflow-hidden shadow-[0_22px_60px_rgba(0,0,0,0.40)]"
-        style={{ borderRadius: 20 }}
-      >
-        <div className="relative aspect-[4/5] w-full bg-[#2A1608]">
-          {/* Lapisan bawah: foto sebelumnya (crossfade keluar) */}
-          <img
-            key={`bg-${prev}`}
-            src={prev}
-            alt=""
-            aria-hidden
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{
-              opacity: reduced ? 0 : 1,
-              transition: reduced ? 'none' : 'opacity 900ms ease-in-out',
-            }}
-          />
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-1/4"
+        style={{ background: 'linear-gradient(to top, rgba(26,12,4,0.55) 0%, rgba(26,12,4,0) 100%)' }}
+      />
 
-          {/* Lapisan atas: foto aktif */}
-          <img
-            key={usable[index]}
-            src={usable[index]}
-            alt={current?.alt || ''}
-            className="absolute inset-0 h-full w-full object-cover animate-[fadeIn_900ms_ease-in-out]"
-          />
-
-          {/* Sedikit gelap di dasar agar penanda slide terbaca */}
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-1/4"
-            style={{ background: 'linear-gradient(to top, rgba(26,12,4,0.55) 0%, rgba(26,12,4,0) 100%)' }}
-          />
-        </div>
-
-        {/* Penanda slide: frosted */}
-        {usable.length > 1 && (
-          <div className="absolute inset-x-3 bottom-3 flex justify-center">
-            <div className="flex gap-0.5 rounded-full border border-white/15 bg-black/25 px-1.5 py-1 backdrop-blur-md">
-              {usable.map((src, i) => (
-                <button
-                  key={src}
-                  type="button"
-                  aria-label={`Tampilkan foto ${i + 1}`}
-                  aria-current={i === index}
-                  onClick={() => setIndex(i)}
-                  className="relative flex h-6 w-6 items-center justify-center after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
-                >
-                  <span
-                    className="block h-1.5 rounded-full transition-all duration-300"
-                    style={{
-                      width: i === index ? 16 : 6,
-                      background: i === index ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
-                    }}
-                  />
-                </button>
-              ))}
-            </div>
+      {/* Penanda slide: frosted */}
+      {usable.length > 1 && (
+        <div className="absolute inset-x-3 bottom-5 z-10 flex justify-center">
+          <div className="flex gap-0.5 rounded-full border border-white/15 bg-black/25 px-1.5 py-1 backdrop-blur-md">
+            {usable.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                aria-label={`Tampilkan foto ${i + 1}`}
+                aria-current={i === index}
+                onClick={() => setIndex(i)}
+                className="relative flex h-6 w-6 items-center justify-center after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+              >
+                <span
+                  className="block h-1.5 rounded-full transition-all duration-300"
+                  style={{
+                    width: i === index ? 16 : 6,
+                    background: i === index ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
+                  }}
+                />
+              </button>
+            ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

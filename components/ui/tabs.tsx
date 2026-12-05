@@ -27,7 +27,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-muted",
+        default: "glass rounded-[14px]",
         line: "gap-1 bg-transparent",
       },
     },

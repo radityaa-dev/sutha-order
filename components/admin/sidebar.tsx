@@ -66,10 +66,10 @@ export function AdminSidebar() {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[var(--canvas)]">
+    <div className="glass-bar flex h-full flex-col border-r">
       {/* Brand */}
-      <div className="flex items-center gap-3 px-4 h-16 border-b border-[var(--line)]">
-        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line)] bg-white">
+      <div className="flex items-center gap-3 px-4 h-16 border-b border-white/50">
+        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-[var(--radius-lg)] border border-white/70 bg-white/60">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sutha-logo.png" alt="Sutha Corner" className="h-full w-full object-cover" />
         </div>
@@ -96,10 +96,11 @@ export function AdminSidebar() {
                       prefetch={false}
                       onClick={() => setOpen(false)}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-[var(--radius-lg)] px-3 py-2 text-sm font-medium transition-colors',
+                        'flex items-center gap-2.5 rounded-[var(--radius-lg)] px-3 py-2 text-sm font-medium',
+                        'transition-[background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.99]',
                         active
                           ? 'sutha-pill-active'
-                          : 'text-ink/80 hover:bg-[var(--surface-sunken)] hover:text-ink'
+                          : 'text-ink/80 hover:bg-white/70 hover:text-ink'
                       )}
                     >
                       <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-white' : 'text-[var(--brand-700)]')} />
@@ -122,10 +123,10 @@ export function AdminSidebar() {
       </nav>
 
       {/* Logout */}
-      <div className="border-t border-[var(--line)] p-3">
+      <div className="border-t border-white/50 p-3">
         <Button
           variant="ghost"
-          className="h-11 w-full justify-start rounded-[var(--radius-sm)] text-ink hover:bg-[var(--surface-sunken)]"
+          className="h-11 w-full justify-start rounded-[var(--radius-sm)] text-ink hover:bg-white/70"
           onClick={handleLogout}
         >
           <LogOut className="h-4 w-4 mr-2.5 text-[var(--brand-700)]" />
@@ -138,7 +139,7 @@ export function AdminSidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex h-14 items-center gap-3 border-b border-[var(--line)] bg-[var(--canvas)]/90 px-4 backdrop-blur">
+      <div className="glass-bar lg:hidden fixed top-0 left-0 right-0 z-50 flex h-14 items-center gap-3 border-b px-4">
         <Sheet open={open} onOpenChange={setOpen}>
           <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setOpen(true)} aria-label="Buka menu">
             <MenuOpen className="h-5 w-5" />
@@ -151,7 +152,7 @@ export function AdminSidebar() {
       </div>
 
       {/* Desktop */}
-      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 border-r border-[var(--line)]">
+      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64">
         {sidebarContent}
       </aside>
     </>
