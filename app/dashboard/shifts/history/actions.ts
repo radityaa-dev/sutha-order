@@ -34,7 +34,7 @@ export async function getCashierMonitor() {
     .select('id, opened_at, opening_cash, user_id')
     .eq('status', 'open')
     .order('opened_at', { ascending: true })
-  if (shiftErr) throw shiftErr
+  if (shiftErr) fail(shiftErr)
 
   const shiftIds = (openShifts || []).map((s: any) => s.id)
   const userIds = (openShifts || []).map((s: any) => s.user_id)

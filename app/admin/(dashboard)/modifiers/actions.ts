@@ -26,7 +26,7 @@ export async function createModifierGroup(data: any) {
     .select()
     .single()
 
-  if (groupErr) throw groupErr
+  if (groupErr) fail(groupErr)
 
   if (options && options.length > 0) {
     const optionsWithGroupId = options.map((opt: any) => ({
@@ -37,7 +37,7 @@ export async function createModifierGroup(data: any) {
       .from('modifier_options')
       .insert(optionsWithGroupId)
     
-    if (optErr) throw optErr
+    if (optErr) fail(optErr)
   }
 
   revalidatePath('/admin/modifiers')
@@ -52,7 +52,7 @@ export async function updateModifierGroup(id: string, data: any) {
     .update(groupData)
     .eq('id', id)
 
-  if (groupErr) throw groupErr
+  if (groupErr) fail(groupErr)
 
   // Simplest way: delete old options and insert new ones
   // In production, you might want to diff them
@@ -67,7 +67,7 @@ export async function updateModifierGroup(id: string, data: any) {
       .from('modifier_options')
       .insert(optionsWithGroupId)
     
-    if (optErr) throw optErr
+    if (optErr) fail(optErr)
   }
 
   revalidatePath('/admin/modifiers')

@@ -16,7 +16,9 @@ export async function getMenus() {
   return data
 }
 
-export async function createMenu(formData: FormData) {
+export type MenuSaveResult = { saved: true } | { failed: string }
+
+export async function createMenu(formData: FormData): Promise<MenuSaveResult> {
   await requireAdmin()
 
   const name = formData.get('name') as string
@@ -35,7 +37,7 @@ export async function createMenu(formData: FormData) {
 
   if (image && image.size > 0) {
     if (image.size > 2 * 1024 * 1024) {
-      throw new Error('Ukuran gambar maksimal 2 MB')
+      return { failed: 'Ukuran gambar maksimal 2 MB.' }
     }
 
     const fileExt = image.name.split('.').pop()
@@ -44,7 +46,7 @@ export async function createMenu(formData: FormData) {
       .from('menu-images')
       .upload(fileName, image)
 
-    if (uploadError) throw uploadError
+    if (uploadError) return { failed: `Gagal mengunggah gambar: ${uploadError.message}` }
 
     const { data: publicUrlData } = adminClient.storage
       .from('menu-images')
@@ -79,9 +81,10 @@ export async function createMenu(formData: FormData) {
 
   revalidatePath('/admin/menus')
   revalidatePath('/m/[token]', 'page')
+  return { saved: true }
 }
 
-export async function updateMenu(id: string, formData: FormData) {
+export async function updateMenu(id: string, formData: FormData): Promise<MenuSaveResult> {
   await requireAdmin()
 
   const name = formData.get('name') as string
@@ -101,7 +104,7 @@ export async function updateMenu(id: string, formData: FormData) {
 
   if (image && image.size > 0) {
     if (image.size > 2 * 1024 * 1024) {
-      throw new Error('Ukuran gambar maksimal 2 MB')
+      return { failed: 'Ukuran gambar maksimal 2 MB.' }
     }
 
     const fileExt = image.name.split('.').pop()
@@ -110,7 +113,7 @@ export async function updateMenu(id: string, formData: FormData) {
       .from('menu-images')
       .upload(fileName, image)
 
-    if (uploadError) throw uploadError
+    if (uploadError) return { failed: `Gagal mengunggah gambar: ${uploadError.message}` }
 
     const { data: publicUrlData } = adminClient.storage
       .from('menu-images')
@@ -130,7 +133,7 @@ export async function updateMenu(id: string, formData: FormData) {
     }
   }
 
-  const { error, count } = await adminClient
+  const { data: updated, error } = await adminClient
     .from('menus')
     .update({
       name,
@@ -148,7 +151,9 @@ export async function updateMenu(id: string, formData: FormData) {
     .select()
 
   if (error) fail(error)
-  if (!count || count === 0) throw new Error('Menu tidak ditemukan')
+  // `.select()` tidak meminta `count=exact`, jadi `count` selalu null.
+  // Keberadaan baris dibaca dari data hasil select.
+  if (!updated || updated.length === 0) return { failed: 'Menu tidak ditemukan.' }
 
   // Update modifier groups
   await adminClient.from('menu_modifier_groups').delete().eq('menu_id', id)
@@ -163,6 +168,7 @@ export async function updateMenu(id: string, formData: FormData) {
 
   revalidatePath('/admin/menus')
   revalidatePath('/m/[token]', 'page')
+  return { saved: true }
 }
 
 export async function toggleMenuAvailability(id: string, is_available: boolean) {

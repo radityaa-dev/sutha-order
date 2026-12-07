@@ -51,7 +51,7 @@ export async function createBundle(input: { name: string; description?: string; 
       .from('bundle_items')
       .insert(items)
 
-    if (itemsError) throw itemsError
+    if (itemsError) fail(itemsError)
   }
 
   return bundle
@@ -77,7 +77,7 @@ export async function updateBundle(id: string, input: { name?: string; descripti
         .from('bundle_items')
         .insert(items.map(item => ({ bundle_id: id, menu_id: item.menu_id, qty: item.qty })))
 
-      if (itemsError) throw itemsError
+      if (itemsError) fail(itemsError)
     }
   }
 }

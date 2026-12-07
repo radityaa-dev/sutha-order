@@ -113,10 +113,18 @@ export function MenuForm({ categories, modifierGroups, initialData, open, onOpen
       }
 
       if (isEdit) {
-        await updateMenu(initialData.id, formData)
+        const result = await updateMenu(initialData.id, formData)
+        if ('failed' in result) {
+          toast.error(result.failed)
+          return
+        }
         toast.success('Menu berhasil diperbarui')
       } else {
-        await createMenu(formData)
+        const result = await createMenu(formData)
+        if ('failed' in result) {
+          toast.error(result.failed)
+          return
+        }
         toast.success('Menu berhasil ditambahkan')
       }
       

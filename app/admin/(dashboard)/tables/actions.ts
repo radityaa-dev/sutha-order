@@ -52,14 +52,16 @@ export async function createTable(name: string) {
 
 export async function updateTable(id: string, name: string) {
   await requireAdmin()
-  const { error, count } = await adminClient
+  const { data: updated, error } = await adminClient
     .from('tables')
     .update({ name })
     .eq('id', id)
     .select()
-    
+
   if (error) fail(error)
-  if (!count || count === 0) throw new Error('Meja tidak ditemukan')
+  // `.select()` tanpa `{ count: 'exact' }` selalu mengembalikan count null;
+  // keberadaan baris dibaca dari data hasil select.
+  if (!updated || updated.length === 0) throw new Error('Meja tidak ditemukan')
   
   revalidatePath('/admin/tables')
 }
