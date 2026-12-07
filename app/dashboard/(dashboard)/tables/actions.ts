@@ -86,18 +86,33 @@ export async function getAvailableTables(excludeId?: string) {
     .map(({ orders, ...t }: any) => ({ ...t, status: 'kosong' }))
 }
 
+export type ClearTableResult =
+  | {
+      needsConfirm: true
+      paid: { shortNumber: number | null; total: number; status: string }[]
+    }
+  | { clear: true; cleared: number; settled: number }
+
 /**
- * Kosongkan meja: batalkan semua tagihan yang belum masuk dapur, lalu
- * tandai meja kosong. Pesanan yang sudah dibayar atau sedang diproses
- * ditolak — pembatalan uang masuk harus lewat Void di Kasir POS (PIN+log),
- * dan makanan yang sedang dimasak tidak boleh hilang diam-diam.
+ * Kosongkan meja.
+ *
+ * - Pesanan belum dibayar (termasuk open bill) dibatalkan lewat RPC
+ *   `cancel_customer_order` — refund dan log tetap tercatat.
+ * - Pesanan yang sudah dibayar dianggap selesai dilayani dan ditutup sebagai
+ *   `completed` (tanpa refund), tetapi hanya bila pemanggil mengirim
+ *   `settleServed: true`. Tanpa itu, aksi berhenti dan mengembalikan daftar
+ *   pesanan tersebut agar admin melihat nominalnya dulu.
+ * - Refund uang masuk tetap lewat Void di Kasir POS (PIN + log).
  */
-export async function clearTableAction(tableId: string) {
+export async function clearTableAction(
+  tableId: string,
+  options: { settleServed?: boolean } = {}
+): Promise<ClearTableResult> {
   const user = await requireTableWrite()
 
   const { data: orders, error } = await adminClient
     .from('orders')
-    .select('id, order_code, short_number, order_status, payment_status, access_token')
+    .select('id, order_code, short_number, order_status, payment_status, total, access_token')
     .eq('table_id', tableId)
     .not('order_status', 'in', '(completed,cancelled,expired,tidak_diambil)')
     .neq('payment_status', 'expired')
@@ -105,29 +120,36 @@ export async function clearTableAction(tableId: string) {
   if (error) throw error
 
   const active = orders ?? []
-  // `accepted` selalu berarti pembayaran sudah masuk dan pesanan sudah di dapur.
-  const blocked = active.filter(
-    (o: any) =>
-      o.payment_status === 'paid' ||
-      ['paid', 'accepted', 'preparing', 'ready'].includes(o.order_status)
-  )
-  if (blocked.length > 0) {
-    const list = blocked
-      .map((o: any) => `#${String(o.short_number ?? 0).padStart(3, '0')} (${orderStatusLabel(o.order_status)})`)
-      .join(', ')
-    throw new Error(
-      `Pesanan ${list} sudah dibayar atau sedang diproses dapur. Selesaikan atau void lewat Kasir POS dulu.`
-    )
+  // Satu-satunya pembeda yang aman: uangnya sudah masuk atau belum.
+  const unpaid = active.filter((o: any) => o.payment_status !== 'paid')
+  const paid = active.filter((o: any) => o.payment_status === 'paid')
+
+  if (paid.length > 0 && !options.settleServed) {
+    return {
+      needsConfirm: true as const,
+      paid: paid.map((o: any) => ({
+        shortNumber: o.short_number,
+        total: Number(o.total ?? 0),
+        status: orderStatusLabel(o.order_status),
+      })),
+    }
   }
 
-  for (const order of active) {
-    // RPC yang sama dengan pembatalan pelanggan: menangani refund_pending + log.
-    // Hanya pesanan belum lunas yang bisa dibatalkan; sisanya sudah diblokir di atas.
+  for (const order of unpaid) {
     const { error: cancelError } = await adminClient.rpc('cancel_customer_order', {
       p_access_token: order.access_token,
       p_reason: 'Meja dikosongkan admin',
     })
     if (cancelError) throw new Error(cancelError.message)
+  }
+
+  if (paid.length > 0) {
+    const { error: closeError } = await adminClient
+      .from('orders')
+      .update({ order_status: 'completed', completed_at: new Date().toISOString() })
+      .in('id', paid.map((o: any) => o.id))
+      .eq('payment_status', 'paid')
+    if (closeError) throw new Error(closeError.message)
   }
 
   const { error: tableError } = await adminClient
@@ -141,11 +163,14 @@ export async function clearTableAction(tableId: string) {
     p_action: 'clear_table',
     p_entity: 'table',
     p_entity_id: tableId,
-    p_details: { cleared_orders: active.map((o: any) => o.order_code) },
+    p_details: {
+      cancelled: unpaid.map((o: any) => o.order_code),
+      completed: paid.map((o: any) => o.order_code),
+    },
   })
 
   revalidatePath('/dashboard/tables')
-  return { cleared: active.length }
+  return { clear: true as const, cleared: unpaid.length, settled: paid.length }
 }
 
 export async function moveOrderTableAction(orderId: string, newTableId: string) {

@@ -44,6 +44,10 @@ export default function TablesPage() {
   const [selectedTable, setSelectedTable] = useState<TableWithOrders | null>(null)
   const [moveDialog, setMoveDialog] = useState<{ order: any; tables: any[] } | null>(null)
   const [clearTarget, setClearTarget] = useState<TableWithOrders | null>(null)
+  const [settlePrompt, setSettlePrompt] = useState<{
+    table: TableWithOrders
+    paid: { shortNumber: number | null; total: number; status: string }[]
+  } | null>(null)
   const [clearing, setClearing] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -71,15 +75,28 @@ export default function TablesPage() {
     }
   }
 
-  async function handleClearTable() {
-    if (!clearTarget || clearing) return
+  async function runClear(table: TableWithOrders, settleServed: boolean) {
+    if (clearing) return
     setClearing(true)
     try {
-      const { cleared } = await clearTableAction(clearTarget.id)
+      const result = await clearTableAction(table.id, { settleServed })
+
+      // Ada pesanan lunas: tampilkan nominalnya dulu sebelum ditutup sebagai selesai.
+      if ('needsConfirm' in result) {
+        setClearTarget(null)
+        setSettlePrompt({ table, paid: result.paid })
+        return
+      }
+
+      const parts = [
+        result.cleared > 0 ? `${result.cleared} tagihan dibatalkan` : null,
+        result.settled > 0 ? `${result.settled} pesanan lunas diselesaikan` : null,
+      ].filter(Boolean)
       toast.success(
-        cleared > 0 ? `${cleared} tagihan dibatalkan, ${clearTarget.name} kosong` : `${clearTarget.name} dikosongkan`
+        parts.length > 0 ? `${parts.join(', ')} — ${table.name} kosong` : `${table.name} dikosongkan`
       )
       setClearTarget(null)
+      setSettlePrompt(null)
       setSelectedTable(null)
       loadTables()
     } catch (e: any) {
@@ -275,18 +292,59 @@ export default function TablesPage() {
       <ConfirmDialog
         open={!!clearTarget}
         onOpenChange={(o) => !o && setClearTarget(null)}
-        onConfirm={handleClearTable}
+        onConfirm={() => clearTarget && runClear(clearTarget, false)}
         loading={clearing}
         title={`Kosongkan ${clearTarget?.name ?? 'meja'}?`}
         description={
           clearTarget && clearTarget.active_orders.length > 0
             ? `${clearTarget.active_orders.length} tagihan aktif (${formatRupiah(
                 clearTarget.active_orders.reduce((s: number, o: any) => s + Number(o.total ?? 0), 0)
-              )}) akan dibatalkan. Pesanan yang sudah dibayar atau sedang diproses dapur tidak bisa dikosongkan dari sini — gunakan Void di Kasir POS.`
+              )}) akan dibatalkan. Jika ada yang sudah lunas, nominalnya akan ditampilkan dulu sebelum diselesaikan.`
             : 'Meja akan ditandai kosong.'
         }
         confirmText="Kosongkan meja"
       />
+
+      {/* Pesanan lunas: tampilkan nominal, lalu butuh konfirmasi kedua. */}
+      <Dialog open={!!settlePrompt} onOpenChange={(o) => !o && setSettlePrompt(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Selesaikan pesanan lunas — {settlePrompt?.table.name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="text-[13px] leading-relaxed text-ink-muted">
+              Pesanan berikut sudah dibayar. Mengosongkan meja akan menutupnya sebagai
+              selesai tanpa refund. Untuk mengembalikan uang, gunakan Void di Kasir POS.
+            </p>
+            <ul className="space-y-1.5">
+              {settlePrompt?.paid.map((o, index) => (
+                <li key={o.shortNumber ?? index} className="flex items-baseline justify-between gap-3 text-[14px]">
+                  <span className="font-medium text-ink">
+                    #{String(o.shortNumber ?? 0).padStart(3, '0')}
+                    <span className="ml-2 font-normal text-ink-muted">{o.status}</span>
+                  </span>
+                  <span className="type-money text-ink">{formatRupiah(o.total)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="flex justify-between border-t border-white/60 pt-2 text-[14px] font-semibold text-ink">
+              <span>Total sudah dibayar</span>
+              <span className="type-money">
+                {formatRupiah((settlePrompt?.paid ?? []).reduce((s, o) => s + o.total, 0))}
+              </span>
+            </p>
+          </div>
+          <div className="flex justify-end gap-2 border-t pt-4">
+            <Button variant="outline" onClick={() => setSettlePrompt(null)}>Batal</Button>
+            <Button
+              disabled={clearing}
+              onClick={() => settlePrompt && runClear(settlePrompt.table, true)}
+            >
+              {clearing ? 'Memproses…' : 'Selesaikan & kosongkan'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
