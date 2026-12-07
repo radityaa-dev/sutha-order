@@ -34,6 +34,10 @@ BEGIN
   END IF;
 
   ALTER TABLE public.user_profiles DROP CONSTRAINT IF EXISTS user_profiles_role_check;
+  -- Akun lama tetap menyimpan role lamanya sebagai jejak audit, jadi role di
+  -- luar daftar baru hanya sah bila akunnya sudah dinonaktifkan. Tanpa klausa
+  -- is_active, ADD CONSTRAINT akan gagal pada baris stakeholder yang baru
+  -- dinonaktifkan di atas (23514).
   ALTER TABLE public.user_profiles ADD CONSTRAINT user_profiles_role_check
-    CHECK (role IN ('admin', 'kasir', 'dapur'));
+    CHECK (role IN ('admin', 'kasir', 'dapur') OR is_active = false);
 END $$;
