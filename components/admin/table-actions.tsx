@@ -7,8 +7,27 @@ import { ActionIcons } from './action-icons'
 import { deleteTable, regenerateToken } from '../../app/admin/(dashboard)/tables/actions'
 import { EditTableForm } from './table-form'
 import { toast } from 'sonner'
+import { ArrowRightLeft, Eraser } from 'lucide-react'
 
-export function TableActions({ table, onViewQR, onSuccess }: { table: any; onViewQR: () => void; onSuccess: () => void }) {
+/**
+ * Aksi tiap baris meja. Satu aksi utama terlihat (Lihat QR); sisanya di balik
+ * titik tiga agar tabel tetap tenang dan klik salah tidak menghapus apa pun.
+ */
+export function TableActions({
+  table,
+  onViewQR,
+  onSuccess,
+  onMove,
+  onClear,
+}: {
+  table: any
+  onViewQR: () => void
+  onSuccess: () => void
+  /** Pindahkan tagihan aktif ke meja lain; hanya ditampilkan bila ada tagihan. */
+  onMove?: () => void
+  /** Kosongkan meja; hanya ditampilkan bila meja tidak kosong. */
+  onClear?: () => void
+}) {
   const [showDelete, setShowDelete] = useState(false)
   const [showRegen, setShowRegen] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
@@ -49,12 +68,16 @@ export function TableActions({ table, onViewQR, onSuccess }: { table: any; onVie
           label: 'Lihat QR',
           icon: ActionIcons.ViewQR,
           onClick: onViewQR,
-          variant: 'outline'
+          variant: 'outline',
         }}
         items={[
+          ...(onMove ? [{ label: 'Pindah meja', icon: ArrowRightLeft, onClick: onMove }] : []),
+          ...(onClear
+            ? [{ label: 'Kosongkan meja', icon: Eraser, onClick: onClear, destructive: true }]
+            : []),
           { label: 'Edit', icon: ActionIcons.Edit, onClick: () => setShowEdit(true) },
           { label: 'Regenerate Token', icon: ActionIcons.Regenerate, destructive: true, onClick: () => setShowRegen(true) },
-          { label: 'Hapus', icon: ActionIcons.Delete, destructive: true, onClick: () => setShowDelete(true) }
+          { label: 'Hapus', icon: ActionIcons.Delete, destructive: true, onClick: () => setShowDelete(true) },
         ]}
       />
 

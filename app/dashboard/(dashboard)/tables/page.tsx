@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../../co
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select'
 import { formatRupiah } from '../../../../lib/format'
 import { toast } from 'sonner'
-import { Move, Table as TableIcon, Eraser } from 'lucide-react'
+import { Move, QrCode, Table as TableIcon } from 'lucide-react'
 
 interface TableWithOrders {
   id: string
@@ -173,32 +173,32 @@ export default function TablesPage() {
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex justify-end gap-1">
-                          {canManageTables && (
-                            <TableActions table={table} onViewQR={() => setQrTable(table)} onSuccess={loadTables} />
-                          )}
-                          {table.active_orders.length > 0 && (
+                          {canManageTables ? (
+                            <TableActions
+                              table={table}
+                              onViewQR={() => setQrTable(table)}
+                              onSuccess={loadTables}
+                              onMove={
+                                table.active_orders.length > 0
+                                  ? async () => {
+                                      const available = await getAvailableTables(table.id)
+                                      if ('failed' in available) {
+                                        toast.error(available.failed)
+                                        return
+                                      }
+                                      setMoveDialog({ order: table.active_orders[0], tables: available.tables })
+                                    }
+                                  : undefined
+                              }
+                              onClear={table.status !== 'kosong' ? () => setClearTarget(table) : undefined}
+                            />
+                          ) : (
                             <Button
-                              variant="ghost"
+                              variant="outline"
                               className="h-9 rounded-[var(--radius-sm)] px-2 text-[13px]"
-                              onClick={async () => {
-                                const available = await getAvailableTables(table.id)
-                                if ('failed' in available) {
-                                  toast.error(available.failed)
-                                  return
-                                }
-                                setMoveDialog({ order: table.active_orders[0], tables: available.tables })
-                              }}
+                              onClick={() => setQrTable(table)}
                             >
-                              <Move className="mr-1 h-3.5 w-3.5" /> Pindah
-                            </Button>
-                          )}
-                          {canManageTables && table.status !== 'kosong' && (
-                            <Button
-                              variant="ghost"
-                              className="h-9 rounded-[var(--radius-sm)] px-2 text-[13px] text-[var(--danger)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
-                              onClick={() => setClearTarget(table)}
-                            >
-                              <Eraser className="mr-1 h-3.5 w-3.5" /> Kosongkan
+                              <QrCode className="mr-1 h-3.5 w-3.5" /> Lihat QR
                             </Button>
                           )}
                         </div>
