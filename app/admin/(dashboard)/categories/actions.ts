@@ -3,13 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireAdmin } from '../../../../lib/auth'
 
 export async function getCategories() {
   const user = await requireAdmin()
   const { data, error } = await adminClient.from('categories').select('*').order('sort_order', { ascending: true })
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -17,7 +18,7 @@ export async function getCategoryById(id: string) {
   const user = await requireAdmin()
   const { data, error } = await adminClient.from('categories').select('*').eq('id', id).single()
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -28,7 +29,7 @@ export async function createCategory(data: { name: string }) {
     sort_order: 0,
   })
 
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/categories')
 }
 
@@ -36,7 +37,7 @@ export async function updateCategory(id: string, data: { name?: string; sort_ord
   const user = await requireAdmin()
   const { error } = await adminClient.from('categories').update(data).eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/categories')
 }
 
@@ -56,7 +57,7 @@ export async function deleteCategory(id: string) {
 
   const { error } = await adminClient.from('categories').delete().eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/categories')
 }
 

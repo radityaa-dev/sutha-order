@@ -1,6 +1,7 @@
 'use server'
 
 import { adminClient } from '@/lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '@/lib/auth'
 
 /** Log aktivitas sistem (audit). */
@@ -15,7 +16,7 @@ export async function getAuditLogs() {
     .order('created_at', { ascending: false })
     .limit(100)
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -32,6 +33,6 @@ export async function getVoidLogs() {
     `)
     .order('created_at', { ascending: false })
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }

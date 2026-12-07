@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireAdmin } from '../../../../lib/auth'
 
 export async function getMenus() {
@@ -11,7 +12,7 @@ export async function getMenus() {
     .select('*, categories(id, name)')
     .order('name')
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -65,7 +66,7 @@ export async function createMenu(formData: FormData) {
     seasonal_end
   }).select().single()
 
-  if (error) throw error
+  if (error) fail(error)
 
   if (modifierGroupIds.length > 0) {
     const records = modifierGroupIds.map((groupId: string, index: number) => ({
@@ -146,7 +147,7 @@ export async function updateMenu(id: string, formData: FormData) {
     .eq('id', id)
     .select()
 
-  if (error) throw error
+  if (error) fail(error)
   if (!count || count === 0) throw new Error('Menu tidak ditemukan')
 
   // Update modifier groups
@@ -171,7 +172,7 @@ export async function toggleMenuAvailability(id: string, is_available: boolean) 
     .update({ is_available })
     .eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/menus')
 }
 
@@ -179,6 +180,6 @@ export async function deleteMenu(id: string) {
   await requireAdmin()
   const { error } = await adminClient.from('menus').delete().eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/menus')
 }

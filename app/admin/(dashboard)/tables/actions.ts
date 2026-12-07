@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireAdmin } from '../../../../lib/auth'
 import { randomInt } from 'crypto'
 
@@ -37,7 +38,7 @@ export async function getTables() {
     .select('*')
     .order('name')
   
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -45,7 +46,7 @@ export async function createTable(name: string) {
   await requireAdmin()
   const token = await generateUniqueTableToken()
   const { error } = await adminClient.from('tables').insert({ name, token })
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/tables')
 }
 
@@ -57,7 +58,7 @@ export async function updateTable(id: string, name: string) {
     .eq('id', id)
     .select()
     
-  if (error) throw error
+  if (error) fail(error)
   if (!count || count === 0) throw new Error('Meja tidak ditemukan')
   
   revalidatePath('/admin/tables')
@@ -66,14 +67,14 @@ export async function updateTable(id: string, name: string) {
 export async function toggleTableStatus(id: string, is_active: boolean) {
   await requireAdmin()
   const { error } = await adminClient.from('tables').update({ is_active }).eq('id', id)
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/tables')
 }
 
 export async function deleteTable(id: string) {
   await requireAdmin()
   const { error } = await adminClient.from('tables').delete().eq('id', id)
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/tables')
 }
 
@@ -81,6 +82,6 @@ export async function regenerateToken(id: string) {
   await requireAdmin()
   const token = await generateUniqueTableToken()
   const { error } = await adminClient.from('tables').update({ token }).eq('id', id)
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/tables')
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { adminClient } from '@/lib/supabase/admin'
 import { requireFeature } from '@/lib/auth'
 import { orderStatusLabel } from '@/lib/labels'
+import { fail } from '@/lib/fail'
 
 // Meja: admin=full, kasir=view. Query & aksi tulis butuh 'full' (admin).
 async function requireTableUser() {
@@ -21,7 +22,21 @@ function isActiveOrder(o: any): boolean {
   return !INACTIVE_STATUSES.includes(o.order_status) && o.payment_status !== 'expired'
 }
 
-export async function getTablesWithOrders() {
+function failureMessage(error: { message?: string; code?: string }): string {
+  const msg = error.message ?? ''
+  // Kesalahan koneksi/kewenangan tidak ditampilkan mentah ke admin.
+  if (error.code === '42501' || /permission denied/i.test(msg)) {
+    return 'Tidak punya izin mengubah meja ini.'
+  }
+  if (error.code === 'PGRST202' || /Could not find the function/i.test(msg)) {
+    return 'Fungsi pembatalan pesanan belum tersedia di database. Jalankan migrasi terbaru.'
+  }
+  return msg && msg.length <= 200 ? msg : 'Gagal mengosongkan meja.'
+}
+
+export type TablesResult = { tables: any[] } | { failed: string }
+
+export async function getTablesWithOrders(): Promise<TablesResult> {
   await requireTableUser()
 
   const { data: tables, error } = await adminClient
@@ -47,14 +62,16 @@ export async function getTablesWithOrders() {
     .order('area')
     .order('name')
 
-  if (error) throw error
+  if (error) return { failed: failureMessage(error) }
 
   // Filter orders: hanya yang masih menempati meja
-  return tables.map((t: any) => ({
-    ...t,
-    active_orders: (t.orders || []).filter(isActiveOrder),
-    status: computeTableStatus(t),
-  }))
+  return {
+    tables: tables.map((t: any) => ({
+      ...t,
+      active_orders: (t.orders || []).filter(isActiveOrder),
+      status: computeTableStatus(t),
+    })),
+  }
 }
 
 function computeTableStatus(table: any): 'kosong' | 'terisi' | 'dipesan' {
@@ -68,7 +85,11 @@ function computeTableStatus(table: any): 'kosong' | 'terisi' | 'dipesan' {
   return 'terisi'
 }
 
-export async function getAvailableTables(excludeId?: string) {
+export type AvailableTablesResult =
+  | { tables: { id: string; name: string; area: string; capacity: number; status: 'kosong' }[] }
+  | { failed: string }
+
+export async function getAvailableTables(excludeId?: string): Promise<AvailableTablesResult> {
   await requireTableUser()
 
   // Ketersediaan dihitung dari pesanan aktif, bukan kolom tables.status:
@@ -78,12 +99,14 @@ export async function getAvailableTables(excludeId?: string) {
     .select('id, name, area, capacity, orders!table_id(order_status, payment_status)')
     .eq('is_active', true)
 
-  if (error) throw error
+  if (error) return { failed: failureMessage(error) }
 
-  return (data ?? [])
+  const tables = (data ?? [])
     .filter((t: any) => t.id !== excludeId)
     .filter((t: any) => !(t.orders || []).some(isActiveOrder))
-    .map(({ orders, ...t }: any) => ({ ...t, status: 'kosong' }))
+    .map(({ orders, ...t }: any) => ({ ...t, status: 'kosong' as const }))
+
+  return { tables }
 }
 
 export type ClearTableResult =
@@ -92,6 +115,7 @@ export type ClearTableResult =
       paid: { shortNumber: number | null; total: number; status: string }[]
     }
   | { clear: true; cleared: number; settled: number }
+  | { failed: string }
 
 /**
  * Kosongkan meja.
@@ -117,7 +141,7 @@ export async function clearTableAction(
     .not('order_status', 'in', '(completed,cancelled,expired,tidak_diambil)')
     .neq('payment_status', 'expired')
 
-  if (error) throw error
+  if (error) return { failed: failureMessage(error) }
 
   const active = orders ?? []
   // Satu-satunya pembeda yang aman: uangnya sudah masuk atau belum.
@@ -140,7 +164,7 @@ export async function clearTableAction(
       p_access_token: order.access_token,
       p_reason: 'Meja dikosongkan admin',
     })
-    if (cancelError) throw new Error(cancelError.message)
+    if (cancelError) return { failed: failureMessage(cancelError) }
   }
 
   if (paid.length > 0) {
@@ -149,14 +173,14 @@ export async function clearTableAction(
       .update({ order_status: 'completed', completed_at: new Date().toISOString() })
       .in('id', paid.map((o: any) => o.id))
       .eq('payment_status', 'paid')
-    if (closeError) throw new Error(closeError.message)
+    if (closeError) return { failed: failureMessage(closeError) }
   }
 
   const { error: tableError } = await adminClient
     .from('tables')
     .update({ status: 'kosong' })
     .eq('id', tableId)
-  if (tableError) throw tableError
+  if (tableError) return { failed: failureMessage(tableError) }
 
   await adminClient.rpc('log_activity', {
     p_user_id: user.id,
@@ -173,15 +197,21 @@ export async function clearTableAction(
   return { clear: true as const, cleared: unpaid.length, settled: paid.length }
 }
 
-export async function moveOrderTableAction(orderId: string, newTableId: string) {
+export type MoveTableResult = { moved: true } | { failed: string }
+
+export async function moveOrderTableAction(
+  orderId: string,
+  newTableId: string
+): Promise<MoveTableResult> {
   const user = await requireTableWrite()
 
-  const { data, error } = await adminClient.rpc('move_order_table', {
+  const { error } = await adminClient.rpc('move_order_table', {
     p_order_id: orderId,
     p_new_table_id: newTableId,
     p_created_by: user.id
   })
 
-  if (error) throw new Error(error.message)
-  return data
+  if (error) return { failed: failureMessage(error) }
+  revalidatePath('/dashboard/tables')
+  return { moved: true }
 }

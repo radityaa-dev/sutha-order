@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '../../../../lib/auth'
 
 // Pengguna & PIN: admin saja (katalog full).
@@ -16,7 +17,7 @@ export async function getUsers() {
     .select('id, full_name, email, role, is_active, created_at')
     .order('created_at', { ascending: false })
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -58,7 +59,7 @@ export async function updateUser(
     .update(input)
     .eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/dashboard/users')
 }
 
@@ -71,7 +72,7 @@ export async function deleteUser(id: string) {
 
   // Hapus profil (auth.users terhapus via ON DELETE CASCADE)
   const { error } = await adminClient.from('user_profiles').delete().eq('id', id)
-  if (error) throw error
+  if (error) fail(error)
 
   revalidatePath('/dashboard/users')
 }

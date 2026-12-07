@@ -52,27 +52,27 @@ export default function TablesPage() {
   const [loading, setLoading] = useState(false)
 
   const loadTables = useCallback(async () => {
-    try {
-      setTables(await getTablesWithOrders())
-    } catch (e: any) {
-      toast.error(e.message || 'Gagal memuat meja')
+    const result = await getTablesWithOrders()
+    if ('failed' in result) {
+      toast.error(result.failed)
+      return
     }
+    setTables(result.tables)
   }, [])
 
   useEffect(() => { loadTables() }, [loadTables])
 
   async function handleMoveConfirm(orderId: string, newTableId: string) {
     setLoading(true)
-    try {
-      await moveOrderTableAction(orderId, newTableId)
-      toast.success('Pesanan dipindah meja')
-      setMoveDialog(null)
-      loadTables()
-    } catch (e: any) {
-      toast.error(e.message || 'Gagal pindah meja')
-    } finally {
-      setLoading(false)
+    const result = await moveOrderTableAction(orderId, newTableId)
+    setLoading(false)
+    if ('failed' in result) {
+      toast.error(result.failed)
+      return
     }
+    toast.success('Pesanan dipindah meja')
+    setMoveDialog(null)
+    loadTables()
   }
 
   async function runClear(table: TableWithOrders, settleServed: boolean) {
@@ -80,6 +80,11 @@ export default function TablesPage() {
     setClearing(true)
     try {
       const result = await clearTableAction(table.id, { settleServed })
+
+      if ('failed' in result) {
+        toast.error(result.failed)
+        return
+      }
 
       // Ada pesanan lunas: tampilkan nominalnya dulu sebelum ditutup sebagai selesai.
       if ('needsConfirm' in result) {
@@ -176,12 +181,12 @@ export default function TablesPage() {
                               variant="ghost"
                               className="h-9 rounded-[var(--radius-sm)] px-2 text-[13px]"
                               onClick={async () => {
-                                try {
-                                  const available = await getAvailableTables(table.id)
-                                  setMoveDialog({ order: table.active_orders[0], tables: available })
-                                } catch (e: any) {
-                                  toast.error(e.message || 'Gagal memuat meja kosong')
+                                const available = await getAvailableTables(table.id)
+                                if ('failed' in available) {
+                                  toast.error(available.failed)
+                                  return
                                 }
+                                setMoveDialog({ order: table.active_orders[0], tables: available.tables })
                               }}
                             >
                               <Move className="mr-1 h-3.5 w-3.5" /> Pindah
@@ -234,12 +239,12 @@ export default function TablesPage() {
                       variant="outline"
                       className="mt-2 h-9 rounded-[var(--radius-sm)] px-2 text-[13px]"
                       onClick={async () => {
-                        try {
-                          const available = await getAvailableTables(selectedTable.id)
-                          setMoveDialog({ order, tables: available })
-                        } catch (e: any) {
-                          toast.error(e.message || 'Gagal memuat meja kosong')
+                        const available = await getAvailableTables(selectedTable.id)
+                        if ('failed' in available) {
+                          toast.error(available.failed)
+                          return
                         }
+                        setMoveDialog({ order, tables: available.tables })
                       }}
                     >
                       <Move className="mr-1 h-3.5 w-3.5" /> Pindah meja

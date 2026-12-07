@@ -1,6 +1,7 @@
 'use server'
 
 import { adminClient } from '@/lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '@/lib/auth'
 import { maskPhone } from '@/lib/remote/phone'
 import { jakartaDateKey, jakartaStartOfDay, jakartaEndOfDay } from '@/lib/time'
@@ -68,7 +69,7 @@ async function orderIdsByMethod(method: string, from: string, to: string): Promi
     .eq('status', 'paid')
     .gte('paid_at', from)
     .lt('paid_at', to)
-  if (error) throw error
+  if (error) fail(error)
   return Array.from(new Set((data ?? []).map((p: any) => p.order_id)))
 }
 
@@ -101,7 +102,7 @@ export async function getSalesHistory(
   }
 
   const { data, error, count } = await finalQuery.range(offset, offset + PAGE_SIZE - 1)
-  if (error) throw error
+  if (error) fail(error)
 
   const isAdmin = user.role === 'admin'
   const rows: HistoryRow[] = (data ?? []).map((row: any) => {
@@ -155,7 +156,7 @@ export async function getSalesDetail(orderId: string): Promise<HistoryDetail> {
   if (user.role === 'kasir') orderQuery = orderQuery.eq('created_by', user.id)
 
   const { data: order, error } = await orderQuery.maybeSingle()
-  if (error) throw error
+  if (error) fail(error)
   if (!order) throw new Error('Pesanan tidak ditemukan')
 
   const [{ data: items }, { data: payments }, { data: voids }] = await Promise.all([
@@ -215,7 +216,7 @@ export async function exportSalesHistoryCsv(filters: HistoryFilters): Promise<st
   }
 
   const { data, error } = await finalQuery
-  if (error) throw error
+  if (error) fail(error)
 
   const header = 'nomor,tanggal_wib,channel,meja,nama,ringkasan_item,total,metode,status,kasir'
   const lines = (data ?? []).map((row: any) => {

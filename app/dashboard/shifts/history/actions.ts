@@ -1,6 +1,7 @@
 'use server'
 
 import { adminClient } from '@/lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '@/lib/auth'
 
 const JAKARTA = 'Asia/Jakarta'
@@ -123,7 +124,7 @@ export async function getShiftHistory(): Promise<ShiftHistoryRow[]> {
     .select('id, user_id, opened_at, closed_at, opening_cash, total_cash, total_non_cash, counted_cash, cash_difference, reviewed_at, status')
     .order('opened_at', { ascending: false })
     .limit(100)
-  if (error) throw error
+  if (error) fail(error)
 
   const userIds = Array.from(new Set((data || []).map((s: any) => s.user_id)))
   const { data: profiles } = userIds.length

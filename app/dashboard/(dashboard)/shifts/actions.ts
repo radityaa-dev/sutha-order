@@ -1,6 +1,7 @@
 'use server'
 
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '../../../../lib/auth'
 
 async function requireShiftUser() {
@@ -16,7 +17,7 @@ export async function getMyShift() {
     .order('opened_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 

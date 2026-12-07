@@ -1,6 +1,7 @@
 'use server'
 
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '../../../../lib/auth'
 
 // Kasir POS hanya untuk role kasir (admin ditolak sesuai matriks).
@@ -47,7 +48,7 @@ export async function getMenuModifiers(menuId: string) {
     .from('menu_modifier_groups')
     .select('group_id, modifier_groups(*)')
     .eq('menu_id', menuId)
-  if (error) throw error
+  if (error) fail(error)
   return data.map((d: any) => d.modifier_groups)
 }
 
@@ -62,7 +63,7 @@ export async function getMyShift() {
     .order('opened_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -75,7 +76,7 @@ export async function getMyOpenShift() {
     .order('opened_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -111,7 +112,7 @@ export async function getActiveOpenBills() {
     .neq('payment_status', 'paid')
     .in('open_bill_status', ['pending_approval', 'approved'])
     .order('created_at', { ascending: false })
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -195,7 +196,7 @@ export async function getAdminUsers() {
     .eq('role', 'admin')
     .eq('is_active', true)
     .not('auth_pin_hash', 'is', null)
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -209,6 +210,6 @@ export async function getPosTables() {
     .select('id, name, area, capacity, status, is_active')
     .eq('is_active', true)
     .order('name')
-  if (error) throw error
+  if (error) fail(error)
   return data
 }

@@ -1,6 +1,7 @@
 'use server'
 
 import { adminClient } from '@/lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireFeature } from '@/lib/auth'
 
 // Bundle termasuk katalog: admin saja (full).
@@ -24,7 +25,7 @@ export async function getBundles() {
     `)
     .order('created_at', { ascending: false })
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -37,7 +38,7 @@ export async function createBundle(input: { name: string; description?: string; 
     .select()
     .single()
 
-  if (error) throw error
+  if (error) fail(error)
 
   if (input.items.length > 0) {
     const items = input.items.map(item => ({
@@ -66,7 +67,7 @@ export async function updateBundle(id: string, input: { name?: string; descripti
     .update({ name, description, price, is_active })
     .eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
 
   if (items) {
     await adminClient.from('bundle_items').delete().eq('bundle_id', id)
@@ -98,7 +99,7 @@ export async function deleteBundle(id: string) {
   await adminClient.from('bundle_items').delete().eq('bundle_id', id)
   const { error } = await adminClient.from('bundles').delete().eq('id', id)
 
-  if (error) throw error
+  if (error) fail(error)
 }
 
 export async function getMenusForBundle() {
@@ -111,6 +112,6 @@ export async function getMenusForBundle() {
     .eq('is_active', true)
     .order('name')
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }

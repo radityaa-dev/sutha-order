@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { adminClient } from '../../../../lib/supabase/admin'
+import { fail } from '@/lib/fail'
 import { requireAdmin } from '../../../../lib/auth'
 
 export async function getModifierGroups() {
@@ -11,7 +12,7 @@ export async function getModifierGroups() {
     .select('*, modifier_options(*), menu_modifier_groups(menu_id)')
     .order('sort_order', { ascending: true })
 
-  if (error) throw error
+  if (error) fail(error)
   return data
 }
 
@@ -75,7 +76,7 @@ export async function updateModifierGroup(id: string, data: any) {
 export async function deleteModifierGroup(id: string) {
   await requireAdmin()
   const { error } = await adminClient.from('modifier_groups').delete().eq('id', id)
-  if (error) throw error
+  if (error) fail(error)
   revalidatePath('/admin/modifiers')
 }
 
@@ -85,6 +86,6 @@ export async function getModifierGroupsForMenu(menuId: string) {
     .select('group_id')
     .eq('menu_id', menuId)
   
-  if (error) throw error
+  if (error) fail(error)
   return data.map(d => d.group_id)
 }
