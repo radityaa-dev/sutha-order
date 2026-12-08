@@ -107,9 +107,11 @@ export function MenuForm({ categories, modifierGroups, initialData, open, onOpen
       if (image) {
         formData.append('image', image)
       }
-      
+
       if (isEdit && initialData.image_url) {
         formData.append('old_image_url', initialData.image_url)
+        // Pratinjau kosong + tidak ada file baru = pengguna menekan "hapus gambar".
+        if (!image && !preview) formData.append('remove_image', 'true')
       }
 
       if (isEdit) {

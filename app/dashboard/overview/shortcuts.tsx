@@ -10,12 +10,6 @@ const LINKS = [
     icon: BarChart2,
   },
   {
-    href: '/dashboard/top-menu',
-    label: 'Menu Terlaris',
-    detail: 'Lima menu teratas tiap kategori',
-    icon: UtensilsIcon,
-  },
-  {
     href: '/dashboard/monitor',
     label: 'Monitor kasir',
     detail: 'Shift aktif dan rekap hari ini',

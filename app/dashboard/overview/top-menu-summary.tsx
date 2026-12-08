@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
-import { ArrowRight, Loader2, Trophy } from 'lucide-react'
+import { Loader2, Trophy } from 'lucide-react'
 import { getTopMenu, type TopMenuResult } from '../../dashboard/(dashboard)/top-menu/actions'
 
 /** Ringkasan Top 5 hari ini untuk beranda admin. */
@@ -35,12 +34,6 @@ export function TopMenuSummary() {
           </CardTitle>
           <p className="text-[12px] text-ink-muted">Porsi terjual hari ini</p>
         </div>
-        <Link
-          href="/dashboard/top-menu"
-          className="flex items-center gap-0.5 text-[13px] font-medium text-[var(--brand-700)] hover:underline"
-        >
-          Semua <ArrowRight className="h-3 w-3" />
-        </Link>
       </CardHeader>
       <CardContent className="pt-0">
         {loading ? (

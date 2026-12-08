@@ -98,9 +98,10 @@ export async function updateMenu(id: string, formData: FormData): Promise<MenuSa
   const seasonal_end = formData.get('seasonal_end') as string | null
   const image = formData.get('image') as File | null
   const old_image_url = formData.get('old_image_url') as string | null
+  const remove_image = formData.get('remove_image') === 'true'
   const modifierGroupIds = JSON.parse(formData.get('modifierGroupIds') as string || '[]')
 
-  let image_url = old_image_url
+  let image_url = remove_image ? null : old_image_url
 
   if (image && image.size > 0) {
     if (image.size > 2 * 1024 * 1024) {
@@ -130,6 +131,17 @@ export async function updateMenu(id: string, formData: FormData): Promise<MenuSa
       } catch (err) {
         console.error('Gagal hapus gambar lama:', err)
       }
+    }
+  } else if (remove_image && old_image_url) {
+    // Hapus berkas lama dari storage; kegagalan storage tidak boleh membatalkan
+    // perubahan data (menu sudah tidak menunjuk berkas itu).
+    try {
+      const oldFileName = old_image_url.split('/').pop()
+      if (oldFileName) {
+        await adminClient.storage.from('menu-images').remove([oldFileName])
+      }
+    } catch (err) {
+      console.error('Gagal hapus gambar lama:', err)
     }
   }
 

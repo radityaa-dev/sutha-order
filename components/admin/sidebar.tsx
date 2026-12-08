@@ -12,14 +12,13 @@ import type { Role } from '../../lib/auth'
 import {
   LayoutDashboard, MonitorIcon, ClockIcon, ShoppingBagIcon, TableIcon,
   CookingPot, UtensilsIcon, FolderIcon, MenuIcon, Package,
-  BarChart2, UsersIcon, FileText, LogOut, MenuIcon as MenuOpen, SettingsIcon,
+  UsersIcon, FileText, LogOut, MenuIcon as MenuOpen, SettingsIcon,
   type LucideIcon,
 } from 'lucide-react'
 
 // Ikon per kunci `icon` dari lib/permissions.ts NAV_GROUPS.
 const ICONS: Record<string, LucideIcon> = {
   home: LayoutDashboard,
-  chart: BarChart2,
   pos: MonitorIcon,
   clock: ClockIcon,
   monitor: UsersIcon,

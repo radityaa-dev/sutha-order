@@ -21,8 +21,8 @@ export function AddButton({
   disabled?: boolean
   disabledHint?: string
 }) {
-  const { store } = useCustomerCart()
-  const addItem = store((s) => s.addItem)
+  const { useStore } = useCustomerCart()
+  const addItem = useStore((s) => s.addItem)
   const [detail, setDetail] = useState<{ menu: CustomerMenu } | null>(null)
 
   if (!menu.is_available) {

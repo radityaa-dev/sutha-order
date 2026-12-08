@@ -30,13 +30,8 @@ export function MenuActions({ menu, categories, modifierGroups, onSuccess }: any
   return (
     <>
       <RowActions
-        primary={{
-          label: 'Edit',
-          icon: ActionIcons.Edit,
-          variant: 'outline',
-          onClick: () => setShowEdit(true)
-        }}
         items={[
+          { label: 'Edit', icon: ActionIcons.Edit, onClick: () => setShowEdit(true) },
           { label: 'Hapus', icon: ActionIcons.Delete, destructive: true, onClick: () => setShowDelete(true) }
         ]}
       />

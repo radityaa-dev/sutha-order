@@ -99,7 +99,6 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Penjualan',
     items: [
       { feature: 'salesHistory', name: 'Riwayat Penjualan', href: '/dashboard/history', level: 'view', icon: 'history' },
-      { feature: 'topMenu', name: 'Menu Terlaris', href: '/dashboard/top-menu', level: 'view', icon: 'chart' },
     ],
   },
   {
@@ -107,7 +106,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       // Satu halaman meja: daftar, tagihan, QR, CRUD, pindah meja.
       { feature: 'floorPlan', name: 'Meja', href: '/dashboard/tables', level: 'view', icon: 'tables' },
-      { feature: 'kitchen', name: 'Dapur & Bar', href: '/dashboard/kitchen', level: 'view', icon: 'kitchen' },
+      // Admin/kasir tidak butuh menu ini: pesanan yang sama sudah ada di Order
+      // Masuk. Dapur tetap melihatnya karena itu beranda stasiun mereka.
+      { feature: 'kitchen', name: 'Dapur & Bar', href: '/dashboard/kitchen', level: 'full', icon: 'kitchen' },
     ],
   },
   {

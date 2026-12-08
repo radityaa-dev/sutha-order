@@ -112,13 +112,14 @@ export function CheckoutFlow({
   taxRate: number
   remote?: RemoteCheckout
 }) {
-  const { store, ui } = useCustomerCart()
-  const items = store((s) => s.items)
-  const updateQty = store((s) => s.updateQty)
-  const removeItem = store((s) => s.removeItem)
-  const setLine = store((s) => s.setLine)
-  const open = ui((s) => s.open)
-  const setOpen = ui((s) => s.setOpen)
+  const { useStore, useUi } = useCustomerCart()
+  const items = useStore((s) => s.items)
+  const updateQty = useStore((s) => s.updateQty)
+  const removeItem = useStore((s) => s.removeItem)
+  const setLine = useStore((s) => s.setLine)
+  const clearCart = useStore((s) => s.clearCart)
+  const open = useUi((s) => s.open)
+  const setOpen = useUi((s) => s.setOpen)
 
   const [step, setStep] = useState<Step>('cart')
   const [editing, setEditing] = useState<{ menu: CustomerMenu; item: any } | null>(null)
@@ -311,7 +312,7 @@ export function CheckoutFlow({
         status: isRemote ? 'pending' : paymentMode === 'tunai_kasir' ? 'menunggu_bayar_tunai' : 'pending',
       })
 
-      store.getState().clearCart()
+      clearCart()
       setOpen(false)
       // Layar 8: Pesanan Berhasil Diterima.
       window.location.assign(`/order/${data.access_token}?baru=1`)

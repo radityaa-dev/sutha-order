@@ -5,9 +5,9 @@ import { useCustomerCart } from '../../lib/cart-context'
 
 /** Tombol keranjang di header meja dan pesan online (satu bentuk untuk kedua mode). */
 export function CartButton({ disabled = false }: { disabled?: boolean }) {
-  const { store, ui } = useCustomerCart()
-  const items = store((s) => s.items)
-  const setOpen = ui((s) => s.setOpen)
+  const { useStore, useUi } = useCustomerCart()
+  const items = useStore((s) => s.items)
+  const setOpen = useUi((s) => s.setOpen)
   const count = items.reduce((n, i) => n + i.qty, 0)
 
   if (count === 0) return null

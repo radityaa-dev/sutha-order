@@ -24,8 +24,10 @@ type UiStoreHook = ReturnType<typeof createUiStore>
 interface CustomerCartContextValue {
   mode: CustomerMode
   cartKey: string
-  store: CartStoreHook
-  ui: UiStoreHook
+  // Nama diawali `use` supaya React Compiler mengenalinya sebagai hook dan
+  // tidak memoisasi pemanggilannya secara kondisional (crash "Should have a queue").
+  useStore: CartStoreHook
+  useUi: UiStoreHook
 }
 
 const CustomerCartContext = createContext<CustomerCartContextValue | null>(null)
@@ -50,9 +52,9 @@ export function CustomerCartProvider({
     return {
       mode,
       cartKey,
-      store: useCartStoreFor(cartKey),
+      useStore: useCartStoreFor(cartKey),
       // State buka/tutup sheet tidak perlu bertahan antar halaman.
-      ui: createUiStore(),
+      useUi: createUiStore(),
     }
     // cartKey sudah menentukan store; mode hanya untuk pembacaan.
   }, [cartKey, mode])
@@ -70,6 +72,6 @@ export function useCustomerCart(): CustomerCartContextValue {
 
 /** Isi keranjang saja, untuk komponen yang tidak membuka sheet. */
 export function useCustomerCartItems() {
-  const { store } = useCustomerCart()
-  return store((s) => s.items)
+  const { useStore } = useCustomerCart()
+  return useStore((s) => s.items)
 }

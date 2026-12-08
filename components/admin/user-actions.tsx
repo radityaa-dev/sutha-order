@@ -30,13 +30,8 @@ export function UserActions({ user, onSuccess }: { user: any; onSuccess: () => v
   return (
     <>
       <RowActions
-        primary={{
-          label: 'Edit',
-          icon: ActionIcons.Edit,
-          onClick: () => setShowEdit(true),
-          variant: 'outline',
-        }}
         items={[
+          { label: 'Edit', icon: ActionIcons.Edit, onClick: () => setShowEdit(true) },
           { label: 'Hapus', icon: ActionIcons.Delete, destructive: true, onClick: () => setShowDelete(true) },
         ]}
       />
