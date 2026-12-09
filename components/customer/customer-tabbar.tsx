@@ -29,7 +29,9 @@ export function CustomerTabBar({
   ]
 
   return (
-    <nav className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[456px]">
+    // z-30: di bawah sheet keranjang/checkout (z-50) agar tombol di footer
+    // sheet tidak tertutup navigasi bawah.
+    <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto max-w-[456px]">
       <div className="glass flex gap-1 rounded-[18px] p-1">
         {tabs.map((tab) => {
           const Icon = tab.icon

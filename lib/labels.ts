@@ -63,6 +63,17 @@ export const CHANNEL_LABEL: Record<string, string> = {
   pos: 'Kasir',
 }
 
+/**
+ * Nama meja yang siap tampil.
+ * Admin mengisi nama meja "Meja 1"; penanda "Meja" ditambahkan di sini hanya
+ * bila namanya belum memuatnya, supaya tidak tampil "Meja Meja 1".
+ */
+export function tableLabel(name: string | null | undefined): string {
+  const trimmed = (name ?? '').trim()
+  if (!trimmed) return 'Meja'
+  return /^meja\b/i.test(trimmed) ? trimmed : `Meja ${trimmed}`
+}
+
 export const PAYMENT_METHOD_LABEL: Record<string, string> = {
   xendit_online: 'Xendit online',
   cash: 'Tunai',

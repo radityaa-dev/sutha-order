@@ -6,6 +6,8 @@
  * perbedaan perilaku harus terlihat di satu berkas ini.
  */
 
+import { tableLabel } from '../labels'
+
 export type CustomerMode = 'table' | 'online'
 
 export interface PaymentOption {
@@ -85,7 +87,7 @@ export function modeConfig(
     return {
       mode,
       headerLabel: 'Sutha Corner',
-      headerSubLabel: opts.tableName ? `Meja ${opts.tableName}` : 'Meja',
+      headerSubLabel: tableLabel(opts.tableName),
       allowsCash: true,
       requiresPhone: false,
       requiresSchedule: false,

@@ -9,6 +9,7 @@ import {
   REMOTE_STEP_INDEX,
   PAYMENT_STATUS_LABEL,
   SERVING_METHOD_LABEL,
+  tableLabel,
 } from '../../lib/labels'
 import { PayButton } from './pay-button'
 import { Order } from '../../lib/types'
@@ -200,7 +201,7 @@ export default function OrderStatusClient({
   }
 
   const headerDetail = [
-    order.tables?.name ? `Meja ${order.tables.name}` : null,
+    order.tables?.name ? tableLabel(order.tables.name) : null,
     order.serving_method ? SERVING_LABEL[order.serving_method] ?? null : null,
   ].filter(Boolean)
 

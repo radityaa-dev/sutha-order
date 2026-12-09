@@ -327,7 +327,9 @@ export function CheckoutFlow({
   if (!open) return null
 
   return (
-    <div className="stage fixed inset-0 z-40 flex flex-col" role="dialog" aria-modal="true">
+    // z-50: harus di atas tab bar bawah (z-40), yang dirender sesudah sheet
+    // ini di halaman dan kini menutupi tombol "Lanjut Checkout".
+    <div className="stage fixed inset-0 z-50 flex flex-col" role="dialog" aria-modal="true">
       <header className="glass-bar sticky top-0 z-10 flex items-center gap-2 border-b px-2 py-2">
         <button
           type="button"
