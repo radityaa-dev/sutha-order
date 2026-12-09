@@ -198,6 +198,13 @@ export async function deleteMenu(id: string) {
   await requireAdmin()
   const { error } = await adminClient.from('menus').delete().eq('id', id)
 
-  if (error) fail(error)
+  // 23503 = foreign key. Hanya menolak bila migration 028 belum diterapkan;
+  // order_items.menu_id sudah ON DELETE SET NULL sehingga hapus selalu boleh.
+  if (error) {
+    if (error.code === '23503') {
+      throw new Error('Menu masih dipakai data lain. Jalankan migration 028 lalu coba lagi.')
+    }
+    fail(error)
+  }
   revalidatePath('/admin/menus')
 }

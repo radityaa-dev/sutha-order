@@ -21,7 +21,8 @@ export function MenuActions({ menu, categories, modifierGroups, onSuccess }: any
       setShowDelete(false)
       onSuccess()
     } catch (e) {
-      toast.error('Gagal menghapus')
+      // Tampilkan sebab asli, bukan "Gagal menghapus" yang menyembunyikan masalah.
+      toast.error(e instanceof Error ? e.message : 'Gagal menghapus')
     } finally {
       setLoading(false)
     }

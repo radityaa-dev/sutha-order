@@ -60,6 +60,24 @@ export function MenuBrowser({
 
   return (
     <div>
+      {/* Hero: foto suasana kafe. Satu gambar untuk kedua mode (meja & online)
+          karena keduanya memakai menu yang sama. Prioritas tinggi: elemen
+          pertama yang terlihat, jadi LCP halaman ini. */}
+      <div className="relative -mx-4 aspect-[16/9] w-[calc(100%+2rem)] overflow-hidden">
+        <Image
+          src="/images/fotogrup.jpeg"
+          alt="Suasana Sutha Corner"
+          fill
+          priority
+          sizes="(max-width: 480px) 100vw, 480px"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_45%,rgb(0_0_0/0.55)_100%)]" />
+        <p className="absolute bottom-3 left-4 right-4 text-[15px] font-semibold text-white drop-shadow-[0_1px_6px_rgb(0_0_0/0.45)]">
+          Sutha Corner
+        </p>
+      </div>
+
       <div className="glass-bar sticky top-[60px] z-[6] -mx-4 px-4 pb-2 pt-2">
         <div className="relative">
           <Search
@@ -90,7 +108,7 @@ export function MenuBrowser({
         </div>
 
         {categories.length > 1 && (
-          <div className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mt-2 -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <Chip active={!category} onClick={() => setCategory('')}>
               Semua
             </Chip>
