@@ -38,3 +38,23 @@ test('tab aktif tidak bergantung pada pathname (query ?meja tidak boleh memecah 
   )
   assert.match(src, /tab\.key === active/, 'highlight tab tidak memakai prop `active`')
 })
+
+// Buka /order langsung (tab lama, reload, bookmark) tidak boleh kehilangan meja.
+// Middleware mengingat meja terakhir di cookie dan menambahkan ?meja= bila absen.
+test('middleware mengingat meja dari /m/<token> dan mengisi ulang ?meja di /order', () => {
+  const src = read('middleware.ts')
+  assert.match(src, /const TABLE_COOKIE = 'sutha_meja'/, 'cookie meja belum didefinisikan')
+  assert.match(src, /tableTokenFrom\(pathname\)/, '/m/<token> tidak mencatat cookie meja')
+  assert.match(
+    src,
+    /request\.cookies\.get\(TABLE_COOKIE\)/,
+    '/order tidak mencoba memulihkan meja dari cookie'
+  )
+  assert.match(
+    src,
+    /url\.searchParams\.set\('meja', remembered\)/,
+    '/order tidak menambahkan ?meja= dari cookie'
+  )
+  // Mode online yang dipilih sadar harus melupakan meja lama.
+  assert.match(src, /cookies\.delete\(TABLE_COOKIE\)/, 'cookie meja tidak dibersihkan di /pesan')
+})

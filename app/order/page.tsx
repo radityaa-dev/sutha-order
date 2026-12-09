@@ -4,7 +4,7 @@ import { CustomerTabBar } from '../../components/customer/customer-tabbar'
 export const dynamic = 'force-dynamic'
 
 /** Token meja dibuat md5/Base62 (alfanumerik); batasi bentuk agar URL tetap wajar. */
-const TABLE_TOKEN_RE = /^[a-zA-Z0-9-]{1,64}$/
+const TABLE_TOKEN_RE = /^[a-zA-Z0-9]{1,64}$/
 
 /**
  * Layar 9 wireframe: Riwayat / Status Pesanan.

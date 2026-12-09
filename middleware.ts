@@ -7,6 +7,11 @@ import { isRole } from './lib/roles'
 // Role types
 type Role = 'admin' | 'kasir' | 'dapur'
 
+// Konteks meja pelanggan: diingat 30 hari per perangkat, hanya untuk navigasi.
+const TABLE_COOKIE = 'sutha_meja'
+const TABLE_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
+const TABLE_TOKEN_RE = /^[a-zA-Z0-9]{1,64}$/
+
 // Define route access rules.
 // Rute yang punya padanan fitur di lib/permissions.ts diturunkan dari PERMISSIONS
 // (satu sumber). Hanya rute tanpa fitur / publik yang ditulis manual di sini.
@@ -261,8 +266,46 @@ export async function middleware(request: NextRequest) {
         }
     }
 
+    // ---------------- Konteks meja pelanggan ----------------
+    // URL /m/<token> adalah satu-satunya tempat token meja diketahui. Tanpa
+    // dua langkah di bawah, pelanggan yang membuka /order langsung (tab lama,
+    // reload, bookmark) kehilangan meja dan tab Menu jatuh ke /pesan online.
+    const tableToken = tableTokenFrom(pathname)
+    if (tableToken) {
+        // Ingat meja terakhir per perangkat. Nilai hanya untuk navigasi.
+        supabaseResponse.cookies.set(TABLE_COOKIE, tableToken, {
+            path: '/',
+            sameSite: 'lax',
+            maxAge: TABLE_COOKIE_MAX_AGE,
+        })
+        return supabaseResponse
+    }
+
+    if (pathname === '/order' && !request.nextUrl.searchParams.has('meja')) {
+        const remembered = request.cookies.get(TABLE_COOKIE)?.value
+        if (remembered && TABLE_TOKEN_RE.test(remembered)) {
+            const url = request.nextUrl.clone()
+            url.searchParams.set('meja', remembered)
+            return redirectWithCookies(request, supabaseResponse, url.toString())
+        }
+    }
+
+    // Masuk mode online secara sadar: lupakan meja terakhir, agar tab Menu
+    // dari /order kembali ke /pesan — bukan ke meja lama.
+    if (pathname === '/pesan' && request.cookies.has(TABLE_COOKIE)) {
+        supabaseResponse.cookies.delete(TABLE_COOKIE)
+        return supabaseResponse
+    }
+
     // Tidak ada redirect: kembalikan supabaseResponse agar cookie refresh ikut terkirim.
     return supabaseResponse
+}
+
+/** Token meja dari /m/<token>, atau null. Token adalah string acak [A-Za-z0-9]. */
+function tableTokenFrom(pathname: string): string | null {
+    if (!pathname.startsWith('/m/')) return null
+    const token = pathname.slice(3)
+    return TABLE_TOKEN_RE.test(token) ? token : null
 }
 
 export const config = {
