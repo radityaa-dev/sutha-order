@@ -38,6 +38,17 @@ test('webhook invoice tidak dikenal dijawab 404, bukan 500', () => {
   assert.ok(/result === 'not_found'/.test(hook) && /status: 404/.test(hook), 'webhook tidak menjawab 404 untuk invoice tak dikenal')
 })
 
+// Temuan security review: 404 untuk invoice yang BARU dibuat dapat menekan
+// callback sah di jendela createInvoice -> insert(payments). Invoice muda
+// harus tetap retryable (5xx), bukan final.
+test('payment yang belum terlihat di jendela balapan tetap retryable', () => {
+  const sync = read('lib/payments/syncPayment.ts')
+  assert.ok(/SYNC_RACE_WINDOW_MS/.test(sync), 'jendela balapan tidak didefinisikan')
+  const notFoundBlock = sync.split("if (!payment) {")[1]?.split('// Validasi amount')[0] ?? ''
+  assert.match(notFoundBlock, /SYNC_RACE_WINDOW_MS\)/, 'invoice muda tidak dibedakan dari invoice asing')
+  assert.match(notFoundBlock, /throw new Error\('Payment record not visible yet'\)/, 'invoice muda harus melempar (500/retry), bukan 404 final')
+})
+
 test('parseXenditError tidak pernah mengembalikan teks mentah provider', () => {
   const src = read('lib/xendit.ts')
   // Pastikan fallback bukan `msg ||` yang meneruskan pesan provider.

@@ -1,5 +1,12 @@
 import { adminClient } from '../supabase/admin'
 
+/**
+ * Jendela balapan createInvoice → insert(payments). Selama ini, payment yang
+ * belum terlihat dianggap "belum tersedia" (retryable), bukan "bukan milik
+ * kita". Cukup longgar: Xendit retry dengan jeda menit, bukan detik.
+ */
+const SYNC_RACE_WINDOW_MS = 2 * 60 * 1000
+
 export async function syncPayment(invoice: any) {
   // Validasi amount
   const { data: payment, error: paymentError } = await adminClient
@@ -14,9 +21,21 @@ export async function syncPayment(invoice: any) {
   }
 
   if (!payment) {
-    // Invoice yang tidak berasal dari aplikasi ini (mis. body "Test and save"
-    // di dashboard Xendit) BUKAN error server: jawab 'not_found' agar webhook
-    // merespons 404 dan Xendit tidak menganggap server rusak lalu terus retry.
+    // Invoice yang tidak dikenal bisa berarti dua hal, dan keduanya harus
+    // dibedakan agar uang pelanggan tidak hilang diam-diam:
+    //  a) Bukan buatan aplikasi ini (mis. tombol "Test and save" di dashboard
+    //     Xendit) → tidak akan pernah cocok; 404 agar Xendit berhenti retry.
+    //  b) Jendela balapan: invoice sudah dibuat di Xendit tetapi baris
+    //     `payments` belum ter-insert (createInvoice → insert). Callback yang
+    //     datang di jendela ini harus dianggap retryable (500), bukan final.
+    // Jendela (b) hidup hanya beberapa detik setelah invoice dibuat; invoice
+    // yang lebih tua dari itu pasti bukan milik kita yang tertunda.
+    const createdAt = Date.parse(invoice?.created ?? '')
+    const ageMs = Number.isFinite(createdAt) ? Date.now() - createdAt : Infinity
+    if (ageMs < SYNC_RACE_WINDOW_MS) {
+      console.error('[SYNC] Payment belum tercatat (kemungkinan balapan insert):', invoice.id)
+      throw new Error('Payment record not visible yet')
+    }
     console.error('[SYNC] Payment not found for invoice:', invoice.id)
     return 'not_found'
   }
