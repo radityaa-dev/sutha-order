@@ -60,33 +60,22 @@ export function MenuBrowser({
 
   return (
     <div>
-      {/* Hero: dua foto suasana kafe berdempet. Satu set untuk kedua mode
-          (meja & online) karena keduanya memakai menu yang sama. Foto utama
-          diberi priority: elemen pertama yang terlihat, LCP halaman ini. */}
-      <div className="relative -mx-4 w-[calc(100%+2rem)]">
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <Image
-            src="/images/fotogrup2.jpeg"
-            alt="Hidangan Sutha Corner"
-            fill
-            priority
-            sizes="(max-width: 480px) 100vw, 480px"
-            className="object-cover"
-          />
-        </div>
-        <div className="relative aspect-[21/9] overflow-hidden">
-          <Image
-            src="/images/fotogrup.jpeg"
-            alt="Suasana Sutha Corner"
-            fill
-            sizes="(max-width: 480px) 100vw, 480px"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_40%,rgb(0_0_0/0.55)_100%)]" />
-          <p className="absolute bottom-2.5 left-4 text-[15px] font-semibold text-white drop-shadow-[0_1px_6px_rgb(0_0_0/0.45)]">
-            Sutha Corner
-          </p>
-        </div>
+      {/* Hero: satu foto minuman (latte art). Dipakai kedua mode (meja &
+          online) karena menunya sama. `priority`: elemen pertama yang
+          terlihat, jadi LCP halaman ini. */}
+      <div className="relative -mx-4 aspect-[4/3] w-[calc(100%+2rem)] overflow-hidden">
+        <Image
+          src="/images/fotogrup.jpeg"
+          alt="Latte art Sutha Corner"
+          fill
+          priority
+          sizes="(max-width: 480px) 100vw, 480px"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_45%,rgb(0_0_0/0.55)_100%)]" />
+        <p className="absolute bottom-3 left-4 right-4 text-[15px] font-semibold text-white drop-shadow-[0_1px_6px_rgb(0_0_0/0.45)]">
+          Sutha Corner
+        </p>
       </div>
 
       <div className="glass-bar sticky top-[60px] z-[6] -mx-4 px-4 pb-2 pt-2">
@@ -176,13 +165,13 @@ export function MenuBrowser({
                     )}
                   >
                     {menu.image_url ? (
-                      <div className="relative aspect-[16/10] w-full bg-[var(--surface-sunken)]">
+                      <div className="relative aspect-[4/3] w-full bg-[var(--surface-sunken)]">
                         <Image
                           src={menu.image_url}
                           alt={menu.name}
                           fill
                           sizes="(max-width: 480px) 100vw, 480px"
-                          className="object-cover"
+                          className="object-contain"
                         />
                         {!menu.is_available && (
                           <span className="glass absolute left-3 top-3 rounded-xl px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">
