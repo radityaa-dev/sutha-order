@@ -22,8 +22,9 @@ export const PERMISSIONS = {
   shiftHistory: { admin: 'full', kasir: 'none', dapur: 'none' },
   // Layar dapur/bar dan ubah status Diproses -> Siap.
   kitchen: { admin: 'view', kasir: 'view', dapur: 'full' },
-  // Daftar order masuk.
-  orders: { admin: 'view', kasir: 'full', dapur: 'view' },
+  // Daftar order masuk. Admin & kasir boleh mengubah status di sini;
+  // dapur hanya memantau (status diubah di layar dapurnya).
+  orders: { admin: 'full', kasir: 'full', dapur: 'view' },
   // Meja: daftar, status, QR, pindah tagihan.
   floorPlan: { admin: 'full', kasir: 'view', dapur: 'none' },
   // Menu, kategori, add-on, bundle, QR meja, pengaturan, pengguna dan PIN.

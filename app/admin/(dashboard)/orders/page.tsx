@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../../components
 import { updateOrderStatus } from './actions'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../../components/ui/table'
 import { OrderActions } from '../../../../components/admin/order-actions'
+import { useCan } from '../../../../lib/use-permissions'
 import { Input } from '../../../../components/ui/input'
 
 const CHANNEL_FILTERS = [
@@ -112,6 +113,9 @@ function OrderTable({
   onAction: (order: any, status: string) => void
   onChanged: () => void
 }) {
+  // Pagar sebenarnya di server (requireFeature 'orders','full'); ini hanya
+  // menyembunyikan tombol dari peran yang memang tidak berhak (temuan R18).
+  const canEdit = useCan('orders', 'full')
   return (
     <div className="border rounded-[var(--radius-sm)] overflow-hidden">
       <div className="overflow-x-auto">
@@ -145,7 +149,11 @@ function OrderTable({
                 <TableCell>Rp {order.total?.toLocaleString()}</TableCell>
                 <TableCell><Badge variant="outline">{order.order_status}</Badge></TableCell>
                 <TableCell className="text-right">
-                  <OrderActions order={order} onAction={onAction} onChanged={onChanged} />
+                  {canEdit ? (
+                    <OrderActions order={order} onAction={onAction} onChanged={onChanged} />
+                  ) : (
+                    <span className="text-[13px] text-ink-faint">—</span>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
