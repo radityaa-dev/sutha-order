@@ -6,7 +6,7 @@ import { resolveRemoteSettings, type RemoteSettings } from '@/lib/remote/setting
 import { remoteSettingsInputSchema } from '@/lib/remote/settings-schema'
 
 const COLUMNS =
-  'online_ordering_enabled, opening_hours, max_active_online_orders, pickup_hold_minutes, prep_estimate_minutes'
+  'online_ordering_enabled, opening_hours, max_active_online_orders, pickup_hold_minutes, prep_estimate_minutes, tax_percentage'
 
 export async function getRemoteSettingsForAdmin(): Promise<RemoteSettings> {
   await requireFeature('catalog', 'full')

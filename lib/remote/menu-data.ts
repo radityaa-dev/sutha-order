@@ -76,7 +76,6 @@ export async function getPublishedRemoteMenus(): Promise<Record<string, unknown>
         )
       )
     `)
-    .eq('is_available', true)
     .eq('is_active', true)
     .order('name')
 

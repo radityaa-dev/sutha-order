@@ -11,6 +11,7 @@ test('missing columns degrade to defaults', () => {
     maxActive: 20,
     holdMinutes: 30,
     estimateMinutes: 15,
+    taxPercentage: 0,
     degraded: true,
   })
 })
@@ -23,6 +24,7 @@ test('reads configured values without degrading', () => {
     max_active_online_orders: 5,
     pickup_hold_minutes: 10,
     prep_estimate_minutes: 7,
+    tax_percentage: 11,
   })
   assert.deepEqual(result, {
     enabled: false,
@@ -30,6 +32,7 @@ test('reads configured values without degrading', () => {
     maxActive: 5,
     holdMinutes: 10,
     estimateMinutes: 7,
+    taxPercentage: 11,
     degraded: false,
   })
 })
@@ -41,6 +44,7 @@ test('falls back per field when individual values are missing', () => {
   assert.equal(result.maxActive, 20)
   assert.equal(result.holdMinutes, 30)
   assert.equal(result.estimateMinutes, 15)
+  assert.equal(result.taxPercentage, 0)
   assert.equal(result.degraded, false)
 })
 

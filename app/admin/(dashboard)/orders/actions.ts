@@ -2,6 +2,7 @@
 
 import { adminClient } from '../../../../lib/supabase/admin'
 import { requireFeature } from '../../../../lib/auth'
+import { fail } from '@/lib/fail'
 import { revalidatePath } from 'next/cache'
 import { canTransition, CANCELLABLE_PAID, CANCEL_REASON_MIN } from '../../../../lib/orders/transitions'
 
@@ -67,7 +68,82 @@ export async function updateOrderStatus(orderId: string, currentStatus: string, 
     })
   }
 
-  revalidatePath('/admin/orders')
+  revalidatePath('/admin/orders')
+  return { success: true }
+}
+
+/**
+ * Pembayaran bermasalah: uang masuk tetapi tidak bisa diproses otomatis
+ * (`refund_pending`: QRIS telat / order ditutup; `amount_mismatch`: nominal
+ * tidak cocok). Hanya admin yang boleh memutuskan hasilnya.
+ */
+export interface ProblemPayment {
+  id: string
+  orderId: string | null
+  orderCode: string | null
+  shortNumber: number | null
+  amount: number
+  status: 'refund_pending' | 'amount_mismatch'
+  paidAt: string | null
+  reason: string | null
+}
+
+export async function getProblemPayments(): Promise<ProblemPayment[]> {
+  await requireFeature('approval', 'full')
+
+  const { data, error } = await adminClient
+    .from('payments')
+    .select('id, order_id, amount, status, paid_at, raw_payload, orders(order_code, short_number)')
+    .in('status', ['refund_pending', 'amount_mismatch'])
+    .order('paid_at', { ascending: false, nullsFirst: false })
+    .limit(50)
+
+  if (error) fail(error)
+
+  return (data ?? []).map((p: any) => ({
+    id: p.id,
+    orderId: p.order_id ?? null,
+    orderCode: p.orders?.order_code ?? null,
+    shortNumber: p.orders?.short_number ?? null,
+    amount: Number(p.amount ?? 0),
+    status: p.status,
+    paidAt: p.paid_at ?? null,
+    reason: p.raw_payload?.refund_reason ?? null,
+  }))
+}
+
+/**
+ * Tandai pembayaran bermasalah selesai: 'refunded' (uang dikembalikan di luar
+ * aplikasi) atau 'paid' (ternyata sah). Tercatat di activity_logs oleh RPC.
+ */
+export async function resolveProblemPayment(
+  paymentId: string,
+  outcome: 'refunded' | 'paid',
+  note: string
+): Promise<{ success: true } | { failed: string }> {
+  let user
+  try {
+    user = await requireFeature('approval', 'full')
+  } catch {
+    return { failed: 'Hanya admin yang dapat menyelesaikan pembayaran bermasalah.' }
+  }
+  if (!note.trim()) return { failed: 'Catatan wajib diisi agar keputusan bisa diaudit.' }
+
+  const { error } = await adminClient.rpc('mark_problem_payment_resolved', {
+    p_payment_id: paymentId,
+    p_outcome: outcome,
+    p_note: note.trim(),
+    p_actor: user.id,
+  })
+
+  if (error) {
+    if (error.code === '42883' || error.message.includes('mark_problem_payment_resolved')) {
+      return { failed: 'Migration 029 belum diterapkan.' }
+    }
+    return { failed: error.message }
+  }
+
+  revalidatePath('/admin/orders')
   return { success: true }
 }
 
@@ -108,6 +184,6 @@ export async function cancelUnpaidOrder(orderId: string, currentStatus: string, 
     p_details: { reason, from: currentStatus, by: user.role },
   })
 
-  revalidatePath('/admin/orders')
+  revalidatePath('/admin/orders')
   return { success: true }
 }

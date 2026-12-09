@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { adminClient } from '../../../../lib/supabase/admin'
 import { fail } from '@/lib/fail'
-import { requireAdmin } from '../../../../lib/auth'
+import { requireAdmin, requireFeature } from '../../../../lib/auth'
 
 export async function getMenus() {
   await requireAdmin()
@@ -184,7 +184,9 @@ export async function updateMenu(id: string, formData: FormData): Promise<MenuSa
 }
 
 export async function toggleMenuAvailability(id: string, is_available: boolean) {
-  await requireAdmin()
+  // Kasir & dapur boleh menandai menu habis (fitur menuAvailability) tanpa
+  // akses penuh ke katalog: saat stok habis, merekalah yang tahu duluan.
+  await requireFeature('menuAvailability', 'full')
   const { error } = await adminClient
     .from('menus')
     .update({ is_available })
@@ -192,6 +194,9 @@ export async function toggleMenuAvailability(id: string, is_available: boolean) 
 
   if (error) fail(error)
   revalidatePath('/admin/menus')
+  // Halaman menu pelanggan membaca is_available; segarkan agar "Habis" segera tampil.
+  revalidatePath('/m/[token]', 'page')
+  revalidatePath('/pesan', 'page')
 }
 
 export async function deleteMenu(id: string) {

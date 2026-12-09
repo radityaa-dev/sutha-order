@@ -104,7 +104,9 @@ export function OrderActions({
             variant: 'default'
           } : undefined}
           items={[
-            { label: 'Lihat Detail', icon: ActionIcons.Detail, onClick: () => {} },
+            // Detail lengkap (item, pajak, status pembayaran) ada di Riwayat
+            // Penjualan. Riwayat mencari lewat kolom q (order_code / nama).
+            { label: 'Lihat Detail', icon: ActionIcons.Detail, onClick: () => window.location.assign(`/dashboard/history?q=${encodeURIComponent(order.order_code)}`) },
             ...(isRemoteHandoff ? [{
               label: 'Serahkan',
               icon: PackageCheck,

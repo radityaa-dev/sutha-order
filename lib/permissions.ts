@@ -92,6 +92,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/dashboard/shifts': 'Shift Saya',
   '/admin/orders': 'Order Masuk',
   '/dashboard/tables': 'Meja',
+  '/dashboard/menu-availability': 'Ketersediaan Menu',
   '/dashboard/kitchen': 'Dapur & Bar',
   '/admin/menus': 'Menu',
   '/admin/categories': 'Kategori',
@@ -131,6 +132,8 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Penjualan',
     items: [
       { feature: 'salesHistory', name: 'Riwayat Penjualan', href: '/dashboard/history', level: 'view', icon: 'history' },
+      // Menu Terlaris sengaja tanpa entri sendiri: dibuka dari kartu di Beranda
+      // (lihat tests/admin-menu-fixes.test.mts).
     ],
   },
   {
@@ -138,6 +141,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       // Satu halaman meja: daftar, tagihan, QR, CRUD, pindah meja.
       { feature: 'floorPlan', name: 'Meja', href: '/dashboard/tables', level: 'view', icon: 'tables' },
+      // Kasir & dapur menandai menu habis tanpa akses katalog penuh.
+      { feature: 'menuAvailability', name: 'Ketersediaan Menu', href: '/dashboard/menu-availability', level: 'view', icon: 'menu' },
       // Admin/kasir tidak butuh menu ini: pesanan yang sama sudah ada di Order
       // Masuk. Dapur tetap melihatnya karena itu beranda stasiun mereka.
       { feature: 'kitchen', name: 'Dapur & Bar', href: '/dashboard/kitchen', level: 'full', icon: 'kitchen' },

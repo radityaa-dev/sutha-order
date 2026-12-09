@@ -11,6 +11,7 @@ const valid = {
   max_active_online_orders: 20,
   pickup_hold_minutes: 30,
   prep_estimate_minutes: 15,
+  tax_percentage: 10,
 }
 
 test('accepts a valid settings payload', () => {
@@ -38,4 +39,11 @@ test('allows 24:00 as a closing time', () => {
 
 test('rejects unknown keys', () => {
   assert.equal(remoteSettingsInputSchema.safeParse({ ...valid, extra: 1 }).success, false)
+})
+
+test('tax percentage: 0..20, desimal diizinkan', () => {
+  assert.equal(remoteSettingsInputSchema.safeParse({ ...valid, tax_percentage: 0 }).success, true)
+  assert.equal(remoteSettingsInputSchema.safeParse({ ...valid, tax_percentage: 1.5 }).success, true)
+  assert.equal(remoteSettingsInputSchema.safeParse({ ...valid, tax_percentage: 21 }).success, false)
+  assert.equal(remoteSettingsInputSchema.safeParse({ ...valid, tax_percentage: -1 }).success, false)
 })

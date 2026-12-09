@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../../components
 import { updateOrderStatus } from './actions'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../../components/ui/table'
 import { OrderActions } from '../../../../components/admin/order-actions'
+import { ProblemPaymentsPanel } from '../../../../components/admin/problem-payments'
 import { useCan } from '../../../../lib/use-permissions'
 import { Input } from '../../../../components/ui/input'
 
@@ -92,12 +93,16 @@ export default function AdminOrdersPage() {
         <TabsList>
           <TabsTrigger value="active">Antrean Dapur ({activeOrders.length})</TabsTrigger>
           <TabsTrigger value="all">Semua Riwayat</TabsTrigger>
+          <TabsTrigger value="problems">Pembayaran Bermasalah</TabsTrigger>
         </TabsList>
         <TabsContent value="active">
           <OrderTable orders={activeOrders} onAction={handleStatusChange} onChanged={fetchOrders} />
         </TabsContent>
         <TabsContent value="all">
           <OrderTable orders={orders} onAction={handleStatusChange} onChanged={fetchOrders} />
+        </TabsContent>
+        <TabsContent value="problems">
+          <ProblemPaymentsPanel />
         </TabsContent>
       </Tabs>
     </div>

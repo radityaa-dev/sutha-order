@@ -30,6 +30,7 @@ export default function SettingsPage() {
   const [maxActive, setMaxActive] = useState(20)
   const [holdMinutes, setHoldMinutes] = useState(30)
   const [estimateMinutes, setEstimateMinutes] = useState(15)
+  const [taxPercentage, setTaxPercentage] = useState(0)
 
   useEffect(() => {
     getRemoteSettingsForAdmin()
@@ -39,6 +40,7 @@ export default function SettingsPage() {
         setMaxActive(settings.maxActive)
         setHoldMinutes(settings.holdMinutes)
         setEstimateMinutes(settings.estimateMinutes)
+        setTaxPercentage(settings.taxPercentage)
         if (settings.hours && typeof settings.hours === 'object') {
           setHours((current) => ({ ...current, ...(settings.hours as Record<Day, { open: string; close: string }>) }))
         }
@@ -56,6 +58,7 @@ export default function SettingsPage() {
         max_active_online_orders: maxActive,
         pickup_hold_minutes: holdMinutes,
         prep_estimate_minutes: estimateMinutes,
+        tax_percentage: taxPercentage,
       })
       if (result.success) toast.success('Pengaturan disimpan')
       else toast.error(result.error)
@@ -133,6 +136,19 @@ export default function SettingsPage() {
       </section>
 
       <section className="glass-card grid gap-4 rounded-[18px] p-4 sm:grid-cols-3">
+        <label className="text-[13px] text-ink-muted">
+          Pajak & layanan (%)
+          <Input
+            type="number"
+            min={0}
+            max={20}
+            step="0.1"
+            value={taxPercentage}
+            onChange={(e) => setTaxPercentage(Number(e.target.value))}
+            className="mt-1 h-11"
+          />
+          <span className="mt-1 block text-[12px] text-ink-faint">0–20%. 0 berarti tidak dipungut.</span>
+        </label>
         <label className="text-[13px] text-ink-muted">
           Kapasitas antrean
           <Input

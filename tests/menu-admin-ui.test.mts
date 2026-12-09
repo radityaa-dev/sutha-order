@@ -33,10 +33,13 @@ test('menu pelanggan menampilkan hero fotogrup sebagai gambar prioritas', () => 
   assert.match(src, /alt="Latte art Sutha Corner"/)
 })
 
-// Foto menu dibuat portrait (4:3) dan object-contain agar tidak terpotong.
-test('foto menu tidak terpotong (object-contain, bukan cover)', () => {
+// Foto menu memakai 4:3 object-cover dengan penanda Habis; menu habis tetap
+// tampil (redup), disortir ke bawah yang tersedia per kategori.
+test('kartu menu 4:3; menu habis tetap tampil dan disortir ke bawah', () => {
   const src = read('components/customer/menu-browser.tsx')
   const block = src.split('data-testid="menu-card"')[1]
   assert.match(block, /aspect-\[4\/3\]/, 'rasio kartu menu bukan 4:3')
-  assert.match(block, /object-contain/, 'foto menu masih object-cover (terpotong)')
+  assert.match(block, /grayscale/, 'menu habis tidak ditandai visual')
+  // Kategori: yang tersedia dulu, stabil.
+  assert.match(src, /Number\(b\.is_available\) - Number\(a\.is_available\)/)
 })

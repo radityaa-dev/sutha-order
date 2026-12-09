@@ -49,8 +49,10 @@ function monthStartKey(): string {
 }
 
 export default function HistoryPage() {
-  const [filters, setFilters] = useState<HistoryFilters>({ from: monthStartKey(), to: todayKey() })
-  const [search, setSearch] = useState('')
+  // ?q= dari tautan "Lihat Detail" di Order Masuk: langsung terfilter.
+  const initialQ = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('q') ?? ''
+  const [filters, setFilters] = useState<HistoryFilters>({ from: monthStartKey(), to: todayKey(), q: initialQ || undefined })
+  const [search, setSearch] = useState(initialQ)
   const [showSummary, setShowSummary] = useState(true)
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<HistoryResult | null>(null)

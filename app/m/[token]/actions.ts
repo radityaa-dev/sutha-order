@@ -61,7 +61,7 @@ export async function getPublishedMenus() {
         )
       )
     `)
-    .eq('is_available', true)
+    .eq('is_active', true)
     .order('name')
 
   if (error) {

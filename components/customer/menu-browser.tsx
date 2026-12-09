@@ -55,6 +55,11 @@ export function MenuBrowser({
       list.push(m)
       map.set(key, list)
     }
+    // Menu habis tetap tampil sebagai informasi, tapi selalu di bawah yang
+    // tersedia. Sort stabil: urutan nama dari query tidak berubah.
+    for (const list of map.values()) {
+      list.sort((a, b) => Number(b.is_available) - Number(a.is_available))
+    }
     return Array.from(map.entries())
   }, [visible])
 
@@ -159,10 +164,7 @@ export function MenuBrowser({
                     key={menu.id}
                     data-testid="menu-card"
                     data-available={menu.is_available ? 'true' : 'false'}
-                    className={cn(
-                      'glass-card overflow-hidden rounded-[18px]',
-                      !menu.is_available && 'opacity-70'
-                    )}
+                    className="glass-card overflow-hidden rounded-[18px]"
                   >
                     {menu.image_url ? (
                       <div className="relative aspect-[4/3] w-full bg-[var(--surface-sunken)]">
@@ -171,7 +173,11 @@ export function MenuBrowser({
                           alt={menu.name}
                           fill
                           sizes="(max-width: 480px) 100vw, 480px"
-                          className="object-contain"
+                          className={cn(
+                            'object-cover',
+                            // Foto redup hanya untuk yang habis; teks tetap penuh.
+                            !menu.is_available && 'grayscale-[60%] opacity-80'
+                          )}
                         />
                         {!menu.is_available && (
                           <span className="glass absolute left-3 top-3 rounded-xl px-2.5 py-1 text-[12px] font-semibold text-[var(--danger)]">

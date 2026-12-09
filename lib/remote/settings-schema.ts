@@ -29,6 +29,8 @@ export const remoteSettingsInputSchema = z
     max_active_online_orders: z.number().int().min(1).max(200),
     pickup_hold_minutes: z.number().int().min(1).max(240),
     prep_estimate_minutes: z.number().int().min(1).max(240),
+    // Persen, boleh desimal (mis. 1.5); 0 = tidak dipungut.
+    tax_percentage: z.number().min(0).max(20),
   })
   .strict()
 

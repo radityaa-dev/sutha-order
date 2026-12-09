@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Loader2, Trophy } from 'lucide-react'
 import { getTopMenu, type TopMenuResult } from '../../dashboard/(dashboard)/top-menu/actions'
@@ -71,6 +72,12 @@ export function TopMenuSummary() {
             ))}
           </ol>
         )}
+        <Link
+          href="/dashboard/top-menu"
+          className="mt-3 flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] text-[13px] font-medium text-[var(--brand-700)] hover:underline"
+        >
+          Lihat per kategori →
+        </Link>
       </CardContent>
     </Card>
   )
