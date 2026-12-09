@@ -15,14 +15,15 @@ export async function getTableByToken(token: string) {
 }
 
 /**
- * Pesanan aktif pada meja ini yang masih bisa dilihat pelanggan.
- * Dipakai header menu QR supaya pelanggan tidak kehilangan jejak pesanan
- * setelah menutup tab status.
+ * Pesanan aktif pada meja ini sebagai KANDIDAT untuk banner pelanggan.
+ * Penyaringan "milik perangkat ini" dilakukan di klien (ActiveOrdersBanner):
+ * meja dipakai bergantian, jadi pesanan pelanggan sebelumnya tidak boleh
+ * tampil ke pelanggan baru. Karena itu access_token TIDAK diambil di sini.
  */
 export async function getActiveOrdersForTable(tableId: string) {
   const { data, error } = await adminClient
     .from('orders')
-    .select('order_code, short_number, order_status, payment_status, payment_mode, open_bill_status, total, created_at, access_token')
+    .select('order_code, short_number, order_status, payment_status, payment_mode, open_bill_status, total, created_at')
     .eq('table_id', tableId)
     .not('order_status', 'in', '(completed,cancelled,expired)')
     .neq('payment_status', 'expired')
@@ -37,14 +38,12 @@ export async function getActiveOrdersForTable(tableId: string) {
   return (data || []).map((o: any) => ({
     orderCode: o.order_code,
     shortNumber: o.short_number,
-    // access_token TIDAK dikirim ke klien; tautan dibuat di server.
     status: o.order_status,
     paymentStatus: o.payment_status,
     paymentMode: o.payment_mode,
     openBillStatus: o.open_bill_status,
     total: Number(o.total || 0),
     createdAt: o.created_at,
-    token: o.access_token,
   }))
 }
 

@@ -12,13 +12,17 @@ export interface ActiveOrder {
   openBillStatus: string | null
   total: number
   createdAt: string
-  token: string
+  token?: string
 }
 
 /**
  * Ringkasan pesanan aktif pelanggan pada meja ini.
  * Tujuannya: setelah menutup tab status, pelanggan tetap tahu pesanannya
  * masih berjalan dan bisa kembali ke halaman status.
+ *
+ * `token` opsional: banner dari riwayat perangkat sudah memegang access token,
+ * jadi tidak perlu mengirim token lewat HTML. Tanpa token (mis. data lama),
+ * tombol jatuh ke /order yang membaca riwayat perangkat sendiri.
  */
 export function ActiveOrderBanner({ order }: { order: ActiveOrder }) {
   const isReady = order.status === 'ready'
@@ -31,7 +35,7 @@ export function ActiveOrderBanner({ order }: { order: ActiveOrder }) {
 
   return (
     <Link
-      href={`/order/${order.token}`}
+      href={order.token ? `/order/${order.token}` : '/order'}
       prefetch={false}
       className={
         'glass-card flex min-h-[52px] items-center gap-3 rounded-2xl px-3 py-2 transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.99] ' +

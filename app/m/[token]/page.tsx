@@ -1,7 +1,7 @@
 import { getTableByToken, getPublishedMenus, getActiveOrdersForTable } from './actions'
 import { CartButton } from '../../../components/customer/cart-button'
 import { MenuBrowser } from '../../../components/customer/menu-browser'
-import { ActiveOrderBanner } from '../../../components/customer/active-order-banner'
+import { ActiveOrdersBanner } from '../../../components/customer/active-orders-banner'
 import { CustomerTabBar } from '../../../components/customer/customer-tabbar'
 import { CheckoutFlow } from '../../../components/customer/checkout-flow'
 import { CustomerCartProvider } from '../../../lib/cart-context'
@@ -46,13 +46,7 @@ export default async function CustomerMenuPage({ params }: { params: Promise<{ t
             <CartButton />
           </div>
 
-          {activeOrders.length > 0 && (
-            <div className="mt-2 space-y-1.5">
-              {activeOrders.map((o) => (
-                <ActiveOrderBanner key={o.orderCode} order={o} />
-              ))}
-            </div>
-          )}
+          <ActiveOrdersBanner orders={activeOrders} />
         </header>
 
         <div className="flex-1 px-4 pb-2 pt-3">
