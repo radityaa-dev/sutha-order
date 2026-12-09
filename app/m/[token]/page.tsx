@@ -19,7 +19,7 @@ export default async function CustomerMenuPage({ params }: { params: Promise<{ t
       <div className="stage mx-auto flex min-h-screen max-w-[480px] flex-col items-center justify-center gap-2 p-6 text-center">
         <h1 className="type-title text-[18px] text-ink">QR tidak dikenali</h1>
         <p className="max-w-[32ch] text-[13px] leading-relaxed text-ink-muted">
-          Meja ini tidak aktif atau kode QR sudah diganti. Panggil staf untuk memesan.
+          Meja ini tidak aktif atau kode QR sudah diganti. Silakan hubungi staf kami untuk memesan.
         </p>
       </div>
     )

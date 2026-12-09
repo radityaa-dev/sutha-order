@@ -100,7 +100,7 @@ export function DetailSheet({
         return { ...prev, [group.id]: current.filter((id) => id !== optionId) }
       }
       if (group.max_select !== null && current.length >= group.max_select) {
-        toast.error(`Maksimal ${group.max_select} pilihan untuk ${group.name}`)
+        toast.error(`Pilih maksimal ${group.max_select} untuk ${group.name}.`)
         return prev
       }
       return { ...prev, [group.id]: [...current, optionId] }
@@ -111,7 +111,7 @@ export function DetailSheet({
     if (disabled) return
     if (missingRequired.length > 0) {
       setErrorGroup(missingRequired[0].id)
-      toast.error(`Pilih ${missingRequired[0].name} dulu`)
+      toast.error(`Mohon pilih ${missingRequired[0].name} terlebih dahulu.`)
       return
     }
 

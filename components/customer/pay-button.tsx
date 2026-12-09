@@ -36,7 +36,7 @@ export function PayButton({ accessToken }: { accessToken: string }) {
     try {
       const res = await fetch(`/api/orders/${accessToken}/pay`, { method: 'POST' })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Gagal')
+      if (!res.ok) throw new Error(data.error || 'Halaman pembayaran belum bisa dibuka. Coba lagi.')
       window.location.href = data.invoiceUrl
     } catch (err: any) {
       toast.error(err.message)
@@ -51,13 +51,13 @@ export function PayButton({ accessToken }: { accessToken: string }) {
     try {
       const res = await fetch(`/api/orders/${accessToken}/check`, { method: 'POST' })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Gagal')
+      if (!res.ok) throw new Error(data.error || 'Status pembayaran belum bisa diperiksa. Coba lagi.')
       if (data.status === 'PAID' || data.status === 'SETTLED' || data.status === 'paid') {
         toast.success('Pembayaran lunas')
         window.location.reload()
         return
       }
-      toast.message(`Status: ${data.status}`)
+      toast.message('Pembayaran belum terkonfirmasi. Cek lagi setelah membayar.')
     } catch (err: any) {
       toast.error(err.message)
     } finally {

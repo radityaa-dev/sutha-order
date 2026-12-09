@@ -24,7 +24,7 @@ export default function Error({
       <h1 className="type-display text-[26px] leading-tight text-ink">Terjadi kesalahan</h1>
 
       <p className="max-w-[38ch] text-[15px] leading-relaxed text-ink-muted">
-        Kami mengalami kendala teknis. Coba lagi; bila masih gagal, hubungi pengelola.
+        Kami mengalami kendala teknis. Silakan coba lagi; bila masih terjadi, hubungi staf kami.
       </p>
 
       {/* Digest hanya muncul saat produksi; berguna saat melapor ke pengelola. */}

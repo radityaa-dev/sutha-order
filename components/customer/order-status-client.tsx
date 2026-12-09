@@ -141,10 +141,10 @@ export default function OrderStatusClient({
     try {
       const res = await fetch(`/api/orders/${accessToken}/pay`, { method: 'POST' })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Gagal membuat invoice')
+      if (!res.ok) throw new Error(data.error || 'Pembayaran belum bisa dibuat. Coba lagi.')
       if (data.invoiceUrl) window.location.assign(data.invoiceUrl)
     } catch (err: any) {
-      toast.error(err.message || 'Gagal membuat invoice')
+      toast.error(err.message || 'Pembayaran belum bisa dibuat. Coba lagi.')
     } finally {
       setLoading(false)
     }
@@ -172,11 +172,11 @@ export default function OrderStatusClient({
       } catch {
         data = null
       }
-      if (!res.ok) throw new Error(data?.error || 'Gagal membatalkan pesanan')
+      if (!res.ok) throw new Error(data?.error || 'Pesanan belum bisa dibatalkan. Coba lagi.')
       toast.success('Pesanan dibatalkan')
       window.location.reload()
     } catch (err: any) {
-      toast.error(err?.message || 'Gagal membatalkan pesanan')
+      toast.error(err?.message || 'Pesanan belum bisa dibatalkan. Coba lagi.')
     } finally {
       setCancelling(false)
     }
@@ -195,9 +195,9 @@ export default function OrderStatusClient({
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.tableToken) window.location.assign(`/m/${d.tableToken}`)
-        else toast.error('Token meja tidak tersedia. Hubungi kasir.')
+        else toast.error('Menu meja belum tersedia. Silakan hubungi staf kami.')
       })
-      .catch(() => toast.error('Gagal membuka menu. Coba lagi.'))
+      .catch(() => toast.error('Menu belum bisa dibuka. Coba lagi sebentar.'))
   }
 
   const headerDetail = [
@@ -219,8 +219,8 @@ export default function OrderStatusClient({
       }
     : notPickedUp
       ? {
-          title: 'Tidak diambil',
-          body: 'Pesanan melewati batas waktu penahanan. Hubungi kasir bila ada pertanyaan.',
+          title: 'Pesanan tidak jadi diambil',
+          body: 'Pesanan melewati batas waktu pengambilan dan sudah kami tutup. Silakan pesan kembali atau hubungi staf kami bila butuh bantuan.',
           tone: 'neutral' as const,
         }
       : null

@@ -33,10 +33,10 @@ export const ORDER_STATUS_LABEL: Record<Order['order_status'], string> = {
 export const PAYMENT_STATUS_LABEL: Record<string, string> = {
   pending: 'Belum dibayar',
   paid: 'Lunas',
-  failed: 'Gagal',
+  failed: 'Pembayaran gagal',
   expired: 'Kedaluwarsa',
-  amount_mismatch: 'Nominal tidak cocok',
-  refund_pending: 'Menunggu refund',
+  amount_mismatch: 'Nominal tidak sesuai',
+  refund_pending: 'Menunggu pengembalian dana',
 }
 
 export const PAYMENT_MODE_LABEL: Record<string, string> = {

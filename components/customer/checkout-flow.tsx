@@ -183,7 +183,7 @@ export function CheckoutFlow({
           'error-callback': () => setTurnstileToken(''),
         })
       })
-      .catch(() => toast.error('Verifikasi keamanan gagal dimuat. Muat ulang halaman.'))
+      .catch(() => toast.error('Verifikasi keamanan belum bisa dimuat. Muat ulang halaman ini.'))
 
     return () => {
       cancelled = true
@@ -226,7 +226,7 @@ export function CheckoutFlow({
     }
     if (next === 'payment') {
       if (!name.trim()) {
-        toast.error('Nama wajib diisi.')
+        toast.error('Mohon isi nama pemesan.')
         return
       }
       if (isRemote && !isValidIndonesianPhone(phone)) {
@@ -234,7 +234,7 @@ export function CheckoutFlow({
         return
       }
       if (isRemote && pickupMode === 'scheduled' && !scheduledFor) {
-        toast.error('Pilih waktu pengambilan.')
+        toast.error('Mohon pilih waktu pengambilan.')
         return
       }
       setStep('payment')
@@ -246,11 +246,11 @@ export function CheckoutFlow({
   async function placeOrder() {
     if (submitting) return
     if (items.length === 0) {
-      toast.error('Keranjang kosong.')
+      toast.error('Keranjang masih kosong. Tambahkan menu terlebih dahulu.')
       return
     }
     if (!name.trim()) {
-      toast.error('Nama wajib diisi.')
+      toast.error('Mohon isi nama pemesan.')
       return
     }
     if (isRemote && !isValidIndonesianPhone(phone)) {
@@ -258,7 +258,7 @@ export function CheckoutFlow({
       return
     }
     if (isRemote && !agreed) {
-      toast.error('Centang persetujuan kebijakan pesanan.')
+      toast.error('Mohon setujui kebijakan pesanan terlebih dahulu.')
       return
     }
 
@@ -300,7 +300,7 @@ export function CheckoutFlow({
 
       const data = await res.json().catch(() => null)
       const ok = isRemote ? res.ok && data?.access_token : res.ok
-      if (!ok) throw new Error(data?.error || 'Pesanan gagal dibuat. Coba lagi.')
+      if (!ok) throw new Error(data?.error || 'Pesanan belum terkirim. Periksa koneksi lalu coba lagi.')
 
       // Simpan token di perangkat supaya muncul di tab Pesanan Saya (Layar 9).
       rememberOrder(config.historyKey, {
@@ -317,7 +317,7 @@ export function CheckoutFlow({
       // Layar 8: Pesanan Berhasil Diterima.
       window.location.assign(`/order/${data.access_token}?baru=1`)
     } catch (err: any) {
-      toast.error(err.message || 'Pesanan gagal dibuat. Coba lagi.')
+      toast.error(err.message || 'Pesanan belum terkirim. Periksa koneksi lalu coba lagi.')
       resetTurnstile()
     } finally {
       setSubmitting(false)
@@ -556,7 +556,8 @@ export function CheckoutFlow({
             {isRemote && (
               <>
                 <p className="text-[12px] leading-relaxed text-ink-muted">
-                  Tidak ada refund setelah pesanan diproses dapur. Pesanan ditahan {remote.holdMinutes} menit setelah siap.
+                  Pesanan yang sudah diproses dapur tidak dapat dibatalkan atau diuangkan kembali.
+                  Silakan ambil dalam {remote.holdMinutes} menit setelah status siap.
                 </p>
 
                 <label className="flex items-start gap-2 text-[13px] text-ink">
@@ -602,8 +603,8 @@ export function CheckoutFlow({
             {submitting
               ? 'Memproses…'
               : !isRemote && paymentMode === 'tunai_kasir'
-                ? `Pesan · bayar ${formatRupiah(total)} di kasir`
-                : `Pesan & bayar ${formatRupiah(total)}`}
+                ? `Pesan, bayar ${formatRupiah(total)} di kasir`
+                : `Pesan dan bayar ${formatRupiah(total)}`}
           </Button>
         )}
       </footer>
