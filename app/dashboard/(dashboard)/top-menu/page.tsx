@@ -49,12 +49,9 @@ export default function TopMenuPage() {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="type-display text-[18px] text-ink md:text-[20px]">Menu Terlaris</h2>
-          <p className="text-[13px] text-ink-muted">
-            Lima menu teratas tiap kategori menurut porsi terjual.
-          </p>
-        </div>
+        <p className="text-[13px] text-ink-muted">
+          Lima menu teratas tiap kategori menurut porsi terjual.
+        </p>
         <div className="glass flex flex-wrap gap-1 rounded-[14px] p-1">
           {PERIODS.map((p) => (
             <button

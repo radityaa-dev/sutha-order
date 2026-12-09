@@ -31,6 +31,13 @@ test('route cek pembayaran tidak mengirim err.message mentah', () => {
   assert.ok(!/error:\s*err\.message/.test(src), 'route check masih membocorkan err.message')
 })
 
+test('webhook invoice tidak dikenal dijawab 404, bukan 500', () => {
+  const sync = read('lib/payments/syncPayment.ts')
+  assert.ok(/return 'not_found'/.test(sync), 'payment tak dikenal masih di-throw (500 ke Xendit)')
+  const hook = read('app/api/xendit/webhook/route.ts')
+  assert.ok(/result === 'not_found'/.test(hook) && /status: 404/.test(hook), 'webhook tidak menjawab 404 untuk invoice tak dikenal')
+})
+
 test('parseXenditError tidak pernah mengembalikan teks mentah provider', () => {
   const src = read('lib/xendit.ts')
   // Pastikan fallback bukan `msg ||` yang meneruskan pesan provider.

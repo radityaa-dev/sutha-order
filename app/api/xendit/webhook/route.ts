@@ -28,6 +28,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const result = await syncPayment(invoice)
+    if (result === 'not_found') {
+      // Invoice tidak dikenal (bukan yang dibuat aplikasi ini): bukan error
+      // server, tapi callback tidak berlaku — Xendit berhenti mencoba.
+      return NextResponse.json({ error: 'Payment not found' }, { status: 404 })
+    }
     if (result === 'amount_mismatch') {
       // Amount mismatch perlu perhatian admin, tapi jangan bocorkan detail.
       console.error('[XENDIT] Payment amount mismatch for invoice:', invoice.id)

@@ -40,7 +40,7 @@ export default function MonitorPage() {
         <div>
           <p className="text-sm text-ink-faint">Pantau shift aktif dan rekap hari ini (hanya lihat).</p>
         </div>
-        <Link href="/dashboard/shifts/history" className="text-xs font-medium text-[var(--brand-700)] hover:underline">
+        <Link href="/dashboard/shifts/history" className="flex min-h-11 items-center text-xs font-medium text-[var(--brand-700)] hover:underline">
           Riwayat Shift →
         </Link>
       </div>

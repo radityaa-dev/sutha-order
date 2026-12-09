@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { Checkbox } from '@/components/ui/checkbox'
 import { getRemoteSettingsForAdmin, saveRemoteSettings } from './actions'
 
 const DAYS = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'] as const
@@ -70,13 +71,10 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-[720px] space-y-6 p-6">
-      <div>
-        <h1 className="type-title text-[22px] text-ink">Pengaturan Pesan Online</h1>
-        <p className="mt-1 text-[14px] text-ink-muted">
-          Atur ketersediaan, jam buka, dan kapasitas pesanan ambil di counter.
-        </p>
-      </div>
+    <div className="max-w-[720px] space-y-6 p-4 md:p-6">
+      <p className="text-[14px] text-ink-muted">
+        Atur ketersediaan, jam buka, dan kapasitas pesanan ambil di counter.
+      </p>
 
       {degraded && (
         <div className="rounded-[var(--radius-lg)] border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-4 py-3 text-[14px] text-[var(--warning)]">
@@ -98,30 +96,32 @@ export default function SettingsPage() {
         <p className="text-[15px] font-semibold text-ink">Jam buka</p>
         <div className="mt-3 space-y-2">
           {DAYS.map((day) => (
-            <div key={day} className="flex items-center gap-3">
-              <span className="w-20 capitalize text-[14px] text-ink-muted">{day}</span>
-              <Input
-                type="time"
-                value={hours[day].open}
-                onChange={(e) => setHours((h) => ({ ...h, [day]: { ...h[day], open: e.target.value } }))}
-                className="h-11 w-32"
-              />
-              <span className="text-[14px] text-ink-faint">–</span>
-              <Input
-                type="time"
-                value={hours[day].close === '24:00' ? '23:59' : hours[day].close}
-                disabled={hours[day].close === '24:00'}
-                onChange={(e) => setHours((h) => ({ ...h, [day]: { ...h[day], close: e.target.value } }))}
-                className="h-11 w-32"
-              />
-              <label className="flex items-center gap-1.5 text-[12px] text-ink-muted">
-                <input
-                  type="checkbox"
+            <div key={day} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="w-20 shrink-0 capitalize text-[14px] text-ink-muted">{day}</span>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="time"
+                  value={hours[day].open}
+                  onChange={(e) => setHours((h) => ({ ...h, [day]: { ...h[day], open: e.target.value } }))}
+                  className="h-11 w-[7.5rem]"
+                />
+                <span className="text-[14px] text-ink-faint">–</span>
+                <Input
+                  type="time"
+                  value={hours[day].close === '24:00' ? '23:59' : hours[day].close}
+                  disabled={hours[day].close === '24:00'}
+                  onChange={(e) => setHours((h) => ({ ...h, [day]: { ...h[day], close: e.target.value } }))}
+                  className="h-11 w-[7.5rem]"
+                />
+              </div>
+              {/* Checkbox UI + label: area sentuh 44px, bukan checkbox native 13px */}
+              <label className="flex min-h-11 items-center gap-2 text-[12px] text-ink-muted">
+                <Checkbox
                   checked={hours[day].close === '24:00'}
-                  onChange={(e) =>
+                  onCheckedChange={(checked) =>
                     setHours((h) => ({
                       ...h,
-                      [day]: { ...h[day], close: e.target.checked ? '24:00' : '23:59' },
+                      [day]: { ...h[day], close: checked ? '24:00' : '23:59' },
                     }))
                   }
                 />

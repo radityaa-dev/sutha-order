@@ -108,12 +108,9 @@ export default function HistoryPage() {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="type-display text-[18px] text-ink md:text-[20px]">Riwayat Penjualan</h2>
-          <p className="text-[13px] text-ink-muted">Semua transaksi lunas dan belum lunas, terbaru dulu.</p>
-        </div>
+        <p className="text-[13px] text-ink-muted">Semua transaksi lunas dan belum lunas, terbaru dulu.</p>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[13px] text-ink-muted">
+          <label className="relative flex min-h-11 items-center gap-2 text-[13px] text-ink-muted">
             <input
               type="checkbox"
               checked={showSummary}

@@ -81,6 +81,37 @@ export interface NavGroup {
   items: NavEntry[]
 }
 
+/** Judul halaman untuk topbar/bar mobile. Kunci = prefix rute terpanjang. */
+export const PAGE_TITLES: Record<string, string> = {
+  '/dashboard/overview': 'Beranda',
+  '/dashboard/history': 'Riwayat Penjualan',
+  '/dashboard/top-menu': 'Menu Terlaris',
+  '/dashboard/monitor': 'Monitor Kasir',
+  '/dashboard/shifts/history': 'Riwayat Shift',
+  '/dashboard/pos': 'Kasir POS',
+  '/dashboard/shifts': 'Shift Saya',
+  '/admin/orders': 'Order Masuk',
+  '/dashboard/tables': 'Meja',
+  '/dashboard/kitchen': 'Dapur & Bar',
+  '/admin/menus': 'Menu',
+  '/admin/categories': 'Kategori',
+  '/admin/modifiers': 'Add-on',
+  '/dashboard/bundles': 'Paket Bundle',
+  '/dashboard/users': 'Staf',
+  '/dashboard/logs': 'Log Audit',
+  '/dashboard/settings': 'Pengaturan Pesan Online',
+}
+
+/** Cocokkan prefix terpanjang agar /dashboard/shifts/history tidak jatuh ke /dashboard/shifts. */
+export function pageTitleFor(pathname: string): string {
+  let best = ''
+  for (const key of Object.keys(PAGE_TITLES)) {
+    const hit = pathname === key || pathname.startsWith(key + '/')
+    if (hit && key.length > best.length) best = key
+  }
+  return best ? PAGE_TITLES[best] : 'Sutha Corner'
+}
+
 /** Menu sidebar, diurutkan per grup. Href sesuai rute yang benar-benar ada.
  *  Satu tugas = satu menu. `feature`+`level` menentukan peran yang melihatnya. */
 export const NAV_GROUPS: NavGroup[] = [

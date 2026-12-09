@@ -3,40 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { createClient } from '../../lib/supabase/client'
-import { Button } from '../ui/button'
 import { MonitorIcon, LogOut, ClockIcon } from 'lucide-react'
+import { Button } from '../ui/button'
+import { pageTitleFor } from '../../lib/permissions'
 import { cn } from '../../lib/utils'
-
-const PAGE_TITLES: Record<string, string> = {
-  '/dashboard/overview': 'Beranda',
-  '/dashboard/history': 'Riwayat Penjualan',
-  '/dashboard/top-menu': 'Menu Terlaris',
-  '/dashboard/monitor': 'Monitor Kasir',
-  '/dashboard/shifts/history': 'Riwayat Shift',
-  '/dashboard/pos': 'Kasir POS',
-  '/dashboard/shifts': 'Shift Saya',
-  '/admin/orders': 'Order Masuk',
-  '/dashboard/tables': 'Meja',
-  '/dashboard/kitchen': 'Dapur & Bar',
-  '/admin/menus': 'Menu',
-  '/admin/categories': 'Kategori',
-  '/admin/modifiers': 'Add-on',
-  '/dashboard/bundles': 'Paket Bundle',
-  '/dashboard/users': 'Staf',
-  '/dashboard/logs': 'Log Audit',
-  '/dashboard/settings': 'Pengaturan Pesan Online',
-}
-
-/** Cocokkan prefix terpanjang agar /dashboard/shifts/history tidak jatuh ke /dashboard/shifts. */
-function titleForPath(pathname: string): string {
-  let best = ''
-  for (const key of Object.keys(PAGE_TITLES)) {
-    const hit = pathname === key || pathname.startsWith(key + '/')
-    if (hit && key.length > best.length) best = key
-  }
-  return best ? PAGE_TITLES[best] : 'Sutha Corner'
-}
+import { useHandleLogout } from './sidebar'
 
 interface ShiftInfo {
   id: string
@@ -46,9 +17,11 @@ interface ShiftInfo {
 
 export function AdminTopbar() {
   const pathname = usePathname()
+  const handleLogout = useHandleLogout()
   const [shift, setShift] = useState<ShiftInfo | null>(null)
   const [user, setUser] = useState<{ full_name?: string; role?: string; email?: string } | null>(null)
   const [shiftLoaded, setShiftLoaded] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   // Satu permintaan ringan; sidebar memakai endpoint yang sama (di-cache browser
   // untuk permintaan bersamaan sehingga tidak menambah round-trip).
@@ -66,13 +39,15 @@ export function AdminTopbar() {
     return () => { active = false }
   }, [])
 
-  async function handleLogout() {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    window.location.assign('/')
-  }
+  // Bayangan tipis saat konten lewat di bawah bilah kaca.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 2)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-  const title = titleForPath(pathname)
+  const title = pageTitleFor(pathname)
   const today = new Date().toLocaleDateString('id-ID', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
@@ -81,10 +56,15 @@ export function AdminTopbar() {
   const hasShift = !!shift
 
   return (
-    <header className="glass-bar sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b px-3 md:gap-4 md:px-6">
+    <header
+      className={cn(
+        'glass-bar sticky top-0 z-40 hidden h-16 min-w-0 items-center justify-between gap-2 border-b border-[var(--line)] px-3 md:gap-4 md:px-6 lg:flex',
+        scrolled && 'shadow-[0_2px_12px_rgba(42,22,8,0.06)]'
+      )}
+    >
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[15px] font-semibold text-ink md:text-lg">{title}</h1>
-        <p className="hidden truncate text-xs text-ink-muted sm:block">{today}</p>
+        <h1 className="truncate text-lg font-semibold text-ink">{title}</h1>
+        <p className="truncate text-xs text-ink-muted">{today}</p>
       </div>
 
       <div className="flex min-w-0 shrink-0 items-center gap-1.5 md:gap-3">
@@ -93,7 +73,7 @@ export function AdminTopbar() {
           <>
             <div
               className={cn(
-                'hidden items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-[12px] font-medium sm:flex',
+                'flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-[12px] font-medium',
                 hasShift
                   ? 'border-[var(--success)]/30 bg-[var(--success-soft)] text-[var(--success)]'
                   : 'border-[var(--warning)]/30 bg-[var(--warning-soft)] text-[var(--warning)]'
@@ -106,8 +86,7 @@ export function AdminTopbar() {
             <Link href="/dashboard/pos">
               <Button className="h-11 rounded-[var(--radius-sm)] px-3 text-[13px] font-semibold">
                 <MonitorIcon className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
-                <span className="hidden sm:inline">Buka kasir</span>
-                <span className="sm:hidden">Kasir</span>
+                Buka kasir
               </Button>
             </Link>
           </>
@@ -115,7 +94,7 @@ export function AdminTopbar() {
 
         {/* User chip */}
         <div className="flex items-center gap-2">
-          <div className="hidden max-w-[160px] items-center gap-2 rounded-[14px] border border-white/70 bg-white/55 px-2.5 py-1.5 shadow-[0_6px_18px_rgba(58,29,13,0.06)] lg:flex">
+          <div className="hidden max-w-[160px] items-center gap-2 rounded-[14px] border border-white/70 bg-white/55 px-2.5 py-1.5 shadow-[0_6px_18px_rgba(58,29,13,0.06)] xl:flex">
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[linear-gradient(180deg,#96521A_0%,var(--brand-700)_100%)] text-[11px] font-semibold text-white">
               {(user?.full_name || user?.email || 'U')[0].toUpperCase()}
             </div>

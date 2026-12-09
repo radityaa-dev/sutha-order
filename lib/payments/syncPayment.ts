@@ -14,8 +14,11 @@ export async function syncPayment(invoice: any) {
   }
 
   if (!payment) {
+    // Invoice yang tidak berasal dari aplikasi ini (mis. body "Test and save"
+    // di dashboard Xendit) BUKAN error server: jawab 'not_found' agar webhook
+    // merespons 404 dan Xendit tidak menganggap server rusak lalu terus retry.
     console.error('[SYNC] Payment not found for invoice:', invoice.id)
-    throw new Error('Payment not found')
+    return 'not_found'
   }
 
   // Validasi amount

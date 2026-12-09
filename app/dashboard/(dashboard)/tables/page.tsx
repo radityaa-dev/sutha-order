@@ -114,12 +114,9 @@ export default function TablesPage() {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="type-display text-[18px] text-ink md:text-[20px]">Meja</h2>
-          <p className="text-[13px] text-ink-muted">
-            Status tiap meja, QR pelanggan, pindah tagihan, dan kosongkan meja.
-          </p>
-        </div>
+        <p className="text-[13px] text-ink-muted">
+          Status tiap meja, QR pelanggan, pindah tagihan, dan kosongkan meja.
+        </p>
         {canManageTables && <CreateTableForm />}
       </div>
 
@@ -152,7 +149,7 @@ export default function TablesPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedTable(table)}
-                          className="font-medium text-ink underline-offset-4 hover:underline"
+                          className="-my-2 block py-2 font-medium text-ink underline-offset-4 hover:underline"
                         >
                           {table.name}
                         </button>
