@@ -21,10 +21,13 @@ test('deleteMenu tidak menyembunyikan error foreign key', () => {
   assert.match(block, /fail\(error\)/)
 })
 
-// Hero section menu pelanggan.
+// Hero section menu pelanggan: dua foto, satu diberi priority untuk LCP.
 test('menu pelanggan menampilkan hero fotogrup sebagai gambar prioritas', () => {
-  assert.ok(existsSync(new URL('public/images/fotogrup.jpeg', ROOT)), 'fotogrup.jpeg hilang')
+  for (const f of ['fotogrup.jpeg', 'fotogrup2.jpeg']) {
+    assert.ok(existsSync(new URL(`public/images/${f}`, ROOT)), `${f} hilang`)
+  }
   const src = read('components/customer/menu-browser.tsx')
+  assert.match(src, /src="\/images\/fotogrup2\.jpeg"/)
   assert.match(src, /src="\/images\/fotogrup\.jpeg"/)
   assert.match(src, /priority/, 'hero tidak memakai priority (LCP)')
   assert.match(src, /alt="Suasana Sutha Corner"/)
