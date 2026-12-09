@@ -1,14 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { UtensilsCrossed, ReceiptText } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 /**
  * Navigasi bawah untuk pelanggan: Menu dan Pesanan Saya.
- * `tableToken` dipakai untuk tautan Menu; Pesanan Saya selalu `/order`,
- * yang membaca daftar token dari perangkat (tanpa akun).
+ * `tableToken` dipakai untuk tautan Menu dan dibawa sebagai `?meja=` pada
+ * tautan Pesanan Saya, agar tab Menu di /order kembali ke meja yang sama.
  */
 export function CustomerTabBar({
   active,
@@ -19,14 +18,14 @@ export function CustomerTabBar({
   tableToken?: string | null
   menuHref?: string
 }) {
-  const pathname = usePathname()
-
   // Tanpa token meja, arahkan ke halaman pesan online — bukan '/m/' yang tidak ada.
   const resolvedMenuHref = menuHref ?? (tableToken ? `/m/${tableToken}` : '/pesan')
+  // Token meja hanya untuk navigasi; /order memvalidasi bentuknya sebelum dipakai.
+  const historyHref = tableToken ? `/order?meja=${encodeURIComponent(tableToken)}` : '/order'
 
   const tabs = [
     { key: 'menu', label: 'Menu', href: resolvedMenuHref, icon: UtensilsCrossed },
-    { key: 'history', label: 'Pesanan saya', href: '/order', icon: ReceiptText },
+    { key: 'history', label: 'Pesanan saya', href: historyHref, icon: ReceiptText },
   ]
 
   return (
@@ -34,7 +33,7 @@ export function CustomerTabBar({
       <div className="glass flex gap-1 rounded-[18px] p-1">
         {tabs.map((tab) => {
           const Icon = tab.icon
-          const isActive = pathname === tab.href
+          const isActive = tab.key === active
           return (
             <Link
               key={tab.key}
